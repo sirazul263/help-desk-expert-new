@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { Mail, MapPin, Clock, CheckCircle, ChevronLeft, ChevronRight } from "lucide-react";
+import { Mail, MessageCircle, MapPin, Clock, CheckCircle, ChevronLeft, ChevronRight } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -13,6 +13,7 @@ import PageHero from "@/components/PageHero";
 
 const contactItems = [
   { icon: Mail, label: "Email", value: "contact@helpdeskxpert.com" },
+  { icon: MessageCircle, label: "WhatsApp", value: "+880 1640-332419", href: "https://wa.me/8801640332419" },
   { icon: MapPin, label: "Address", value: "Pachuria, Rajbari 7711, Bangladesh" },
   { icon: Clock, label: "Availability", value: "Including weekends and holidays" },
 ];
@@ -223,7 +224,15 @@ export default function ContactContent() {
                   <div className="contact-item-icon"><item.icon strokeWidth={1.8} /></div>
                   <div className="contact-item-body">
                     <strong>{item.label}</strong>
-                    <span>{item.value}</span>
+                    <span>
+                      {item.href ? (
+                        <a href={item.href} target="_blank" rel="noopener noreferrer" className="!text-brand !underline">
+                          {item.value}
+                        </a>
+                      ) : (
+                        item.value
+                      )}
+                    </span>
                   </div>
                 </div>
               ))}

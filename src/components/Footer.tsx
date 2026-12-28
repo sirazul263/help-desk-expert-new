@@ -1,4 +1,5 @@
 ﻿import Link from "next/link";
+import { MessageCircle } from "lucide-react";
 
 const serviceLinks = [
   { href: "/services?key=live-chat", label: "Live Chat Support" },
@@ -69,6 +70,15 @@ export default function Footer() {
       <div className="footer-bottom">
         <p>© 2026 HelpDeskXpert. All rights reserved.</p>
         <div className="footer-socials">
+          <a
+            href="https://wa.me/8801640332419"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="footer-social-link"
+          >
+            <MessageCircle size={16} aria-hidden="true" />
+            WhatsApp
+          </a>
           <a
             href="https://web.facebook.com/HelpDeskXpert"
             target="_blank"
