@@ -67,16 +67,11 @@ const steps = [
   },
   {
     num: "02",
-    title: "We Match Your Agent",
-    desc: "We agree who looks after your inbox and how you like to work.",
-  },
-  {
-    num: "03",
     title: "We Learn Your Store",
     desc: "We learn your products, policies and tone of voice.",
   },
   {
-    num: "04",
+    num: "03",
     title: "Go Live & Scale",
     desc: "Start handling tickets. Add more agents as you grow.",
   },
