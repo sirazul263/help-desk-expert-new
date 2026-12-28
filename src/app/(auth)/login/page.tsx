@@ -226,7 +226,7 @@ export default function LoginPage() {
                   <polyline points="2,6 5,9 10,3" />
                 </svg>
               </span>
-              Manage your full SaaS client database
+              Manage your client database
             </li>
             <li>
               <span className="feat-check">
@@ -253,20 +253,6 @@ export default function LoginPage() {
               Monitor agent performance and CSAT scores
             </li>
           </ul>
-          <div className="brand-stats">
-            <div className="b-stat">
-              <strong>200+</strong>
-              <span>SaaS clients</span>
-            </div>
-            <div className="b-stat">
-              <strong>98%</strong>
-              <span>Retention rate</span>
-            </div>
-            <div className="b-stat">
-              <strong>4.9★</strong>
-              <span>Avg CSAT</span>
-            </div>
-          </div>
         </div>
       </div>
 

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { Phone, Mail, MapPin, Clock, CheckCircle, ChevronLeft, ChevronRight } from "lucide-react";
+import { Mail, MessageCircle, MapPin, Clock, CheckCircle, ChevronLeft, ChevronRight } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -12,18 +12,16 @@ import CtaBand from "@/components/CtaBand";
 import PageHero from "@/components/PageHero";
 
 const contactItems = [
-  { icon: Phone, label: "Phone", value: "+1 (800) 555-0199" },
-  { icon: Mail, label: "Email", value: "contact@helpdeskexpert.com" },
-  { icon: MapPin, label: "Headquarters", value: "San Francisco, CA — remote-first globally" },
-  { icon: Clock, label: "Response Time", value: "Within 10 minutes" },
+  { icon: Mail, label: "Email", value: "contact@helpdeskxpert.com" },
+  { icon: MessageCircle, label: "WhatsApp", value: "+880 1640-332419", href: "https://wa.me/8801640332419" },
+  { icon: MapPin, label: "Address", value: "Pachuria, Rajbari 7711, Bangladesh" },
+  { icon: Clock, label: "Availability", value: "Including weekends and holidays" },
 ];
 
 const trustItems = [
   "Free 30-minute consultation — no obligation",
-  "Agents ready and onboarded within 48 hours",
-  "Month-to-month, cancel any time",
-  "CSAT guarantee on Growth & Enterprise plans",
-  "Dedicated account manager from day one",
+  "Month-to-month agreement",
+  "One point of contact from day one",
 ];
 
 const channels = ["Live Chat", "Email", "Phone", "Technical / API", "Social Media"];
@@ -216,8 +214,8 @@ export default function ContactContent() {
           <div className="contact-info">
             <h2>We&apos;re ready when <em>you are</em></h2>
             <p>
-              Tell us a bit about your product and your team. We&apos;ll match
-              you with the right agents and get you onboarded in under 48 hours.
+              Tell us a bit about your store and what your customers ask most.
+              We&apos;ll suggest where we can help first.
             </p>
 
             <div className="contact-items">
@@ -226,7 +224,15 @@ export default function ContactContent() {
                   <div className="contact-item-icon"><item.icon strokeWidth={1.8} /></div>
                   <div className="contact-item-body">
                     <strong>{item.label}</strong>
-                    <span>{item.value}</span>
+                    <span>
+                      {item.href ? (
+                        <a href={item.href} target="_blank" rel="noopener noreferrer" className="!text-brand !underline">
+                          {item.value}
+                        </a>
+                      ) : (
+                        item.value
+                      )}
+                    </span>
                   </div>
                 </div>
               ))}
@@ -473,7 +479,7 @@ export default function ContactContent() {
 
       <CtaBand
         title="Prefer to just send an email?"
-        description="Reach us directly at contact@helpdeskexpert.com — we respond within 2 business hours."
+        description="Reach us directly at contact@helpdeskxpert.com."
         primaryLabel="Contact Us →"
         primaryHref="/contact"
       />

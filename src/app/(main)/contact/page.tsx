@@ -5,7 +5,7 @@ import ContactContent from "./_ContactContent";
 export const metadata: Metadata = {
   title: "Contact Us",
   description:
-    "Book a free 30-minute consultation with HelpDeskXpert. Tell us your support needs and we'll have dedicated agents ready for your SaaS team within 48 hours.",
+    "Book a free 30-minute consultation with HelpDeskXpert. Tell us about your online store and what your customers ask most.",
   alternates: { canonical: "/contact" },
   openGraph: {
     title: "Contact HelpDeskXpert",
@@ -19,7 +19,7 @@ const contactSchema = {
   "@context": "https://schema.org",
   "@type": "ContactPage",
   name: "Contact HelpDeskXpert",
-  description: "Book a free consultation to get expert support agents for your SaaS team.",
+  description: "Book a free consultation about customer support for your online store.",
   url: "https://helpdeskxpert.com/contact",
 };
 

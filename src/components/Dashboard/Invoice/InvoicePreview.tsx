@@ -43,16 +43,14 @@ export default function InvoicePreview({ invoice, onClose }: Props) {
         <div className="inv-doc-hdr">
           <div>
             <div className="inv-brand">
-              HelpDesk<span>Expert</span>
+              HelpDesk<span>Xpert</span>
             </div>
             <small className="inv-contact-info">
-              www.helpdeskexpert.com
+              www.helpdeskxpert.com
               <br />
-              contact@helpdeskexpert.com
+              contact@helpdeskxpert.com
               <br />
-              +1 (800) 555-0199
-              <br />
-              San Francisco, CA
+              Pachuria, Rajbari 7711, Bangladesh
             </small>
           </div>
           <div className="inv-meta-block">
@@ -80,13 +78,11 @@ export default function InvoicePreview({ invoice, onClose }: Props) {
         <div className="inv-parties">
           <div>
             <div className="inv-from-to">FROM</div>
-            <div className="inv-party-name">HelpDesk Expert</div>
+            <div className="inv-party-name">HelpDeskXpert</div>
             <div className="inv-party-detail">
-              Outsourced Support for SaaS
+              Customer Support for Online Stores
               <br />
-              contact@helpdeskexpert.com
-              <br />
-              +1 (800) 555-0199
+              contact@helpdeskxpert.com
             </div>
           </div>
           <div>
@@ -166,8 +162,8 @@ export default function InvoicePreview({ invoice, onClose }: Props) {
           Thank you for your business! &middot; Payment due by{" "}
           {fmtDate(invoice.due)}
           <br />
-          HelpDesk Expert &middot; www.helpdeskexpert.com &middot;
-          hello@helpdeskexpert.com &middot; +1 (800) 555-0199
+          HelpDeskXpert &middot; www.helpdeskxpert.com &middot;
+          contact@helpdeskxpert.com
         </div>
       </div>
     </div>

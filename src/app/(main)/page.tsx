@@ -5,14 +5,14 @@ import JsonLd from "@/components/JsonLd";
 import HomeContent from "./_HomeContent";
 
 export const metadata: Metadata = {
-  title: "HelpDeskXpert — Outsourced Support Agents for SaaS",
+  title: "HelpDeskXpert — Customer Support for Shopify & Online Stores",
   description:
-    "World-class outsourced customer support agents for SaaS companies. Fast onboarding, 24/7 coverage, and a CSAT guarantee. Trusted by 200+ SaaS brands.",
+    "Customer support for Shopify and online stores. We answer customer emails, handle returns and refunds, and help with PayPal and Klarna disputes, including on weekends and holidays.",
   alternates: { canonical: "/" },
   openGraph: {
-    title: "HelpDeskXpert — Outsourced Support Agents for SaaS",
+    title: "HelpDeskXpert — Customer Support for Shopify & Online Stores",
     description:
-      "We place expert customer support agents into your SaaS team — fully trained, managed, and ready to delight your users from day one.",
+      "Customer support for Shopify and online stores. We answer customer emails, handle returns and refunds, and help with PayPal and Klarna disputes, including on weekends and holidays.",
     url: "/",
   },
 };
@@ -23,13 +23,11 @@ const organizationSchema = {
   name: "HelpDeskXpert",
   url: "https://helpdeskxpert.com",
   description:
-    "World-class outsourced customer support agents for SaaS companies.",
-  foundingDate: "2019",
+    "Customer support for Shopify and online stores. We answer customer emails, handle returns and refunds, and help with PayPal and Klarna disputes, including on weekends and holidays.",
   contactPoint: {
     "@type": "ContactPoint",
-    telephone: "+1-800-555-0199",
     contactType: "sales",
-    email: "contact@helpdeskexpert.com",
+    email: "contact@helpdeskxpert.com",
   },
   sameAs: [
     "https://web.facebook.com/HelpDeskXpert",

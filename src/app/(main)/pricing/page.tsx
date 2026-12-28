@@ -5,7 +5,7 @@ import PricingContent from "./_PricingContent";
 export const metadata: Metadata = {
   title: "Pricing",
   description:
-    "Simple, transparent pricing for outsourced SaaS support. Starter from $799/mo, Growth from $1,899/mo, and custom Enterprise plans. No setup fees, cancel any time.",
+    "Simple, transparent pricing for outsourced customer support. Starter from $799/mo, Growth from $1,899/mo, and custom Enterprise plans. No setup fees, cancel any time.",
   alternates: { canonical: "/pricing" },
   openGraph: {
     title: "Pricing | HelpDeskXpert",

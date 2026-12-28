@@ -11,7 +11,7 @@ interface SendMailOptions {
 export async function sendMail({ to, subject, html }: SendMailOptions) {
   const { data, error } = await resend.emails.send({
     from:
-      process.env.EMAIL_FROM || "HelpDeskXpert <contact@helpdeskexpert.com>",
+      process.env.EMAIL_FROM || "HelpDeskXpert <contact@helpdeskxpert.com>",
     to,
     subject,
     html,
@@ -26,7 +26,7 @@ export async function sendMail({ to, subject, html }: SendMailOptions) {
 
 export function buildAdminEmail(subject: string, body: string): string {
   const appUrl =
-    process.env.NEXT_PUBLIC_APP_URL || "https://helpdeskexpert.com";
+    process.env.NEXT_PUBLIC_APP_URL || "https://helpdeskxpert.com";
   const bodyHtml = body
     .split(/\r?\n\r?\n/)
     .map((p) => `<p style="margin:0 0 14px;color:#334155;font-size:14.5px;line-height:1.7;">${p.replace(/\r?\n/g, "<br/>")}</p>`)
@@ -73,7 +73,7 @@ export function buildAdminEmail(subject: string, body: string): string {
                     <div>HelpDeskXpert — Customer Support</div>
                     <div>© ${new Date().getFullYear()} HelpDeskXpert</div>
                   </div>
-                  <div style="margin-top:8px;color:#9aa7b6;font-size:12px;">Support: <a href="mailto:contact@helpdeskexpert.com" style="color:#0b75ff;text-decoration:none;">contact@helpdeskexpert.com</a></div>
+                  <div style="margin-top:8px;color:#9aa7b6;font-size:12px;">Support: <a href="mailto:contact@helpdeskxpert.com" style="color:#0b75ff;text-decoration:none;">contact@helpdeskxpert.com</a></div>
                 </td>
               </tr>
             </table>
@@ -94,7 +94,7 @@ export function buildPromotionalEmail(): string {
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
-<title>HelpDesk Expert &ndash; World-Class Support, On Demand</title>
+<title>HelpDeskXpert &ndash; World-Class Support for Stores</title>
 <!--[if mso]>
 <style type="text/css">table, td { font-family: Georgia, serif !important; }</style>
 <![endif]-->
@@ -115,7 +115,7 @@ export function buildPromotionalEmail(): string {
 </head>
 <body style="margin:0; padding:0; background-color:#F4F1EC; font-family: Georgia, 'Times New Roman', serif;">
 <div style="display:none; font-size:1px; color:#F4F1EC; line-height:1px; max-height:0; max-width:0; opacity:0; overflow:hidden;">
-  Trained SaaS support agents, live in 48 hours. 4.9&#9733; CSAT. No long-term contract.
+  Customer support for online stores, including weekends and holidays. Month to month.
 </div>
 <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="background-color:#F4F1EC;">
   <tr><td align="center" style="padding:32px 16px;">
@@ -126,10 +126,10 @@ export function buildPromotionalEmail(): string {
           <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%">
             <tr>
               <td align="left" style="font-family: Georgia, 'Times New Roman', serif; font-size:20px; font-weight:bold; color:#0E1E2B; letter-spacing:-0.3px;">
-                HelpDesk<span style="color:#C8704A;">Expert</span>
+                HelpDesk<span style="color:#C8704A;">Xpert</span>
               </td>
               <td align="right" class="hide-mobile" style="font-family: Georgia, serif; font-size:12px; color:#6B6357; letter-spacing:1.5px; text-transform:uppercase;">
-                Support, On Demand
+                Support for Stores
               </td>
             </tr>
           </table>
@@ -138,12 +138,12 @@ export function buildPromotionalEmail(): string {
       <!-- Hero -->
       <tr>
         <td class="px-mobile" style="padding:56px 40px 40px 40px; background-color:#FFFFFF;">
-          <p style="margin:0 0 20px 0; font-family: Georgia, serif; font-size:11px; letter-spacing:2.5px; color:#C8704A; text-transform:uppercase; font-weight:bold;">Trusted by 200+ SaaS Companies</p>
+          <p style="margin:0 0 20px 0; font-family: Georgia, serif; font-size:11px; letter-spacing:2.5px; color:#C8704A; text-transform:uppercase; font-weight:bold;">For Shopify and online stores</p>
           <h1 class="h1-mobile" style="margin:0 0 20px 0; font-family: Georgia, 'Times New Roman', serif; font-size:42px; line-height:1.1; color:#0E1E2B; font-weight:normal; letter-spacing:-1px;">
-            World-class support agents,<br><em style="color:#C8704A;">on demand.</em>
+            Customer support for<br><em style="color:#C8704A;">online stores.</em>
           </h1>
           <p style="margin:0 0 32px 0; font-family: Georgia, serif; font-size:17px; line-height:1.6; color:#3D3A33;">
-            We place expert customer support agents into your SaaS team &mdash; fully trained, managed, and ready to delight your users from day one.
+            We answer customer emails, handle returns and refunds, and help you respond to PayPal and Klarna disputes, including on weekends and holidays.
           </p>
           <table role="presentation" border="0" cellpadding="0" cellspacing="0">
             <tr>
@@ -154,37 +154,12 @@ export function buildPromotionalEmail(): string {
           </table>
         </td>
       </tr>
-      <!-- Stats -->
-      <tr>
-        <td style="background-color:#0E1E2B; padding:32px 40px;" class="px-mobile">
-          <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%">
-            <tr>
-              <td class="stack" align="center" width="25%" style="padding:8px 4px;">
-                <p style="margin:0; font-family: Georgia, serif; font-size:28px; color:#C8704A; font-weight:bold;">2,000+</p>
-                <p style="margin:4px 0 0 0; font-family: Georgia, serif; font-size:11px; color:#A8A199; letter-spacing:1.5px; text-transform:uppercase;">Agents Placed</p>
-              </td>
-              <td class="stack" align="center" width="25%" style="padding:8px 4px;">
-                <p style="margin:0; font-family: Georgia, serif; font-size:28px; color:#C8704A; font-weight:bold;">98%</p>
-                <p style="margin:4px 0 0 0; font-family: Georgia, serif; font-size:11px; color:#A8A199; letter-spacing:1.5px; text-transform:uppercase;">Retention</p>
-              </td>
-              <td class="stack" align="center" width="25%" style="padding:8px 4px;">
-                <p style="margin:0; font-family: Georgia, serif; font-size:28px; color:#C8704A; font-weight:bold;">&lt;48h</p>
-                <p style="margin:4px 0 0 0; font-family: Georgia, serif; font-size:11px; color:#A8A199; letter-spacing:1.5px; text-transform:uppercase;">Onboarding</p>
-              </td>
-              <td class="stack" align="center" width="25%" style="padding:8px 4px;">
-                <p style="margin:0; font-family: Georgia, serif; font-size:28px; color:#C8704A; font-weight:bold;">4.9&#9733;</p>
-                <p style="margin:4px 0 0 0; font-family: Georgia, serif; font-size:11px; color:#A8A199; letter-spacing:1.5px; text-transform:uppercase;">Avg. CSAT</p>
-              </td>
-            </tr>
-          </table>
-        </td>
-      </tr>
       <!-- Services Header -->
       <tr>
         <td class="px-mobile" style="padding:56px 40px 8px 40px;">
           <p style="margin:0 0 12px 0; font-family: Georgia, serif; font-size:11px; letter-spacing:2.5px; color:#C8704A; text-transform:uppercase; font-weight:bold;">Our Services</p>
           <h2 style="margin:0 0 12px 0; font-family: Georgia, serif; font-size:28px; line-height:1.2; color:#0E1E2B; font-weight:normal; letter-spacing:-0.5px;">Everything your support team needs.</h2>
-          <p style="margin:0 0 32px 0; font-family: Georgia, serif; font-size:16px; line-height:1.6; color:#6B6357;">From tier-1 ticket handling to technical escalations &mdash; we have the right agent for every role.</p>
+          <p style="margin:0 0 32px 0; font-family: Georgia, serif; font-size:16px; line-height:1.6; color:#6B6357;">From the first question to the last refund, we look after your customers.</p>
         </td>
       </tr>
       <!-- Services Grid -->
@@ -195,41 +170,41 @@ export function buildPromotionalEmail(): string {
               <td class="stack service-cell" width="50%" valign="top" style="padding:24px; background-color:#F9F6F0; border-radius:2px;">
                 <p style="margin:0 0 12px 0; font-family: Georgia, serif; font-size:22px; color:#C8704A; font-weight:bold;">01</p>
                 <h3 style="margin:0 0 8px 0; font-family: Georgia, serif; font-size:17px; color:#0E1E2B; font-weight:bold;">Live Chat Support</h3>
-                <p style="margin:0; font-family: Georgia, serif; font-size:14px; line-height:1.5; color:#3D3A33;">Real-time agents handling chat with fast response times and high CSAT scores.</p>
+                <p style="margin:0; font-family: Georgia, serif; font-size:14px; line-height:1.5; color:#3D3A33;">We answer shoppers while they are still on your store.</p>
               </td>
               <td class="hide-mobile" width="16">&nbsp;</td>
               <td class="stack service-cell" width="50%" valign="top" style="padding:24px; background-color:#F9F6F0; border-radius:2px;">
                 <p style="margin:0 0 12px 0; font-family: Georgia, serif; font-size:22px; color:#C8704A; font-weight:bold;">02</p>
                 <h3 style="margin:0 0 8px 0; font-family: Georgia, serif; font-size:17px; color:#0E1E2B; font-weight:bold;">Email &amp; Ticket Management</h3>
-                <p style="margin:0; font-family: Georgia, serif; font-size:14px; line-height:1.5; color:#3D3A33;">Structured inbox management with SLA adherence and escalation workflows.</p>
+                <p style="margin:0; font-family: Georgia, serif; font-size:14px; line-height:1.5; color:#3D3A33;">We reply about orders, shipping and sizing, and pass on what needs your decision.</p>
               </td>
             </tr>
             <tr><td colspan="3" height="16">&nbsp;</td></tr>
             <tr>
               <td class="stack service-cell" width="50%" valign="top" style="padding:24px; background-color:#F9F6F0; border-radius:2px;">
                 <p style="margin:0 0 12px 0; font-family: Georgia, serif; font-size:22px; color:#C8704A; font-weight:bold;">03</p>
-                <h3 style="margin:0 0 8px 0; font-family: Georgia, serif; font-size:17px; color:#0E1E2B; font-weight:bold;">24/7 Coverage</h3>
-                <p style="margin:0; font-family: Georgia, serif; font-size:14px; line-height:1.5; color:#3D3A33;">Round-the-clock agents across time zones &mdash; your users are never left waiting.</p>
+                <h3 style="margin:0 0 8px 0; font-family: Georgia, serif; font-size:17px; color:#0E1E2B; font-weight:bold;">Weekend &amp; Holiday Cover</h3>
+                <p style="margin:0; font-family: Georgia, serif; font-size:14px; line-height:1.5; color:#3D3A33;">Customers still hear back when your own team is off.</p>
               </td>
               <td class="hide-mobile" width="16">&nbsp;</td>
               <td class="stack service-cell" width="50%" valign="top" style="padding:24px; background-color:#F9F6F0; border-radius:2px;">
                 <p style="margin:0 0 12px 0; font-family: Georgia, serif; font-size:22px; color:#C8704A; font-weight:bold;">04</p>
-                <h3 style="margin:0 0 8px 0; font-family: Georgia, serif; font-size:17px; color:#0E1E2B; font-weight:bold;">Technical Support Agents</h3>
-                <p style="margin:0; font-family: Georgia, serif; font-size:14px; line-height:1.5; color:#3D3A33;">SaaS-specialized agents who handle API questions and developer queries.</p>
+                <h3 style="margin:0 0 8px 0; font-family: Georgia, serif; font-size:17px; color:#0E1E2B; font-weight:bold;">Disputes &amp; Chargebacks</h3>
+                <p style="margin:0; font-family: Georgia, serif; font-size:14px; line-height:1.5; color:#3D3A33;">We help you respond to PayPal, Klarna, Airwallex and other payment disputes.</p>
               </td>
             </tr>
             <tr><td colspan="3" height="16">&nbsp;</td></tr>
             <tr>
               <td class="stack service-cell" width="50%" valign="top" style="padding:24px; background-color:#F9F6F0; border-radius:2px;">
                 <p style="margin:0 0 12px 0; font-family: Georgia, serif; font-size:22px; color:#C8704A; font-weight:bold;">05</p>
-                <h3 style="margin:0 0 8px 0; font-family: Georgia, serif; font-size:17px; color:#0E1E2B; font-weight:bold;">Team Scaling</h3>
-                <p style="margin:0; font-family: Georgia, serif; font-size:14px; line-height:1.5; color:#3D3A33;">Ramp headcount up or down in days &mdash; perfect for launches and growth spurts.</p>
+                <h3 style="margin:0 0 8px 0; font-family: Georgia, serif; font-size:17px; color:#0E1E2B; font-weight:bold;">Returns &amp; Refunds</h3>
+                <p style="margin:0; font-family: Georgia, serif; font-size:14px; line-height:1.5; color:#3D3A33;">We guide customers through returns and exchanges and follow up on refunds.</p>
               </td>
               <td class="hide-mobile" width="16">&nbsp;</td>
               <td class="stack service-cell" width="50%" valign="top" style="padding:24px; background-color:#F9F6F0; border-radius:2px;">
                 <p style="margin:0 0 12px 0; font-family: Georgia, serif; font-size:22px; color:#C8704A; font-weight:bold;">06</p>
-                <h3 style="margin:0 0 8px 0; font-family: Georgia, serif; font-size:17px; color:#0E1E2B; font-weight:bold;">QA &amp; Reporting</h3>
-                <p style="margin:0; font-family: Georgia, serif; font-size:14px; line-height:1.5; color:#3D3A33;">Weekly performance reports, CSAT tracking, and QA reviews to keep your bar high.</p>
+                <h3 style="margin:0 0 8px 0; font-family: Georgia, serif; font-size:17px; color:#0E1E2B; font-weight:bold;">Reporting</h3>
+                <p style="margin:0; font-family: Georgia, serif; font-size:14px; line-height:1.5; color:#3D3A33;">Regular updates on what customers are asking and what needs your attention.</p>
               </td>
             </tr>
           </table>
@@ -243,33 +218,11 @@ export function buildPromotionalEmail(): string {
           </table>
         </td>
       </tr>
-      <!-- Testimonial -->
-      <tr>
-        <td class="px-mobile" style="padding:0 40px 48px 40px;">
-          <p style="margin:0 0 16px 0; font-family: Georgia, serif; font-size:24px; color:#C8704A; line-height:1;">&#9733;&#9733;&#9733;&#9733;&#9733;</p>
-          <p style="margin:0 0 20px 0; font-family: Georgia, 'Times New Roman', serif; font-size:20px; line-height:1.5; color:#0E1E2B; font-style:italic; font-weight:normal;">
-            &ldquo;HelpDesk Expert transformed our support. Response time dropped from 12 hours to under 2 &mdash; and our CSAT jumped from 72% to 96% in three months.&rdquo;
-          </p>
-          <table role="presentation" border="0" cellpadding="0" cellspacing="0">
-            <tr>
-              <td valign="middle" style="padding-right:12px;">
-                <table role="presentation" border="0" cellpadding="0" cellspacing="0">
-                  <tr><td align="center" valign="middle" width="40" height="40" style="background-color:#0E1E2B; border-radius:20px; font-family: Georgia, serif; font-size:13px; color:#FFFFFF; font-weight:bold;">JK</td></tr>
-                </table>
-              </td>
-              <td valign="middle">
-                <p style="margin:0; font-family: Georgia, serif; font-size:14px; color:#0E1E2B; font-weight:bold;">James Keller</p>
-                <p style="margin:2px 0 0 0; font-family: Georgia, serif; font-size:13px; color:#6B6357;">Head of CX, Streamly</p>
-              </td>
-            </tr>
-          </table>
-        </td>
-      </tr>
       <!-- Final CTA -->
       <tr>
         <td class="px-mobile" style="padding:48px 40px; background-color:#0E1E2B;">
           <h2 style="margin:0 0 12px 0; font-family: Georgia, serif; font-size:26px; line-height:1.2; color:#FFFFFF; font-weight:normal; letter-spacing:-0.5px;">Ready to level up your support?</h2>
-          <p style="margin:0 0 28px 0; font-family: Georgia, serif; font-size:15px; line-height:1.6; color:#A8A199;">Join 200+ SaaS companies that trust HelpDesk Expert to keep their customers happy.</p>
+          <p style="margin:0 0 28px 0; font-family: Georgia, serif; font-size:15px; line-height:1.6; color:#A8A199;">Tell us about your store and we will suggest where we can help first.</p>
           <table role="presentation" border="0" cellpadding="0" cellspacing="0">
             <tr>
               <td align="center" style="background-color:#C8704A; border-radius:2px;">
@@ -286,9 +239,9 @@ export function buildPromotionalEmail(): string {
       <!-- Footer -->
       <tr>
         <td class="px-mobile" style="padding:32px 40px; background-color:#F9F6F0; text-align:center;">
-          <p style="margin:0 0 12px 0; font-family: Georgia, serif; font-size:16px; color:#0E1E2B; font-weight:bold;">HelpDesk<span style="color:#C8704A;">Expert</span></p>
+          <p style="margin:0 0 12px 0; font-family: Georgia, serif; font-size:16px; color:#0E1E2B; font-weight:bold;">HelpDesk<span style="color:#C8704A;">Xpert</span></p>
           <p style="margin:0 0 16px 0; font-family: Georgia, serif; font-size:13px; line-height:1.6; color:#6B6357;">
-            World-class outsourced customer support agents for SaaS companies.<br>Fast, reliable, and built to scale.
+            Customer support for Shopify and online stores.
           </p>
           <p style="margin:0 0 16px 0; font-family: Georgia, serif; font-size:13px;">
             <a href="${appUrl}/services" style="color:#0E1E2B; text-decoration:none; padding:0 8px;">Services</a>
@@ -300,7 +253,7 @@ export function buildPromotionalEmail(): string {
             <a href="${appUrl}/contact" style="color:#0E1E2B; text-decoration:none; padding:0 8px;">Contact</a>
           </p>
           <p style="margin:0; font-family: Georgia, serif; font-size:11px; color:#A8A199; letter-spacing:0.5px;">
-            &copy; ${new Date().getFullYear()} HelpDesk Expert. All rights reserved.
+            &copy; ${new Date().getFullYear()} HelpDeskXpert. All rights reserved.
           </p>
         </td>
       </tr>
@@ -313,7 +266,7 @@ export function buildPromotionalEmail(): string {
 
 export function buildOTPEmail(name: string, otp: string): string {
   const appUrl =
-    process.env.NEXT_PUBLIC_APP_URL || "https://helpdeskexpert.com";
+    process.env.NEXT_PUBLIC_APP_URL || "https://helpdeskxpert.com";
   return `
     <!doctype html>
     <html>
@@ -363,7 +316,7 @@ export function buildOTPEmail(name: string, otp: string): string {
                     <div>HelpDeskXpert — <span style="white-space:nowrap;">Customer Support</span></div>
                     <div style="opacity:0.9">© ${new Date().getFullYear()} HelpDeskXpert</div>
                   </div>
-                  <div style="margin-top:8px;color:#9aa7b6;font-size:12px;">Support: <a href="mailto:contact@helpdeskexpert.com" style="color:#0b75ff;text-decoration:none;">contact@helpdeskexpert.com</a></div>
+                  <div style="margin-top:8px;color:#9aa7b6;font-size:12px;">Support: <a href="mailto:contact@helpdeskxpert.com" style="color:#0b75ff;text-decoration:none;">contact@helpdeskxpert.com</a></div>
                 </td>
               </tr>
             </table>

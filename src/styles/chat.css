@@ -24,6 +24,30 @@
   box-shadow: 0 6px 28px rgba(255, 92, 53, 0.5);
 }
 
+/* WhatsApp link (floating, bottom left; the chat widget sits bottom right) */
+.whatsapp-btn {
+  position: fixed;
+  bottom: 24px;
+  left: 24px;
+  z-index: 9997;
+  height: 52px;
+  padding: 0 20px 0 16px;
+  border-radius: 26px;
+  background: #0f7a5f;
+  color: #fff;
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 4px 20px rgba(15, 122, 95, 0.35);
+  transition: transform 0.2s;
+}
+.whatsapp-btn:hover {
+  transform: scale(1.05);
+}
+
 .chat-widget {
   position: fixed;
   bottom: 96px;

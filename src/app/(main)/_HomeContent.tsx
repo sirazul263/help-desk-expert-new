@@ -7,7 +7,7 @@ import {
   MessageSquare,
   Mail,
   Clock,
-  Phone,
+  ShieldCheck,
   Users,
   Activity,
   Check,
@@ -30,32 +30,32 @@ const services = [
   {
     icon: MessageSquare,
     title: "Live Chat Support",
-    desc: "Real-time agents handling live chat with fast response times and high CSAT scores.",
+    desc: "We answer shoppers while they are still on your store.",
   },
   {
     icon: Mail,
     title: "Email & Ticket Management",
-    desc: "Structured inbox management with SLA adherence and escalation workflows.",
+    desc: "We reply to customers about orders, shipping, sizing and more, and pass on what needs your decision.",
   },
   {
     icon: Clock,
-    title: "24/7 Coverage",
-    desc: "Round-the-clock agents across time zones so your users are never left waiting.",
+    title: "Weekend & Holiday Cover",
+    desc: "Customers still hear back when your own team is off.",
   },
   {
-    icon: Phone,
-    title: "Technical Support Agents",
-    desc: "SaaS-specialized agents who handle API questions and developer queries.",
+    icon: ShieldCheck,
+    title: "Disputes & Chargebacks",
+    desc: "We help you respond to PayPal, Klarna, Airwallex and other payment disputes.",
   },
   {
     icon: Users,
-    title: "Team Scaling",
-    desc: "Ramp your support headcount up or down in days — perfect for launches and growth spurts.",
+    title: "Returns & Refunds",
+    desc: "We guide customers through returns and exchanges and follow up on refunds.",
   },
   {
     icon: Activity,
-    title: "QA & Reporting",
-    desc: "Weekly performance reports, CSAT tracking, and QA reviews to keep your bar high.",
+    title: "Reporting",
+    desc: "Regular updates on what customers are asking and what needs your attention.",
   },
 ];
 
@@ -68,12 +68,12 @@ const steps = [
   {
     num: "02",
     title: "We Match Your Agent",
-    desc: "Best-fit agent selected from our trained SaaS pool.",
+    desc: "We agree who looks after your inbox and how you like to work.",
   },
   {
     num: "03",
-    title: "Onboard in 48h",
-    desc: "Agent trained on your product, tone, and workflows.",
+    title: "We Learn Your Store",
+    desc: "We learn your products, policies and tone of voice.",
   },
   {
     num: "04",
@@ -84,13 +84,13 @@ const steps = [
 
 const whyCards = [
   {
-    title: "SaaS-Native Training",
-    desc: "Agents trained in Intercom, Zendesk, HubSpot, and Jira before joining your team.",
+    title: "Made for Online Stores",
+    desc: "We know the questions shoppers ask before and after they buy.",
     featured: true,
   },
   {
-    title: "Dedicated Account Manager",
-    desc: "A real human point of contact who manages your agents and keeps quality high.",
+    title: "One Point of Contact",
+    desc: "You always know who to talk to about your support.",
     featured: false,
   },
   {
@@ -99,8 +99,8 @@ const whyCards = [
     featured: false,
   },
   {
-    title: "Churn-Reduction Focus",
-    desc: "Agents trained to spot at-risk users and proactively engage to improve retention.",
+    title: "Dispute Experience",
+    desc: "We have handled PayPal, Klarna, Airwallex and other chargebacks.",
     featured: true,
   },
 ];
@@ -215,7 +215,7 @@ function ReviewModal({
 
         <h3 className="text-[1.2rem] font-bold !mb-1">Share your experience</h3>
         <p className="text-[0.85rem] text-muted !mb-6">
-          Your review helps other SaaS teams make a confident decision.
+          Your review helps other stores make a confident decision.
         </p>
 
         <div className="!mb-5">
@@ -302,15 +302,16 @@ export default function HomeContent({
         {/* Hero */}
         <section className="hero">
           <div className="badge">
-            <span className="badge-dot"> </span>Trusted by 200+ SaaS Companies
+            <span className="badge-dot"> </span>For Shopify and online stores
           </div>
           <h1>
-            World-Class Support Agents,{" "}
-            <em className="not-italic text-brand">On Demand</em>
+            Customer Support for{" "}
+            <em className="not-italic text-brand">Online Stores</em>
           </h1>
           <p>
-            We place expert customer support agents into your SaaS team — fully
-            trained, managed, and ready to delight your users from day one.
+            We answer customer emails, handle returns and refunds, and help you
+            respond to PayPal and Klarna disputes, including on weekends and
+            holidays.
           </p>
           <div className="hero-ctas">
             <Link href="/contact" className="btn-lg btn-primary-lg">
@@ -322,10 +323,10 @@ export default function HomeContent({
           </div>
           <div className="hero-stats">
             {[
-              { value: "2,000+", label: "Agents Placed" },
-              { value: "98%", label: "Client Retention" },
-              { value: "<48h", label: "Agent Onboarding" },
-              { value: "4.9★", label: "Average CSAT" },
+              { value: "7", label: "Years of Experience" },
+              { value: "6+", label: "Countries Served" },
+              { value: "7 days", label: "A Week, Holidays Too" },
+              { value: "Monthly", label: "No Long Contract" },
             ].map((stat) => (
               <div key={stat.label} className="stat">
                 <strong>{stat.value}</strong>
@@ -338,15 +339,15 @@ export default function HomeContent({
 
       {/* Logo Strip */}
       <div className="logos-strip">
-        <p>Powering support for fast-growing SaaS brands</p>
+        <p>What we help stores with</p>
         <div className="logos-row">
           {[
-            "STREAMLY",
-            "CODEPATH",
-            "NOVU",
-            "TAPSTACK",
-            "DRIFTLY",
-            "FORMBASE",
+            "RETURNS",
+            "REFUNDS",
+            "ORDER TRACKING",
+            "PAYPAL DISPUTES",
+            "KLARNA DISPUTES",
+            "CHARGEBACKS",
           ].map((name) => (
             <span key={name} className="logo-pill">
               {name}
@@ -360,7 +361,7 @@ export default function HomeContent({
         <SectionHeader
           label="Our Services"
           title="Everything your support team needs"
-          subtitle="From tier-1 ticket handling to technical escalations — we have the right agent for every role."
+          subtitle="From the first question to the last refund, we look after your customers."
         />
         <div className="services-grid">
           {services.map((svc, i) => (
@@ -399,8 +400,8 @@ export default function HomeContent({
       <section className="section section-alt">
         <SectionHeader
           label="How It Works"
-          title="Up and running in under 48 hours"
-          subtitle="We handle everything from matching to onboarding so you can focus on building your product."
+          title="How we get started"
+          subtitle="A simple start, so you can get back to running your store."
         />
         <div className="how-steps">
           {steps.map((step, i) => (
@@ -438,8 +439,8 @@ export default function HomeContent({
       <section className="section">
         <SectionHeader
           label="Why HelpDeskXpert"
-          title="Built specifically for SaaS teams"
-          subtitle="We understand the unique demands of tech companies — from API support to churn prevention."
+          title="Built for online stores"
+          subtitle="Orders, returns, refunds and disputes are what we do every day."
         />
         <div className="why-grid">
           {whyCards.map((card, i) => (
@@ -558,7 +559,7 @@ export default function HomeContent({
       {/* CTA */}
       <CtaBand
         title="Ready to level up your support?"
-        description="Join 200+ SaaS companies that trust HelpDeskXpert to keep their customers happy."
+        description="Tell us about your store and we will suggest where we can help first."
         primaryLabel="Book a Free Consultation →"
         primaryHref="/contact"
         secondaryLabel={"See Pricing"}

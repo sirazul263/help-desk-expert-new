@@ -30,20 +30,20 @@ const BASE_URL = "https://helpdeskxpert.com";
 export const metadata: Metadata = {
   metadataBase: new URL(BASE_URL),
   title: {
-    default: "HelpDeskXpert — Outsourced Support Agents for SaaS",
+    default: "HelpDeskXpert — Customer Support for Shopify & Online Stores",
     template: "%s | HelpDeskXpert",
   },
   description:
-    "World-class outsourced customer support agents for SaaS companies. Fast onboarding, 24/7 coverage, and a CSAT guarantee. Trusted by 200+ SaaS brands.",
+    "Customer support for Shopify and online stores. We answer customer emails, handle returns and refunds, and help with PayPal and Klarna disputes, including on weekends and holidays.",
   keywords: [
     "outsourced customer support",
-    "SaaS support agents",
+    "Shopify customer support",
     "customer support outsourcing",
-    "24/7 support",
+    "ecommerce customer service",
     "live chat support",
     "help desk outsourcing",
-    "CSAT improvement",
-    "SaaS customer success",
+    "chargeback help",
+    "returns and refunds support",
   ],
   authors: [{ name: "HelpDeskXpert", url: BASE_URL }],
   creator: "HelpDeskXpert",
@@ -64,15 +64,15 @@ export const metadata: Metadata = {
     locale: "en_US",
     url: BASE_URL,
     siteName: "HelpDeskXpert",
-    title: "HelpDeskXpert — Outsourced Support Agents for SaaS",
+    title: "HelpDeskXpert — Customer Support for Shopify & Online Stores",
     description:
-      "World-class outsourced customer support agents for SaaS companies. Fast onboarding, 24/7 coverage, and a CSAT guarantee.",
+      "Customer support for Shopify and online stores. We answer customer emails, handle returns and refunds, and help with PayPal and Klarna disputes, including on weekends and holidays.",
     images: [
       {
         url: "/img/og-default.png",
         width: 1200,
         height: 630,
-        alt: "HelpDeskXpert — Outsourced Support Agents for SaaS",
+        alt: "HelpDeskXpert — Customer Support for Shopify & Online Stores",
       },
     ],
   },
@@ -80,9 +80,9 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     site: "@helpdeskxpert",
     creator: "@helpdeskxpert",
-    title: "HelpDeskXpert — Outsourced Support Agents for SaaS",
+    title: "HelpDeskXpert — Customer Support for Shopify & Online Stores",
     description:
-      "World-class outsourced customer support agents for SaaS companies. Fast onboarding, 24/7 coverage, and a CSAT guarantee.",
+      "Customer support for Shopify and online stores. We answer customer emails, handle returns and refunds, and help with PayPal and Klarna disputes, including on weekends and holidays.",
     images: ["/img/og-default.png"],
   },
   icons: {

@@ -1,11 +1,12 @@
 ﻿import Link from "next/link";
+import { MessageCircle } from "lucide-react";
 
 const serviceLinks = [
   { href: "/services?key=live-chat", label: "Live Chat Support" },
   { href: "/services?key=email-tickets", label: "Email & Tickets" },
-  { href: "/services?key=technical-support", label: "Technical Support" },
-  { href: "/services?key=24-7-coverage", label: "24/7 Coverage" },
-  { href: "/services?key=team-scaling", label: "Team Scaling" },
+  { href: "/services?key=technical-support", label: "Disputes & Chargebacks" },
+  { href: "/services?key=24-7-coverage", label: "Weekend & Holiday Cover" },
+  { href: "/services?key=team-scaling", label: "Returns & Refunds" },
 ];
 
 const companyLinks = [
@@ -31,8 +32,8 @@ export default function Footer() {
             HelpDesk<span>Xpert</span>
           </Link>
           <p>
-            World-class outsourced customer support agents for SaaS companies.
-            Fast, reliable, and built to scale.
+            Customer support for Shopify and online stores, including on weekends
+            and holidays.
           </p>
         </div>
         <div className="footer-col">
@@ -69,6 +70,15 @@ export default function Footer() {
       <div className="footer-bottom">
         <p>© 2026 HelpDeskXpert. All rights reserved.</p>
         <div className="footer-socials">
+          <a
+            href="https://wa.me/8801640332419"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="footer-social-link"
+          >
+            <MessageCircle size={16} aria-hidden="true" />
+            WhatsApp
+          </a>
           <a
             href="https://web.facebook.com/HelpDeskXpert"
             target="_blank"

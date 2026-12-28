@@ -2,6 +2,7 @@ import { auth } from "@/lib/auth";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import ChatWidget from "@/components/ChatWidget";
+import WhatsAppButton from "@/components/WhatsAppButton";
 
 export default async function MainLayout({
   children,
@@ -23,6 +24,7 @@ export default async function MainLayout({
       <Navbar user={user} />
       {children}
       <Footer />
+      <WhatsAppButton />
       <ChatWidget
         userEmail={session?.user?.email ?? undefined}
         userName={session?.user?.name ?? undefined}
