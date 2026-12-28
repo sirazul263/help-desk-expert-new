@@ -145,7 +145,7 @@ export default function TermsOfServicePage() {
             <h2>Our Services</h2>
             <p>
               HelpDeskXpert provides outsourced customer support agent services
-              to SaaS and technology companies. Our services include, but are
+              to online stores and other businesses. Our services include, but are
               not limited to:
             </p>
             <ul>
@@ -199,8 +199,8 @@ export default function TermsOfServicePage() {
               You are responsible for maintaining the confidentiality of your
               login credentials and for all activities that occur under your
               account. You must notify us immediately at{" "}
-              <a href="mailto:security@helpdeskexpert.com">
-                security@helpdeskexpert.com
+              <a href="mailto:contact@helpdeskxpert.com">
+                contact@helpdeskxpert.com
               </a>{" "}
               if you suspect any unauthorised access.
             </p>
@@ -284,8 +284,8 @@ export default function TermsOfServicePage() {
             <p>
               You may cancel your subscription at any time by providing{" "}
               <strong>30 days&apos; written notice</strong> to{" "}
-              <a href="mailto:hello@helpdeskexpert.com">
-                contact@helpdeskexpert.com
+              <a href="mailto:contact@helpdeskxpert.com">
+                contact@helpdeskxpert.com
               </a>
               . You will continue to receive services and be billed during the
               notice period. No penalties apply for cancellation with proper
@@ -633,8 +633,8 @@ export default function TermsOfServicePage() {
                   <rect x="2" y="4" width="20" height="16" rx="2" />
                   <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
                 </svg>
-                <a href="mailto:legal@helpdeskexpert.com">
-                  legal@helpdeskexpert.com
+                <a href="mailto:contact@helpdeskxpert.com">
+                  contact@helpdeskxpert.com
                 </a>
               </div>
               <div className="contact-row">
@@ -642,7 +642,7 @@ export default function TermsOfServicePage() {
                   <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
                   <circle cx="12" cy="10" r="3" />
                 </svg>
-                San Francisco, CA — www.helpdeskexpert.com
+                Pachuria, Rajbari 7711, Bangladesh — www.helpdeskxpert.com
               </div>
             </div>
           </div>

@@ -19,7 +19,7 @@ const timelineSteps = [
     desc: "Based on your requirements, we hand-select the best-fit agent from our trained pool. We match on industry experience, tool familiarity, time zone, technical aptitude, and communication style. You'll receive a profile and can approve the match.",
     chips: [
       "Hand-picked matching",
-      "SaaS-niche alignment",
+      "Fit with your type of store",
       "You approve before start",
     ],
   },

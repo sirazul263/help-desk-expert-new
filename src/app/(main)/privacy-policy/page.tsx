@@ -115,7 +115,7 @@ export default function PrivacyPolicyPage() {
                 HelpDeskXpert (&quot;we&quot;, &quot;us&quot;,
                 &quot;our&quot;) is committed to protecting your personal
                 information. This Privacy Policy applies to all services offered
-                at <strong>www.helpdeskexpert.com</strong> and explains how we
+                at <strong>www.helpdeskxpert.com</strong> and explains how we
                 handle data in compliance with the General Data Protection
                 Regulation (GDPR), the California Consumer Privacy Act (CCPA),
                 and other applicable laws.
@@ -134,11 +134,9 @@ export default function PrivacyPolicyPage() {
               <p>
                 <strong>HelpDeskXpert Ltd.</strong>
                 <br />
-                www.helpdeskexpert.com
+                www.helpdeskxpert.com
                 <br />
-                contact@helpdeskexpert.com
-                <br />
-                +1 (800) 555-0199
+                contact@helpdeskxpert.com
               </p>
             </div>
           </div>
@@ -427,8 +425,8 @@ export default function PrivacyPolicyPage() {
               Despite these measures, no method of transmission over the
               internet or electronic storage is 100% secure. If you become aware
               of any security issue, please contact us immediately at{" "}
-              <a href="mailto:security@helpdeskexpert.com">
-                security@helpdeskexpert.com
+              <a href="mailto:contact@helpdeskxpert.com">
+                contact@helpdeskxpert.com
               </a>
               .
             </p>
@@ -495,8 +493,8 @@ export default function PrivacyPolicyPage() {
 
             <p>
               To exercise any of these rights, please email us at{" "}
-              <a href="mailto:privacy@helpdeskexpert.com">
-                privacy@helpdeskexpert.com
+              <a href="mailto:contact@helpdeskxpert.com">
+                contact@helpdeskxpert.com
               </a>
               . We will respond within 30 days (or within the timeframe required
               by applicable law).
@@ -575,25 +573,10 @@ export default function PrivacyPolicyPage() {
               <h4>HelpDeskXpert — Privacy Team</h4>
               <div className="contact-row">
                 <svg viewBox="0 0 24 24">
-                  <rect x="2" y="4" width="20" height="16" rx="2" />
-                  <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
-                </svg>
-                <a href="mailto:privacy@helpdeskexpert.com">
-                  privacy@helpdeskexpert.com
-                </a>
-              </div>
-              <div className="contact-row">
-                <svg viewBox="0 0 24 24">
-                  <path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.09 12 19.79 19.79 0 01.22 3.4 2 2 0 012.18 2h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L6.91 9.91a16 16 0 006.72 6.72l1.48-1.48a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 16.92z" />
-                </svg>
-                +1 (800) 555-0199
-              </div>
-              <div className="contact-row">
-                <svg viewBox="0 0 24 24">
                   <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
                   <circle cx="12" cy="10" r="3" />
                 </svg>
-                San Francisco, CA — www.helpdeskexpert.com
+                Pachuria, Rajbari 7711, Bangladesh — www.helpdeskxpert.com
               </div>
             </div>
             <p style={{ marginTop: "1rem", fontSize: "0.875rem" }}>

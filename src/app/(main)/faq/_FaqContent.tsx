@@ -36,11 +36,11 @@ const faqSections = [
     items: [
       {
         q: "Where are your agents based?",
-        a: "Our agents are based across multiple regions including South and Southeast Asia, Eastern Europe, Latin America, and Sub-Saharan Africa. All agents are fluent in English and vetted for excellent written and verbal communication.",
+        a: "We are based in Bangladesh and work with stores in the USA, UK, Canada, Australia and Europe.",
       },
       {
         q: "What's your agent vetting process?",
-        a: "Every agent goes through a multi-stage process: application screening, written English test, live support simulation, tool proficiency assessment, and a final interview with our training team. Only around 8% of applicants pass and join our pool.",
+        a: "Every agent goes through a multi-stage process: application screening, written English test, live support simulation, tool proficiency assessment, and a final interview with our training team.",
       },
       {
         q: "Will I always have the same agent?",

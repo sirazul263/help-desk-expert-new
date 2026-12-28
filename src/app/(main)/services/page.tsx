@@ -5,12 +5,12 @@ import ServicesContent from "./_ServicesContent";
 export const metadata: Metadata = {
   title: "Customer Support Services",
   description:
-    "Explore HelpDeskXpert's full suite of outsourced support services: live chat, email & ticket management, technical support, 24/7 global coverage, team scaling, and QA reporting.",
+    "Explore HelpDeskXpert's full suite of outsourced support services: live chat, customer emails, returns and refunds, payment disputes, and weekend and holiday cover.",
   alternates: { canonical: "/services" },
   openGraph: {
     title: "Customer Support Services | HelpDeskXpert",
     description:
-      "Live chat, email support, technical agents, 24/7 coverage, and more — fully managed for your SaaS team.",
+      "Live chat, customer emails, returns, refunds and payment disputes — for your online store.",
     url: "/services",
   },
 };
@@ -19,49 +19,49 @@ const servicesSchema = {
   "@context": "https://schema.org",
   "@type": "ItemList",
   name: "HelpDeskXpert Support Services",
-  description: "Outsourced customer support services for SaaS companies",
+  description: "Outsourced customer support services for online stores",
   itemListElement: [
     {
       "@type": "ListItem",
       position: 1,
       name: "Live Chat Support",
       description:
-        "Real-time agents handling live chat with fast response times and high CSAT scores.",
+        "Answers for shoppers while they are on your store.",
     },
     {
       "@type": "ListItem",
       position: 2,
       name: "Email & Ticket Management",
       description:
-        "Structured inbox management with SLA adherence and escalation workflows.",
+        "Replies to customer emails about orders, shipping and more.",
     },
     {
       "@type": "ListItem",
       position: 3,
-      name: "Technical Support Agents",
+      name: "Disputes & Chargebacks",
       description:
-        "SaaS-specialized agents who handle API questions and developer queries.",
+        "Help responding to PayPal, Klarna, Airwallex and other payment disputes.",
     },
     {
       "@type": "ListItem",
       position: 4,
-      name: "24/7 Global Coverage",
+      name: "Weekend & Holiday Cover",
       description:
-        "Round-the-clock agents across time zones so your users are never left waiting.",
+        "Customers still hear back when your own team is off.",
     },
     {
       "@type": "ListItem",
       position: 5,
-      name: "Team Scaling",
+      name: "Returns & Refunds",
       description:
-        "Ramp your support headcount up or down in days — perfect for launches and growth spurts.",
+        "Help with returns, exchanges and refund follow-up.",
     },
     {
       "@type": "ListItem",
       position: 6,
-      name: "Quality Assurance & Reporting",
+      name: "Reporting",
       description:
-        "Weekly performance reports, CSAT tracking, and QA reviews to keep your bar high.",
+        "Regular updates on what customers are asking.",
     },
   ],
 };

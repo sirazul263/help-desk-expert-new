@@ -5,12 +5,12 @@ import AboutContent from "./_AboutContent";
 export const metadata: Metadata = {
   title: "About Us",
   description:
-    "Learn the story behind HelpDeskXpert — founded by SaaS operators who couldn't find reliable outsourced support. Today we serve 200+ SaaS companies with 2,000+ agents placed.",
+    "HelpDeskXpert provides customer support for Shopify and online stores, with 7 years of experience and clients in the USA, UK, Canada, Australia and Europe.",
   alternates: { canonical: "/about" },
   openGraph: {
     title: "About HelpDeskXpert",
     description:
-      "Founded by SaaS operators, built for SaaS teams. Meet the team behind HelpDeskXpert and our mission to make great support accessible.",
+      "Customer support for online stores, based in Bangladesh and working with stores around the world.",
     url: "/about",
   },
 };
@@ -21,14 +21,18 @@ const organizationSchema = {
   name: "HelpDeskXpert",
   url: "https://helpdeskxpert.com",
   description:
-    "World-class outsourced customer support agents for SaaS companies. Fast onboarding, 24/7 coverage, and a CSAT guarantee.",
-  foundingDate: "2019",
-  numberOfEmployees: { "@type": "QuantitativeValue", value: "2000" },
+    "Customer support for Shopify and online stores. We answer customer emails, handle returns and refunds, and help with PayPal and Klarna disputes, including on weekends and holidays.",
+  address: {
+    "@type": "PostalAddress",
+    streetAddress: "Pachuria",
+    addressLocality: "Rajbari",
+    postalCode: "7711",
+    addressCountry: "BD",
+  },
   contactPoint: {
     "@type": "ContactPoint",
-    telephone: "+1-800-555-0199",
     contactType: "sales",
-    email: "contact@helpdeskexpert.com",
+    email: "contact@helpdeskxpert.com",
     availableLanguage: "English",
   },
   sameAs: [

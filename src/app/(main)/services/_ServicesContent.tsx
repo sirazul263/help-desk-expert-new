@@ -19,78 +19,71 @@ const coreServices = [
   {
     icon: MessageSquare,
     title: "Live Chat Support",
-    desc: "Real-time agents embedded directly in your product's chat widget — trained on your knowledge base, tone of voice, and escalation paths.",
+    desc: "We answer shoppers in your store's chat, using your policies and your tone of voice.",
     features: [
-      "Sub-60-second first response time",
-      "Proactive chat triggers for at-risk users",
-      "Handoff protocols to your internal team",
-      "Multi-language support available",
+      "Product, sizing and shipping questions",
+      "Order status updates",
+      "Handover to your team when needed",
     ],
   },
   {
     icon: Mail,
     title: "Email & Ticket Management",
-    desc: "Full inbox ownership — our agents triage, categorise, resolve, and escalate tickets according to your custom SLA rules.",
+    desc: "We read, sort and answer customer emails and tickets, and pass on anything that needs your decision.",
     features: [
-      "Custom SLA setup and monitoring",
-      "Smart tagging and routing",
-      "Template library creation",
-      "Weekly ticket trend reports",
+      "Order and delivery questions",
+      "Tagging and sorting",
+      "Saved replies in your tone of voice",
     ],
   },
   {
     icon: Phone,
-    title: "Technical Support Agents",
-    desc: "Agents with a technical background who can handle API questions, integration troubleshooting, and developer-facing support tickets.",
+    title: "Disputes & Chargebacks",
+    desc: "We help you respond to payment disputes, with the order details and evidence gathered in one place.",
     features: [
-      "API & webhook troubleshooting",
-      "Integration setup assistance",
-      "Bug reporting with reproduction steps",
-      "Developer documentation guidance",
+      "PayPal and Klarna disputes",
+      "Airwallex and other payment providers",
+      "Order, tracking and message evidence",
     ],
   },
   {
     icon: Clock,
-    title: "24/7 Global Coverage",
-    desc: "We staff agents across multiple time zones so your users always reach a human, no matter when they reach out.",
+    title: "Weekend & Holiday Cover",
+    desc: "Your customers still hear back when your own team is off.",
     features: [
-      "Agents in Americas, EMEA, APAC",
-      "Seamless shift handoff documentation",
-      "Holiday and surge coverage included",
-      "No extra cost for weekend coverage",
+      "Weekend replies",
+      "Holiday replies",
+      "Support during busy sales periods",
     ],
   },
   {
     icon: Users,
-    title: "Team Scaling",
-    desc: "Rapidly expand your support headcount around product launches, seasonal spikes, or hypergrowth phases — without the hiring headache.",
+    title: "Returns & Refunds",
+    desc: "We guide customers through returns and exchanges and follow up until the refund is settled.",
     features: [
-      "Add agents in 48–72 hours",
-      "Scale down without penalties",
-      "Bulk onboarding playbooks",
-      "Dedicated team lead for 5+ agents",
+      "Return and exchange requests",
+      "Refund follow-up",
+      "Replies that match your store policy",
     ],
   },
   {
     icon: Activity,
-    title: "Quality Assurance & Reporting",
-    desc: "We continuously monitor, score, and coach every agent on your account — so you always know exactly how your support is performing.",
+    title: "Reporting",
+    desc: "We tell you what customers are asking about and what needs your attention.",
     features: [
-      "Weekly CSAT & QA scorecards",
-      "Ticket resolution rate tracking",
-      "Monthly strategy review call",
-      "Agent coaching and improvement plans",
+      "Regular updates",
+      "Common questions and complaints",
+      "Suggestions for clearer policies",
     ],
   },
   {
     icon: PhoneCall,
     title: "Calling Support",
-    desc: "Phone help for users who'd rather talk it through — quick answers, clear guidance, and fast resolutions over the call.",
+    desc: "Phone help for customers who would rather talk it through.",
     features: [
-      "Inbound and outbound call handling",
-      "Guided troubleshooting over the phone",
-      "Call back scheduling for busy users",
-      "Warm handoffs to the right team",
+      "Inbound and outbound calls",
+      "Call back scheduling",
+      "Handover to your team when needed",
     ],
   },
 ];
@@ -112,28 +105,28 @@ const tools = [
 
 const industries = [
   {
-    title: "Developer Tools",
-    desc: "API-first, CLI, and dev tooling products with technical user bases.",
+    title: "Fashion & Apparel",
+    desc: "Sizing, exchanges and return requests.",
   },
   {
-    title: "Fintech & Payments",
-    desc: "Compliance-aware agents trained on financial product support.",
+    title: "Beauty & Skincare",
+    desc: "Product questions and order updates.",
   },
   {
-    title: "HR & People Ops",
-    desc: "Sensitive, empathetic support for HR platform users.",
+    title: "Home & Living",
+    desc: "Delivery times, damaged items and replacements.",
   },
   {
-    title: "Marketing SaaS",
-    desc: "Agents versed in CRM, email automation, and analytics tools.",
+    title: "Accessories & Jewelry",
+    desc: "Gift orders, exchanges and refunds.",
   },
   {
-    title: "E-Commerce SaaS",
-    desc: "Order management, billing, and store-owner queries covered.",
+    title: "Shoes & Sportswear",
+    desc: "Fit questions, returns and stock requests.",
   },
   {
-    title: "Health & Wellness Tech",
-    desc: "HIPAA-aware support with a careful, empathetic tone.",
+    title: "Gifts & Novelty",
+    desc: "Seasonal rushes and delivery deadlines.",
   },
 ];
 
@@ -212,14 +205,14 @@ export default function ServicesContent() {
         label="Our Services"
         title="Every kind of support,"
         titleHighlight="fully covered"
-        description="From basic tier-1 tickets to complex API troubleshooting — we staff the right agents for every support scenario your SaaS users face."
+        description="From order questions to refunds and payment disputes, we look after your customers."
       />
 
       <section className="section">
         <SectionHeader
           label="Core Offerings"
           title="What we do for you"
-          subtitle="Six specialised service lines, each staffed with agents trained specifically for SaaS products."
+          subtitle="Support services for Shopify and other online stores."
         />
         <div className="services-hero-grid">
           {coreServices.map((svc, i) => (
@@ -258,7 +251,7 @@ export default function ServicesContent() {
         <SectionHeader
           label="Tools We Work With"
           title="We work inside your existing stack"
-          subtitle="Our agents are pre-trained on the most popular SaaS helpdesk and CRM platforms — no retraining required."
+          subtitle="We work in the helpdesk you already use."
         />
         <div className="tools-grid">
           {tools.map((tool) => (
@@ -271,9 +264,9 @@ export default function ServicesContent() {
 
       <section className="section section-alt">
         <SectionHeader
-          label="Industries We Serve"
-          title="Specialists across SaaS verticals"
-          subtitle="We don't believe in generic agents. Each placement is matched to your product's industry context."
+          label="Stores We Can Help"
+          title="Support that fits your store"
+          subtitle="We learn your products and policies before we answer your customers."
         />
         <div className="industries-grid">
           {industries.map((ind) => (
@@ -338,7 +331,7 @@ export default function ServicesContent() {
 
       <CtaBand
         title="Not sure which service you need?"
-        description="Book a free 30-minute call and we'll recommend the right setup for your SaaS team."
+        description="Book a free 30-minute call and we'll recommend the right setup for your store."
         primaryLabel="Book a Free Consultation →"
         primaryHref="/contact"
       />

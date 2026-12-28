@@ -12,7 +12,7 @@ const prices = { starter: [799, 639], growth: [1899, 1519] };
 const plans = [
   {
     name: "Starter",
-    desc: "For early-stage SaaS teams getting support off the ground.",
+    desc: "For smaller stores that need steady help with customer emails.",
     popular: false,
     features: [
       { text: "1 dedicated support agent", included: true },
@@ -28,7 +28,7 @@ const plans = [
   },
   {
     name: "Growth",
-    desc: "For scaling SaaS companies with growing support demand.",
+    desc: "For growing stores with more orders and more questions.",
     popular: true,
     features: [
       { text: "Up to 3 dedicated agents", included: true },
