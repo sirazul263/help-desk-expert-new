@@ -40,38 +40,38 @@ const stats = [
 ];
 
 const youProvide = [
-  "Access to your helpdesk tool",
-  "Existing knowledge base / FAQs",
-  "Brand and tone guidance",
-  "1 hour for initial product walkthrough",
-  "Feedback on weekly reports",
+  "Access to your inbox or helpdesk",
+  "Your shipping and return policies",
+  "Your saved replies or FAQ, if you have them",
+  "About 1 hour to walk us through your store",
+  "A quick answer when something needs your decision",
 ];
 
 const weHandle = [
-  "Agent recruitment and vetting",
-  "Full onboarding and training",
-  "Tool setup and configuration",
-  "Payroll, HR, and compliance",
-  "Quality monitoring and coaching",
-  "Weekly performance reporting",
+  "Replies to customer emails and chats",
+  "Order and shipping questions",
+  "Returns, exchanges and refund follow-up",
+  "Help with PayPal, Klarna and other disputes",
+  "Weekend and holiday cover",
+  "Regular updates on what customers are asking",
 ];
 
 const faqs = [
   {
-    q: "What if I don't have a knowledge base yet?",
-    a: "No problem. Our onboarding team will work with you to create one from scratch during the setup phase, using your product docs, internal notes, and a live walkthrough session.",
+    q: "What if I don't have an FAQ or written policies yet?",
+    a: "That's fine. We'll go through your past customer emails with you, note the questions that come up most, and agree on how you want each one answered.",
   },
   {
-    q: "Can I trial an agent before committing?",
-    a: "Yes — we offer a 1-week trial period. If you're not satisfied with the agent's performance, we'll replace them at no charge.",
+    q: "Do I need to share my password?",
+    a: "No. Please don't send us your password. Add us as a staff user with only the access we need. You can remove that access at any time.",
   },
   {
-    q: "What happens if my agent goes on leave?",
-    a: "We maintain a bench of trained backup agents familiar with your product, so there's no coverage gap when your primary agent is unavailable.",
+    q: "Do you decide who gets a refund?",
+    a: "No, you do. We follow the rules you set, and anything outside those rules comes to you first.",
   },
   {
-    q: "How do you ensure quality over time?",
-    a: "Your account manager reviews a random sample of tickets every week, scores them against your quality rubric, and provides coaching notes to the agent. CSAT trends are tracked and shared in your weekly report.",
+    q: "What if I'm not happy with a reply?",
+    a: "Tell us. We'll put it right with the customer where we can, and change how we answer that question from then on.",
   },
 ];
 
@@ -143,8 +143,8 @@ export default function HowItWorksContent() {
       <section className="section">
         <SectionHeader
           label="What to Expect"
-          title="Your responsibilities vs ours"
-          subtitle="We keep your workload minimal — here's a clear split of who does what."
+          title="What you do and what we do"
+          subtitle="You make the decisions. We take care of the daily work."
         />
         <div className="grid grid-cols-1 md:grid-cols-2 !gap-6 !mt-10">
           <div className="bg-card border border-border rounded-[14px] !p-8">
