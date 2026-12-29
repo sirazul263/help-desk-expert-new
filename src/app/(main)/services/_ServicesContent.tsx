@@ -132,57 +132,67 @@ const industries = [
 
 const compareRows = [
   {
-    feature: "Dedicated support agents",
+    feature: "Support agents",
     starter: "1 agent",
     growth: "Up to 3",
-    enterprise: "Unlimited",
+    enterprise: "To suit your store",
   },
   {
-    feature: "Live chat support",
+    feature: "Email and live chat",
     starter: true,
     growth: true,
     enterprise: true,
   },
   {
-    feature: "Email & ticket management",
+    feature: "Order and shipping questions",
     starter: true,
     growth: true,
     enterprise: true,
   },
-  { feature: "Phone support", starter: false, growth: true, enterprise: true },
-  { feature: "24/7 coverage", starter: false, growth: true, enterprise: true },
   {
-    feature: "Technical support tier",
+    feature: "Returns and refund follow-up",
+    starter: true,
+    growth: true,
+    enterprise: true,
+  },
+  {
+    feature: "PayPal and Klarna dispute help",
+    starter: true,
+    growth: true,
+    enterprise: true,
+  },
+  {
+    feature: "Regular updates",
+    starter: true,
+    growth: true,
+    enterprise: true,
+  },
+  {
+    feature: "Weekend and holiday cover",
+    starter: "Within your 40 hours",
+    growth: true,
+    enterprise: true,
+  },
+  {
+    feature: "Phone support",
     starter: false,
     growth: true,
     enterprise: true,
   },
   {
-    feature: "Weekly QA scorecards",
+    feature: "Monthly review call",
     starter: false,
     growth: true,
     enterprise: true,
   },
   {
-    feature: "Dedicated account manager",
-    starter: false,
-    growth: true,
+    feature: "Extra cover in busy seasons",
+    starter: "Add-on",
+    growth: "Add-on",
     enterprise: true,
   },
   {
-    feature: "Custom SLA setup",
-    starter: false,
-    growth: false,
-    enterprise: true,
-  },
-  {
-    feature: "Dedicated team lead",
-    starter: false,
-    growth: false,
-    enterprise: true,
-  },
-  {
-    feature: "API & integration support",
+    feature: "Written service agreement",
     starter: false,
     growth: false,
     enterprise: true,
@@ -282,7 +292,7 @@ export default function ServicesContent() {
         <SectionHeader
           label="Feature Comparison"
           title="What's included in each plan"
-          subtitle="Every plan includes the essentials. Higher tiers unlock more coverage, channels, and dedicated management."
+          subtitle="Every plan covers emails, returns, refunds and disputes. Bigger plans add more people, phone support and more hours."
         />
         <div className="overflow-x-auto mt-10">
           <table className="compare-table">

@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Pricing | HelpDeskXpert",
     description:
-      "Month-to-month support agent plans from $799/mo. No setup fees, no lock-in. Growth plans include CSAT guarantee.",
+      "Month-to-month customer support plans for online stores, from $799/mo. No setup fees.",
     url: "/pricing",
   },
 };
@@ -26,7 +26,7 @@ const pricingSchema = {
       item: {
         "@type": "Offer",
         name: "Starter Plan",
-        description: "1 dedicated support agent with live chat and email support",
+        description: "1 support agent for email and live chat, 40 hours a week",
         price: "799",
         priceCurrency: "USD",
         priceSpecification: {
@@ -43,7 +43,7 @@ const pricingSchema = {
       item: {
         "@type": "Offer",
         name: "Growth Plan",
-        description: "Up to 3 agents with 24/7 coverage and CSAT guarantee",
+        description: "Up to 3 support agents with phone support and full weekend and holiday cover",
         price: "1899",
         priceCurrency: "USD",
         priceSpecification: {
@@ -60,7 +60,7 @@ const pricingSchema = {
       item: {
         "@type": "Offer",
         name: "Enterprise Plan",
-        description: "Unlimited agents with custom SLAs and dedicated team lead — custom pricing, contact sales",
+        description: "A team and plan to suit your store, with custom pricing",
       },
     },
   ],
