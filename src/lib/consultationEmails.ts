@@ -47,7 +47,7 @@ async function notifyTeam(c: ConsultationDetails) {
     ["Date", c.date],
     ["Time", `${c.time} (${c.timezone})`],
     ["Agents needed", c.agents],
-    ["Channels", c.channels],
+    ["Needs help with", c.channels],
     ["Monthly tickets", c.volume],
     ["Helpdesk tool", c.tool],
     ["Heard about us from", c.source],

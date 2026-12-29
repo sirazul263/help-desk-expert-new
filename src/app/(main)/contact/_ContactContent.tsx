@@ -24,7 +24,10 @@ const trustItems = [
   "One point of contact from day one",
 ];
 
-const channels = ["Live Chat", "Email", "Phone", "Technical / API", "Social Media"];
+const channels = [
+  "Customer emails", "Live chat", "Returns & refunds", "Payment disputes",
+  "Phone calls", "Weekends & holidays", "Social media",
+];
 
 const roleOptions = [
   "Founder / CEO", "Head of Customer Success", "VP Operations",
@@ -136,7 +139,7 @@ export default function ContactContent() {
     resolver: zodResolver(formSchema),
     defaultValues: {
       firstName: "", lastName: "", email: "", company: "", role: "",
-      website: "", agents: "", channels: ["Live Chat"], volume: "",
+      website: "", agents: "", channels: [], volume: "",
       tool: "", notes: "", date: "", time: "", timezone: "", source: "",
     },
     mode: "onTouched",
@@ -341,11 +344,12 @@ export default function ContactContent() {
                   {errors.agents && <div className="text-[0.75rem] text-error mt-[0.3rem]">{errors.agents.message}</div>}
                 </div>
                 <div className="field">
-                  <label>Support channels needed</label>
+                  <label>What do you need help with? (choose any)</label>
                   <div className="radio-pills">
                     {channels.map(ch => (
                       <button
                         key={ch} type="button"
+                        aria-pressed={form.channels.includes(ch)}
                         onClick={() => toggleChannel(ch)}
                         className={`pill ${form.channels.includes(ch) ? "on" : ""}`}
                       >{ch}</button>
@@ -461,7 +465,7 @@ export default function ContactContent() {
                     ["Time", form.time],
                     ["Timezone", form.timezone],
                     ["Agents needed", form.agents],
-                    ["Channels", form.channels.join(", ") || "Not specified"],
+                    ["Help needed", form.channels.join(", ") || "Not specified"],
                   ].map(([k, v]) => (
                     <div key={k} className="flex justify-between items-center !py-[0.35rem] text-[0.82rem] border-b border-border last:border-b-0">
                       <span className="text-muted">{k}</span>

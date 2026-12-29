@@ -126,7 +126,7 @@ export default function ConsultationsPage() {
                 <th>Company</th>
                 <th>Appointment</th>
                 <th>Agents</th>
-                <th>Channels</th>
+                <th>Help needed</th>
                 <th>Status</th>
                 <th>Update</th>
               </tr>
