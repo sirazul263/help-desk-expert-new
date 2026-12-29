@@ -591,9 +591,53 @@ footer {
 }
 .services-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
   gap: 1.25rem;
   margin-top: 2.5rem;
+}
+/* Seven services plus the call card make eight, so 2 and 4 columns leave full rows */
+@media (min-width: 600px) {
+  .services-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (min-width: 1100px) {
+  .services-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+.service-cta {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.6rem;
+  padding: 1.75rem 1.5rem;
+  border-radius: var(--radius);
+  border: 1px solid rgba(255, 92, 53, 0.35);
+  background: rgba(255, 92, 53, 0.08);
+  color: var(--color-text);
+  text-decoration: none;
+  transition:
+    border-color 0.25s,
+    transform 0.2s;
+}
+.service-cta:hover {
+  border-color: var(--color-brand);
+  transform: translateY(-3px);
+}
+.service-cta h3 {
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+.service-cta p {
+  font-size: 0.875rem;
+  line-height: 1.6;
+  color: var(--color-muted);
+}
+.service-cta span {
+  margin-top: 0.4rem;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--color-brand);
 }
 .how-steps {
   display: grid;
