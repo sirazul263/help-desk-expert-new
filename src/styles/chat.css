@@ -24,11 +24,11 @@
   box-shadow: 0 6px 28px rgba(255, 92, 53, 0.5);
 }
 
-/* WhatsApp link (floating, bottom left; the chat widget sits bottom right) */
+/* WhatsApp link (floating, bottom right; scroll-to-top sits above it) */
 .whatsapp-btn {
   position: fixed;
   bottom: 24px;
-  left: 24px;
+  right: 24px;
   z-index: 9997;
   height: 52px;
   padding: 0 20px 0 16px;
