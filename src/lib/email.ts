@@ -38,6 +38,24 @@ export async function sendMail({
   return data;
 }
 
+/** Logo bar at the top of our emails. Uses a table because mail apps often ignore flexbox. */
+function emailHeader(tagline: string): string {
+  return `
+                <td style="padding:22px 28px 20px;background-color:#0f172a;background-image:linear-gradient(90deg,#0f172a 0%,#0b75ff 100%);color:#fff;">
+                  <table role="presentation" border="0" cellpadding="0" cellspacing="0">
+                    <tr>
+                      <td style="padding-right:12px;vertical-align:middle;">
+                        <img src="${getAppUrl()}/img/icon-192.png" width="40" height="40" alt="" style="display:block;width:40px;height:40px;border:0;border-radius:8px;" />
+                      </td>
+                      <td style="vertical-align:middle;color:#fff;">
+                        <div style="font-size:17px;font-weight:700;">HelpDesk<span style="color:#ff7a59;">Xpert</span></div>
+                        <div style="font-size:12px;opacity:.85;margin-top:2px;">${tagline}</div>
+                      </td>
+                    </tr>
+                  </table>
+                </td>`;
+}
+
 export function buildAdminEmail(subject: string, body: string): string {
   const appUrl = getAppUrl();
   const bodyHtml = body
@@ -57,15 +75,7 @@ export function buildAdminEmail(subject: string, body: string): string {
           <td align="center" style="padding:24px 12px;">
             <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="600" style="max-width:600px;background:#ffffff;border-radius:12px;overflow:hidden;border:1px solid #e6e9ee;">
               <tr>
-                <td style="padding:22px 28px 20px;background:linear-gradient(90deg,#0f172a 0%,#0b75ff 100%);color:#fff;">
-                  <div style="display:flex;align-items:center;gap:12px;">
-                    <div style="width:40px;height:40px;border-radius:8px;background:rgba(255,255,255,0.1);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;">HD</div>
-                    <div>
-                      <div style="font-size:17px;font-weight:700;">HelpDeskXpert</div>
-                      <div style="font-size:12px;opacity:.85;margin-top:2px;">Customer Support Platform</div>
-                    </div>
-                  </div>
-                </td>
+                ${emailHeader("Customer Support Platform")}
               </tr>
               <tr>
                 <td style="padding:28px 36px 8px;">
@@ -292,15 +302,7 @@ export function buildOTPEmail(name: string, otp: string): string {
           <td align="center" style="padding:24px 12px;">
             <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="600" style="max-width:600px;background:#ffffff;border-radius:12px;overflow:hidden;border:1px solid #e6e9ee;">
               <tr>
-                <td style="padding:24px 28px 0;background:linear-gradient(90deg,#0f172a 0%,#0b75ff 100%);color:#fff;">
-                  <div style="display:flex;align-items:center;gap:12px;">
-                    <div style="width:44px;height:44px;border-radius:8px;background:rgba(255,255,255,0.08);display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;">HD</div>
-                    <div>
-                      <div style="font-size:18px;font-weight:700;letter-spacing:0.2px;">HelpDeskXpert</div>
-                      <div style="font-size:12px;opacity:0.9;margin-top:2px;">Secure account actions</div>
-                    </div>
-                  </div>
-                </td>
+                ${emailHeader("Secure account actions")}
               </tr>
               <tr>
                 <td style="padding:28px 36px 18px;color:#0f172a;">
