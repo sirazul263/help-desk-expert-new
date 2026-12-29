@@ -2,6 +2,8 @@ import { auth } from "@/lib/auth";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import WhatsAppButton from "@/components/WhatsAppButton";
+import Analytics from "@/components/Analytics";
+import CookieBanner from "@/components/CookieBanner";
 
 export default async function MainLayout({
   children,
@@ -25,6 +27,8 @@ export default async function MainLayout({
       <Footer />
       {/* Live chat (components/ChatWidget) is hidden for now; visitors use WhatsApp. */}
       <WhatsAppButton />
+      <Analytics />
+      <CookieBanner />
     </main>
   );
 }

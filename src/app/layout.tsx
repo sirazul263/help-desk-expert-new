@@ -16,7 +16,6 @@ import "../styles/invoice.css";
 import "../styles/screen.css";
 import NextTopLoader from "nextjs-toploader";
 import ScrollToTop from "../components/ScrollToTop";
-import Analytics from "../components/Analytics";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -113,7 +112,6 @@ export default function RootLayout({
       className={inter.variable}
     >
       <body>
-        <Analytics />
         <NextTopLoader color="#ff5c35" height={2} showSpinner={false} />
         {children}
         <ScrollToTop />

@@ -9,6 +9,7 @@ import { z } from "zod";
 import { DayPicker } from "react-day-picker";
 import "react-day-picker/style.css";
 import PageHero from "@/components/PageHero";
+import { trackLead } from "@/lib/tracking";
 
 const contactItems = [
   { icon: Mail, label: "Email", value: "contact@helpdeskxpert.com" },
@@ -173,6 +174,7 @@ export default function ContactContent() {
       });
       if (!res.ok) throw new Error("Submission failed");
       setSubmitted(true);
+      trackLead();
     } catch {
       setSubmitError("Something went wrong. Please try again.");
     } finally {
