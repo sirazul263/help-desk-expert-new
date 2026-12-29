@@ -220,3 +220,42 @@
   content: "✓";
   color: var(--color-success);
 }
+.dispute-steps {
+  display: grid;
+  gap: 1.75rem 3rem;
+  margin-top: 2.5rem;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 768px) {
+  .dispute-steps {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+.dispute-steps li {
+  display: flex;
+  gap: 1.1rem;
+}
+.dispute-steps li > span {
+  flex-shrink: 0;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 92, 53, 0.4);
+  background: rgba(255, 92, 53, 0.1);
+  color: var(--color-brand);
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.dispute-steps h3 {
+  font-size: 1.1rem;
+  font-weight: 700;
+  margin-bottom: 0.35rem;
+}
+.dispute-steps p {
+  font-size: 0.95rem;
+  line-height: 1.7;
+  color: var(--color-muted);
+}
