@@ -67,8 +67,8 @@ const steps = [
   },
   {
     num: "02",
-    title: "We Match Your Agent",
-    desc: "We agree who looks after your inbox and how you like to work.",
+    title: "We Agree on a Plan",
+    desc: "We decide together what we handle and what comes to you.",
   },
   {
     num: "03",
