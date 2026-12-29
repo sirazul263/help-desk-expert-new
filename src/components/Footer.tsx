@@ -5,7 +5,7 @@ const serviceLinks = [
   { href: "/shopify-customer-support", label: "Shopify Customer Support" },
   { href: "/services?key=live-chat", label: "Live Chat Support" },
   { href: "/services?key=email-tickets", label: "Email & Tickets" },
-  { href: "/services?key=technical-support", label: "Disputes & Chargebacks" },
+  { href: "/payment-dispute-help", label: "Disputes & Chargebacks" },
   { href: "/services?key=24-7-coverage", label: "Weekend & Holiday Cover" },
   { href: "/services?key=team-scaling", label: "Returns & Refunds" },
 ];

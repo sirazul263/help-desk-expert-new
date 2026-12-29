@@ -274,6 +274,10 @@ export default function ServicesContent() {
           >
             how we support Shopify stores
           </Link>
+          . Facing a chargeback? See{" "}
+          <Link href="/payment-dispute-help" className="!text-brand !underline">
+            how we help with disputes
+          </Link>
           .
         </p>
       </section>

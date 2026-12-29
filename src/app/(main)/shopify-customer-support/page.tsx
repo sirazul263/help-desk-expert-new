@@ -199,8 +199,12 @@ export default function ShopifyCustomerSupportPage() {
         </div>
         <p className="!mt-8 text-[0.95rem] text-muted">
           We also help with{" "}
+          <Link href="/payment-dispute-help" className="!text-brand !underline">
+            PayPal and Klarna disputes
+          </Link>
+          ,{" "}
           <Link href="/services" className="!text-brand !underline">
-            PayPal and Klarna disputes, phone calls and weekend cover
+            phone calls and weekend cover
           </Link>
           .
         </p>
