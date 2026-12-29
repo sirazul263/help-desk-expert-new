@@ -449,10 +449,9 @@ export default function ContactContent() {
                 <div className="success-icon">
                   <CheckCircle className="w-[30px] h-[30px] text-success" />
                 </div>
-                <h3>You&apos;re booked!</h3>
+                <h3>Thanks, we&apos;ve got your request</h3>
                 <p>
-                  Confirmation email sent. Our team will reach out within 15
-                  minutes to confirm the slot.
+                  We&apos;ll email you soon to confirm the time.
                 </p>
                 <div className="success-summary">
                   {[
