@@ -17,7 +17,7 @@ export default function ScrollToTop() {
       aria-label="Scroll to top"
       style={{
         position: "fixed",
-        bottom: "96px",
+        bottom: "24px",
         right: "24px",
         zIndex: 9999,
         width: "48px",
