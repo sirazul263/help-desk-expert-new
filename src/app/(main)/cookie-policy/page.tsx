@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, useCallback } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import type { Metadata } from "next";
+import { savePrefs, useCookiePrefs } from "@/lib/cookieConsent";
 
 const tocItems = [
   { id: "what-are-cookies", label: "1. What Are Cookies" },
@@ -18,47 +18,14 @@ const tocItems = [
   { id: "contact-us", label: "10. Contact" },
 ];
 
-const PREFS_KEY = "hde_cookie_prefs";
-
-interface CookiePrefs {
-  functional: boolean;
-  analytics: boolean;
-  marketing: boolean;
-  saved?: boolean;
-  ts?: number;
-}
-
-function loadPrefs(): CookiePrefs | null {
-  try {
-    const raw = localStorage.getItem(PREFS_KEY);
-    return raw ? JSON.parse(raw) : null;
-  } catch {
-    return null;
-  }
-}
-
-function savePrefs(prefs: CookiePrefs) {
-  localStorage.setItem(
-    PREFS_KEY,
-    JSON.stringify({ ...prefs, saved: true, ts: Date.now() }),
-  );
-}
-
 export default function CookiePolicyPage() {
   const [activeId, setActiveId] = useState("");
-  const [functional, setFunctional] = useState(false);
-  const [analytics, setAnalytics] = useState(false);
-  const [marketing, setMarketing] = useState(false);
+  // Shared with the cookie banner, so a choice made in either place shows here.
+  const prefs = useCookiePrefs();
+  const functional = !!prefs?.functional;
+  const analytics = !!prefs?.analytics;
+  const marketing = !!prefs?.marketing;
   const [showSaved, setShowSaved] = useState(false);
-
-  useEffect(() => {
-    const prefs = loadPrefs();
-    if (prefs?.saved) {
-      setFunctional(!!prefs.functional);
-      setAnalytics(!!prefs.analytics);
-      setMarketing(!!prefs.marketing);
-    }
-  }, []);
 
   // TOC active highlighting
   useEffect(() => {
@@ -85,16 +52,10 @@ export default function CookiePolicyPage() {
   }, []);
 
   const acceptAll = () => {
-    setFunctional(true);
-    setAnalytics(true);
-    setMarketing(true);
     savePref(true, true, true);
   };
 
   const rejectAll = () => {
-    setFunctional(false);
-    setAnalytics(false);
-    setMarketing(false);
     savePref(false, false, false);
   };
 
@@ -129,7 +90,7 @@ export default function CookiePolicyPage() {
                 <line x1="8" y1="2" x2="8" y2="6" />
                 <line x1="3" y1="10" x2="21" y2="10" />
               </svg>
-              Last updated: 22 April 2026
+              Last updated: 29 December 2026
             </div>
             <div className="meta-pill">
               <svg viewBox="0 0 24 24">
@@ -284,10 +245,10 @@ export default function CookiePolicyPage() {
                 </tr>
                 <tr>
                   <td>
-                    <code>hde_cookie_consent</code>
+                    <code>hde_cookie_prefs</code>
                   </td>
-                  <td>Persistent</td>
-                  <td>1 year</td>
+                  <td>localStorage</td>
+                  <td>Until you clear it</td>
                   <td>Stores your cookie consent preferences.</td>
                 </tr>
                 <tr>
@@ -530,7 +491,6 @@ export default function CookiePolicyPage() {
                     type="checkbox"
                     checked={functional}
                     onChange={(e) => {
-                      setFunctional(e.target.checked);
                       savePref(e.target.checked, analytics, marketing);
                     }}
                   />
@@ -551,7 +511,6 @@ export default function CookiePolicyPage() {
                     type="checkbox"
                     checked={analytics}
                     onChange={(e) => {
-                      setAnalytics(e.target.checked);
                       savePref(functional, e.target.checked, marketing);
                     }}
                   />
@@ -572,7 +531,6 @@ export default function CookiePolicyPage() {
                     type="checkbox"
                     checked={marketing}
                     onChange={(e) => {
-                      setMarketing(e.target.checked);
                       savePref(functional, analytics, e.target.checked);
                     }}
                   />
