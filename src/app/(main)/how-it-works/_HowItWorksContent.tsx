@@ -33,6 +33,27 @@ const timelineSteps = [
   },
 ];
 
+const inboxExamples = [
+  {
+    tag: "Delivery",
+    customer: "My order says delivered, but I haven't received it.",
+    action:
+      "We check the tracking, contact the courier, and tell the customer what happens next.",
+  },
+  {
+    tag: "Return",
+    customer: "The size is wrong. Can I exchange it?",
+    action:
+      "We check your return policy, explain the steps, and follow up until the exchange is done.",
+  },
+  {
+    tag: "PayPal dispute",
+    customer: "I've opened a case because my item never arrived.",
+    action:
+      "We gather the order, tracking and messages, and prepare the reply for you to approve.",
+  },
+];
+
 const stats = [
   { value: "30 min", desc: "Free call to talk about your store and what you need" },
   { value: "7 days", desc: "Support every day of the week, holidays included" },
@@ -91,30 +112,50 @@ export default function HowItWorksContent() {
           title="Four steps to your dream support team"
           subtitle="Each step is designed to be fast and low-effort on your side — we do the heavy lifting."
         />
-        <div className="timeline">
-          {timelineSteps.map((step, i) => (
-            <motion.div
-              key={step.num}
-              initial={{ opacity: 0, x: -20 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: i * 0.15, duration: 0.5 }}
-              className="t-step"
-            >
-              <div className="t-num">{step.num}</div>
-              <div className="t-body">
-                <h3>{step.title}</h3>
-                <p>{step.desc}</p>
-                <div className="detail-chips">
-                  {step.chips.map((chip) => (
-                    <span key={chip} className="chip">
-                      {chip}
-                    </span>
-                  ))}
+        <div className="process-layout">
+          <div className="timeline">
+            {timelineSteps.map((step, i) => (
+              <motion.div
+                key={step.num}
+                initial={{ opacity: 0, x: -20 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: i * 0.15, duration: 0.5 }}
+                className="t-step"
+              >
+                <div className="t-num">{step.num}</div>
+                <div className="t-body">
+                  <h3>{step.title}</h3>
+                  <p>{step.desc}</p>
+                  <div className="detail-chips">
+                    {step.chips.map((chip) => (
+                      <span key={chip} className="chip">
+                        {chip}
+                      </span>
+                    ))}
+                  </div>
                 </div>
+              </motion.div>
+            ))}
+          </div>
+          <aside className="inbox-examples">
+            <div className="inbox-head">
+              <h3>A day in your inbox</h3>
+              <span className="inbox-badge">Examples</span>
+            </div>
+            {inboxExamples.map((item) => (
+              <div key={item.tag} className="inbox-item">
+                <span className="chip">{item.tag}</span>
+                <p className="inbox-customer">&ldquo;{item.customer}&rdquo;</p>
+                <p className="inbox-action">
+                  <strong>What we do:</strong> {item.action}
+                </p>
               </div>
-            </motion.div>
-          ))}
+            ))}
+            <Link href="/contact" className="inbox-cta">
+              Book a free call →
+            </Link>
+          </aside>
         </div>
       </section>
 

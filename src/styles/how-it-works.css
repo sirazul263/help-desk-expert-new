@@ -118,3 +118,70 @@
   color: var(--color-muted);
   line-height: 1.7;
 }
+
+/* Example inbox beside the steps; it moves below them on smaller screens */
+.process-layout {
+  display: grid;
+  gap: 3rem;
+}
+@media (min-width: 1024px) {
+  .process-layout {
+    grid-template-columns: minmax(0, 1fr) 420px;
+    align-items: start;
+  }
+}
+.inbox-examples {
+  background: var(--color-card);
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  padding: 1.75rem;
+  margin-top: 3rem;
+}
+.inbox-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 1rem;
+}
+.inbox-head h3 {
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+.inbox-badge {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--color-muted);
+}
+.inbox-item {
+  border-top: 1px solid var(--color-border);
+  padding: 1.25rem 0;
+}
+.inbox-customer {
+  margin: 0.75rem 0 0.5rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.55;
+  color: var(--color-text);
+}
+.inbox-action {
+  font-size: 0.88rem;
+  line-height: 1.65;
+  color: var(--color-muted);
+}
+.inbox-action strong {
+  color: var(--color-success);
+  font-weight: 600;
+}
+.inbox-cta {
+  display: block;
+  margin-top: 0.5rem;
+  padding: 0.8rem 1rem;
+  border-radius: 10px;
+  background: var(--color-brand);
+  color: #fff;
+  font-size: 0.92rem;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+}
