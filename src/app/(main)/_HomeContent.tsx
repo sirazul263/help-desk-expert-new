@@ -6,6 +6,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
   MessageSquare,
   Mail,
+  PhoneCall,
   Clock,
   ShieldCheck,
   Users,
@@ -56,6 +57,11 @@ const services = [
     icon: Activity,
     title: "Reporting",
     desc: "Regular updates on what customers are asking and what needs your attention.",
+  },
+  {
+    icon: PhoneCall,
+    title: "Calling Support",
+    desc: "Phone help for customers who would rather talk it through.",
   },
 ];
 
@@ -388,6 +394,11 @@ export default function HomeContent({
               </p>
             </motion.div>
           ))}
+          <Link href="/contact" className="service-cta">
+            <h3>Not sure where to start?</h3>
+            <p>Tell us what your customers ask most. We&apos;ll suggest what to hand over first.</p>
+            <span>Book a free call →</span>
+          </Link>
         </div>
         <div className="text-center !mt-10">
           <Link href="/services" className="btn-lg btn-outline-lg">

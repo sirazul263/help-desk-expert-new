@@ -5,8 +5,8 @@ import Link from "next/link";
 import {
   MessageSquare,
   Mail,
-  Phone,
   PhoneCall,
+  ShieldCheck,
   Clock,
   Users,
   Activity,
@@ -37,7 +37,7 @@ const coreServices = [
     ],
   },
   {
-    icon: Phone,
+    icon: ShieldCheck,
     title: "Disputes & Chargebacks",
     desc: "We help you respond to payment disputes, with the order details and evidence gathered in one place.",
     features: [
@@ -260,6 +260,11 @@ export default function ServicesContent() {
               </ul>
             </motion.div>
           ))}
+          <Link href="/contact" className="service-cta">
+            <h3>Not sure where to start?</h3>
+            <p>Tell us what your customers ask most. We&apos;ll suggest what to hand over first.</p>
+            <span>Book a free call →</span>
+          </Link>
         </div>
       </section>
 

@@ -1,8 +1,17 @@
 .services-hero-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
   gap: 1.5rem;
   margin-top: 3.5rem;
+}
+@media (min-width: 640px) {
+  .services-hero-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (min-width: 1200px) {
+  .services-hero-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
 }
 .service-big {
   background: var(--color-card);
