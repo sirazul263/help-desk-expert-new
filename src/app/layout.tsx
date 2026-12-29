@@ -25,7 +25,7 @@ const inter = Inter({
   style: ["normal", "italic"],
 });
 
-const BASE_URL = "https://helpdeskxpert.com";
+const BASE_URL = "https://www.helpdeskxpert.com";
 
 export const metadata: Metadata = {
   metadataBase: new URL(BASE_URL),

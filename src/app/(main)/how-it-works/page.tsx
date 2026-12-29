@@ -53,8 +53,8 @@ const breadcrumbSchema = {
   "@context": "https://schema.org",
   "@type": "BreadcrumbList",
   itemListElement: [
-    { "@type": "ListItem", position: 1, name: "Home", item: "https://helpdeskxpert.com" },
-    { "@type": "ListItem", position: 2, name: "How It Works", item: "https://helpdeskxpert.com/how-it-works" },
+    { "@type": "ListItem", position: 1, name: "Home", item: "https://www.helpdeskxpert.com" },
+    { "@type": "ListItem", position: 2, name: "How It Works", item: "https://www.helpdeskxpert.com/how-it-works" },
   ],
 };
 

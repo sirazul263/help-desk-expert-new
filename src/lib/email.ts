@@ -5,7 +5,7 @@ const resend = new Resend(process.env.RESEND_KEY);
 // The setting may end in "/", which would double up in links like `${appUrl}/contact`.
 export function getAppUrl(): string {
   return (
-    process.env.NEXT_PUBLIC_APP_URL || "https://helpdeskxpert.com"
+    process.env.NEXT_PUBLIC_APP_URL || "https://www.helpdeskxpert.com"
   ).replace(/\/+$/, "");
 }
 

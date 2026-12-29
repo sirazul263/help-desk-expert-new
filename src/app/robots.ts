@@ -9,6 +9,6 @@ export default function robots(): MetadataRoute.Robots {
         disallow: ["/api/", "/dashboard/", "/admin/", "/(auth)/", "/login"],
       },
     ],
-    sitemap: "https://helpdeskxpert.com/sitemap.xml",
+    sitemap: "https://www.helpdeskxpert.com/sitemap.xml",
   };
 }
