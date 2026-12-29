@@ -1394,3 +1394,102 @@
   opacity: 0.5;
   cursor: not-allowed;
 }
+
+/* Meeting link */
+.cs-meeting-btn {
+  padding: 0.45rem 0.85rem;
+  background: #ff5c35;
+  border: 1px solid #ff5c35;
+  border-radius: 7px;
+  color: #1c1b24;
+  font-size: 0.8rem;
+  font-weight: 600;
+  font-family: var(--font-inter);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.cs-meeting-btn:hover {
+  background: #ff7350;
+}
+.cs-meeting-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.cs-meeting-again {
+  background: var(--color-card);
+  border-color: var(--color-input-border);
+  color: var(--color-text);
+}
+.cs-meeting-again:hover {
+  background: var(--color-mid);
+}
+.cs-meeting-sent {
+  display: block;
+  margin-bottom: 0.45rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #15803d;
+  white-space: nowrap;
+}
+.cs-dialog {
+  margin: auto;
+  width: min(440px, calc(100vw - 2rem));
+  padding: 1.5rem;
+  background: var(--color-card);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+}
+.cs-dialog::backdrop {
+  background: rgba(28, 27, 36, 0.5);
+}
+.cs-dialog-title {
+  font-size: 1.1rem;
+  font-weight: 700;
+  margin-bottom: 1rem;
+}
+.cs-dialog-info {
+  display: grid;
+  grid-template-columns: 3rem 1fr;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+.cs-dialog-info dt {
+  color: var(--color-muted);
+}
+.cs-dialog-info dd {
+  overflow-wrap: anywhere;
+}
+.cs-dialog-label {
+  display: block;
+  margin-bottom: 0.4rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.cs-dialog-input {
+  width: 100%;
+  min-width: 0;
+}
+.cs-dialog-error {
+  min-height: 1.3rem;
+  margin: 0.35rem 0 0.75rem;
+  font-size: 0.8rem;
+  color: #c62828;
+}
+.cs-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.6rem;
+}
+.cs-dialog-cancel {
+  padding: 0.45rem 0.85rem;
+  background: none;
+  border: 1px solid var(--color-input-border);
+  border-radius: 7px;
+  color: var(--color-text);
+  font-size: 0.8rem;
+  font-family: var(--font-inter);
+  cursor: pointer;
+}
