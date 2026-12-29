@@ -9,6 +9,7 @@ export const metadata: Metadata = {
     "Answers to common questions about customer support for online stores: getting started, returns, refunds, payment disputes, tools and pricing.",
   alternates: { canonical: "/faq" },
   openGraph: {
+    images: [{ url: "/img/og-default.png", width: 1200, height: 630 }],
     title: "FAQ | HelpDeskXpert",
     description:
       "How HelpDeskXpert supports online stores, from the first call to billing.",

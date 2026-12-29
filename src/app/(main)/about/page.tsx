@@ -8,6 +8,7 @@ export const metadata: Metadata = {
     "HelpDeskXpert provides customer support for Shopify and online stores, with 7 years of experience and clients in the USA, UK, Canada, Australia and Europe.",
   alternates: { canonical: "/about" },
   openGraph: {
+    images: [{ url: "/img/og-default.png", width: 1200, height: 630 }],
     title: "About HelpDeskXpert",
     description:
       "Customer support for online stores, based in Bangladesh and working with stores around the world.",

@@ -8,6 +8,7 @@ export const metadata: Metadata = {
     "See how HelpDeskXpert gets you from first call to live customer support, step by step: discovery call, a clear plan, learning your store, and ongoing management.",
   alternates: { canonical: "/how-it-works" },
   openGraph: {
+    images: [{ url: "/img/og-default.png", width: 1200, height: 630 }],
     title: "How It Works | HelpDeskXpert",
     description:
       "From first call to live support, step by step. See the four steps we follow to start answering your customers.",
