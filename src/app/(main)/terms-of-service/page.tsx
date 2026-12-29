@@ -81,13 +81,6 @@ export default function TermsOfServicePage() {
               </svg>
               Effective: 29 December 2026
             </div>
-            <div className="meta-pill">
-              <svg viewBox="0 0 24 24">
-                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                <polyline points="14 2 14 8 20 8" />
-              </svg>
-              Governing law: California, USA
-            </div>
           </div>
         </motion.div>
       </div>
@@ -536,23 +529,13 @@ export default function TermsOfServicePage() {
           {/* 13 */}
           <div className="legal-section" id="disputes">
             <div className="section-num">Section 13</div>
-            <h2>Disputes &amp; Governing Law</h2>
-
-            <h3>Governing law</h3>
-            <p>
-              These Terms are governed by and construed in accordance with the
-              laws of the <strong>State of California, United States</strong>,
-              without regard to its conflict of law provisions.
-            </p>
+            <h2>Disputes</h2>
 
             <h3>Dispute resolution</h3>
             <p>
               Before initiating any formal legal proceeding, both parties agree
               to attempt in good faith to resolve any dispute through direct
-              negotiation for at least 30 days. If the dispute cannot be
-              resolved informally, it shall be submitted to binding arbitration
-              in San Francisco, California, under the rules of the American
-              Arbitration Association.
+              negotiation for at least 30 days.
             </p>
 
             <h3>Class action waiver</h3>
