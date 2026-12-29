@@ -15,15 +15,15 @@ const plans = [
     desc: "For smaller stores that need steady help with customer emails.",
     popular: false,
     features: [
-      { text: "1 dedicated support agent", included: true },
-      { text: "Live chat & email support", included: true },
-      { text: "40 hrs/week coverage", included: true },
-      { text: "Monthly performance report", included: true },
-      { text: "Zendesk / Intercom setup", included: true },
-      { text: "Knowledge base training", included: true },
-      { text: "24/7 coverage", included: false },
-      { text: "Technical support tier", included: false },
-      { text: "Dedicated account manager", included: false },
+      { text: "1 support agent", included: true },
+      { text: "Email and live chat replies", included: true },
+      { text: "40 hours a week, scheduled with you", included: true },
+      { text: "Order and shipping questions", included: true },
+      { text: "Returns and refund follow-up", included: true },
+      { text: "PayPal and Klarna dispute help", included: true },
+      { text: "Regular updates", included: true },
+      { text: "Phone support", included: false },
+      { text: "Full weekend and holiday cover", included: false },
     ],
   },
   {
@@ -31,32 +31,28 @@ const plans = [
     desc: "For growing stores with more orders and more questions.",
     popular: true,
     features: [
-      { text: "Up to 3 dedicated agents", included: true },
-      { text: "Live chat, email & phone", included: true },
-      { text: "24/7 coverage", included: true },
-      { text: "Weekly QA scorecards", included: true },
-      { text: "Technical support tier", included: true },
-      { text: "Dedicated account manager", included: true },
-      { text: "Monthly strategy review call", included: true },
-      { text: "CSAT guarantee", included: true },
-      { text: "Custom SLAs", included: false },
+      { text: "Up to 3 support agents", included: true },
+      { text: "Email, live chat and phone", included: true },
+      { text: "Full weekend and holiday cover", included: true },
+      { text: "Order and shipping questions", included: true },
+      { text: "Returns and refund follow-up", included: true },
+      { text: "PayPal and Klarna dispute help", included: true },
+      { text: "Regular updates", included: true },
+      { text: "Monthly review call", included: true },
     ],
   },
   {
     name: "Enterprise",
-    desc: "For high-volume operations that need a fully managed support function.",
+    desc: "For busy stores that need a bigger team and their own plan.",
     popular: false,
     isCustom: true,
     features: [
-      { text: "Unlimited agents", included: true },
-      { text: "Omnichannel support", included: true },
-      { text: "Custom SLA configuration", included: true },
-      { text: "Dedicated team lead", included: true },
-      { text: "API & integration support", included: true },
-      { text: "Priority onboarding (24h)", included: true },
-      { text: "Quarterly business reviews", included: true },
-      { text: "Custom reporting dashboards", included: true },
-      { text: "SLA penalty / credit terms", included: true },
+      { text: "Team size to suit your store", included: true },
+      { text: "Everything in Growth", included: true },
+      { text: "Hours planned around your store", included: true },
+      { text: "Extra cover in busy seasons", included: true },
+      { text: "Reports on what matters to you", included: true },
+      { text: "Written service agreement", included: true },
     ],
   },
 ];
@@ -110,8 +106,8 @@ const pricingFaqs = [
     a: "Yes. Monthly plans can be cancelled with 30 days notice. No penalties.",
   },
   {
-    q: "What's included in the CSAT guarantee?",
-    a: "If CSAT falls below 90%, we replace your agent free of charge within 5 business days.",
+    q: "Are weekends and holidays covered?",
+    a: "Growth and Enterprise include full weekend and holiday cover. On Starter, we plan your 40 hours with you, and they can include weekends.",
   },
   {
     q: "Do prices include the agent's salary?",
@@ -232,12 +228,11 @@ export default function PricingContent() {
         {/* Guarantee */}
         <div className="guarantee-card">
           <h3 className="text-[1.4rem] font-extrabold mb-[0.6rem] text-success">
-            The HelpDeskXpert Guarantee
+            No long contract
           </h3>
           <p>
-            If your CSAT score drops below 90% in any given month, we&apos;ll
-            replace your agent within 5 business days — at absolutely no extra
-            cost to you. We stand behind every placement.
+            Plans run month to month with no setup fee. If it isn&apos;t
+            working for you, you can cancel with 30 days&apos; notice.
           </p>
         </div>
       </section>
