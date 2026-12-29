@@ -40,7 +40,7 @@ const timelineSteps = [
 
 const stats = [
   { value: "30 min", desc: "Free call to talk about your store and what you need" },
-  { value: "7 days", desc: "A week of cover, including weekends and holidays" },
+  { value: "7 days", desc: "Support every day of the week, holidays included" },
   { value: "Monthly", desc: "Month-to-month agreement, no long contract" },
 ];
 
