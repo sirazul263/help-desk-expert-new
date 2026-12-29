@@ -60,7 +60,7 @@ const pricingSchema = {
       item: {
         "@type": "Offer",
         name: "Enterprise Plan",
-        description: "A team and plan to suit your store, with custom pricing",
+        description: "A team and plan to suit your store, with 24/7 coverage and custom pricing",
       },
     },
   ],

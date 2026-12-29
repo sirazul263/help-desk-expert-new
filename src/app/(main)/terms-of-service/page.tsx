@@ -71,7 +71,7 @@ export default function TermsOfServicePage() {
                 <line x1="8" y1="2" x2="8" y2="6" />
                 <line x1="3" y1="10" x2="21" y2="10" />
               </svg>
-              Last updated: 22 April 2026
+              Last updated: 29 December 2026
             </div>
             <div className="meta-pill">
               <svg viewBox="0 0 24 24">
@@ -79,7 +79,7 @@ export default function TermsOfServicePage() {
                 <line x1="12" y1="8" x2="12" y2="12" />
                 <line x1="12" y1="16" x2="12.01" y2="16" />
               </svg>
-              Effective: 22 April 2026
+              Effective: 29 December 2026
             </div>
             <div className="meta-pill">
               <svg viewBox="0 0 24 24">
@@ -154,10 +154,11 @@ export default function TermsOfServicePage() {
               </li>
               <li>Live chat, email, and phone support staffing</li>
               <li>Technical support agent placement</li>
-              <li>24/7 coverage and shift management</li>
               <li>
-                Quality assurance, CSAT monitoring, and performance reporting
+                24/7 coverage and shift management (Enterprise plan only)
               </li>
+              <li>Weekend and holiday cover, as agreed in your plan</li>
+              <li>Quality checks and regular updates</li>
               <li>Knowledge base creation and agent training</li>
               <li>Team scaling and surge coverage</li>
             </ul>
@@ -168,16 +169,6 @@ export default function TermsOfServicePage() {
               hours are defined in the individual Service Order or Statement of
               Work agreed between you and HelpDeskXpert. These Terms apply to
               all such agreements.
-            </p>
-
-            <h3>CSAT guarantee</h3>
-            <p>
-              On Growth and Enterprise plans, if your average monthly CSAT score
-              falls below 90%, we will replace your assigned agent within 5
-              business days at no additional cost. This guarantee does not apply
-              where the performance issue is caused by factors outside our
-              control, including inaccurate knowledge base information provided
-              by you or unreasonable customer expectations.
             </p>
           </div>
 

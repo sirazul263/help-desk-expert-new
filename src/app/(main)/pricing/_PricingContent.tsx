@@ -49,6 +49,7 @@ const plans = [
     features: [
       { text: "Team size to suit your store", included: true },
       { text: "Everything in Growth", included: true },
+      { text: "24/7 coverage", included: true },
       { text: "Hours planned around your store", included: true },
       { text: "Extra cover in busy seasons", included: true },
       { text: "Reports on what matters to you", included: true },
@@ -107,7 +108,7 @@ const pricingFaqs = [
   },
   {
     q: "Are weekends and holidays covered?",
-    a: "Growth and Enterprise include full weekend and holiday cover. On Starter, we plan your 40 hours with you, and they can include weekends.",
+    a: "Growth includes full weekend and holiday cover, and Enterprise includes 24/7 coverage. On Starter, we plan your 40 hours with you, and they can include weekends.",
   },
   {
     q: "Do prices include the agent's salary?",
