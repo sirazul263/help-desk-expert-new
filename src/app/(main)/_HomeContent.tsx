@@ -67,11 +67,16 @@ const steps = [
   },
   {
     num: "02",
+    title: "We Agree on a Plan",
+    desc: "We decide together what we handle and what comes to you.",
+  },
+  {
+    num: "03",
     title: "We Learn Your Store",
     desc: "We learn your products, policies and tone of voice.",
   },
   {
-    num: "03",
+    num: "04",
     title: "Go Live & Scale",
     desc: "Start handling tickets. Add more agents as you grow.",
   },
