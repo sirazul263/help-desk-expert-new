@@ -35,7 +35,11 @@ const roleOptions = [
 ];
 const agentOptions = ["1 agent", "2–3 agents", "4–6 agents", "7–10 agents", "10+ agents"];
 const volumeOptions = ["Under 500", "500–2,000", "2,000–5,000", "5,000–10,000", "10,000+"];
-const toolOptions = ["Intercom", "Zendesk", "Freshdesk", "HubSpot", "Plain", "Other / None"];
+const toolOptions = [
+  "Shopify Inbox", "Gorgias", "Zendesk", "Freshdesk", "Re:amaze", "Richpanel",
+  "Tidio", "Help Scout", "Intercom", "HubSpot", "Gmail or Outlook",
+  "Other", "None yet",
+];
 
 // Every 30-min slot from 12:00 AM to 11:30 PM
 function buildTimeSlots(): string[] {
