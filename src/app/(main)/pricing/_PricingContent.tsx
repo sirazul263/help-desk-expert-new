@@ -23,7 +23,7 @@ const plans = [
       { text: "PayPal and Klarna dispute help", included: true },
       { text: "Regular updates", included: true },
       { text: "Phone support", included: false },
-      { text: "24/7 coverage", included: false },
+      { text: "Full weekend and holiday cover", included: false },
     ],
   },
   {
@@ -33,7 +33,7 @@ const plans = [
     features: [
       { text: "Up to 3 support agents", included: true },
       { text: "Email, live chat and phone", included: true },
-      { text: "24/7 coverage, weekends and holidays included", included: true },
+      { text: "Full weekend and holiday cover", included: true },
       { text: "Order and shipping questions", included: true },
       { text: "Returns and refund follow-up", included: true },
       { text: "PayPal and Klarna dispute help", included: true },
@@ -49,6 +49,7 @@ const plans = [
     features: [
       { text: "Team size to suit your store", included: true },
       { text: "Everything in Growth", included: true },
+      { text: "24/7 coverage", included: true },
       { text: "Hours planned around your store", included: true },
       { text: "Extra cover in busy seasons", included: true },
       { text: "Reports on what matters to you", included: true },
@@ -107,7 +108,7 @@ const pricingFaqs = [
   },
   {
     q: "Are weekends and holidays covered?",
-    a: "Growth and Enterprise include 24/7 coverage. On Starter, we plan your 40 hours with you, and they can include weekends.",
+    a: "Growth includes full weekend and holiday cover, and Enterprise includes 24/7 coverage. On Starter, we plan your 40 hours with you, and they can include weekends.",
   },
   {
     q: "Do prices include the agent's salary?",

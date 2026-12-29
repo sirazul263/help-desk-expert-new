@@ -154,7 +154,9 @@ export default function TermsOfServicePage() {
               </li>
               <li>Live chat, email, and phone support staffing</li>
               <li>Technical support agent placement</li>
-              <li>24/7 coverage and shift management</li>
+              <li>
+                24/7 coverage and shift management (Enterprise plan only)
+              </li>
               <li>Weekend and holiday cover, as agreed in your plan</li>
               <li>Quality checks and regular updates</li>
               <li>Knowledge base creation and agent training</li>

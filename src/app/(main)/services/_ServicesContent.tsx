@@ -51,7 +51,7 @@ const coreServices = [
     title: "Weekend & Holiday Cover",
     desc: "Your customers still hear back when your own team is off.",
     features: [
-      "24/7 coverage and shift management",
+      "24/7 coverage on the Enterprise plan",
       "Weekend and holiday replies",
       "Support during busy sales periods",
     ],
@@ -170,7 +170,7 @@ const compareRows = [
   {
     feature: "24/7 coverage",
     starter: false,
-    growth: true,
+    growth: false,
     enterprise: true,
   },
   {

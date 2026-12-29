@@ -43,7 +43,7 @@ const pricingSchema = {
       item: {
         "@type": "Offer",
         name: "Growth Plan",
-        description: "Up to 3 support agents with phone support and 24/7 coverage",
+        description: "Up to 3 support agents with phone support and full weekend and holiday cover",
         price: "1899",
         priceCurrency: "USD",
         priceSpecification: {
@@ -60,7 +60,7 @@ const pricingSchema = {
       item: {
         "@type": "Offer",
         name: "Enterprise Plan",
-        description: "A team and plan to suit your store, with custom pricing",
+        description: "A team and plan to suit your store, with 24/7 coverage and custom pricing",
       },
     },
   ],

@@ -40,7 +40,7 @@ export const faqSections = [
       },
       {
         q: "Do you reply on weekends and holidays?",
-        a: "Yes, we can cover weekends and holidays. Growth and Enterprise include 24/7 coverage. On Starter, we plan your 40 hours with you before we start.",
+        a: "Yes, we can cover weekends and holidays. Growth includes full weekend and holiday cover, and Enterprise includes 24/7 coverage. On Starter, we plan your 40 hours with you before we start.",
       },
       {
         q: "Where are you based?",
