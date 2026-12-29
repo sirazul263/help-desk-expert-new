@@ -54,6 +54,7 @@ export default function ConsultationsPage() {
   const [link, setLink] = useState("");
   const [linkError, setLinkError] = useState("");
   const [sending, setSending] = useState(false);
+  const [googleConnected, setGoogleConnected] = useState(false);
   const dialogRef = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -61,6 +62,10 @@ export default function ConsultationsPage() {
       .then((r) => r.json())
       .then((data) => { setRows(data); setLoading(false); })
       .catch(() => setLoading(false));
+    fetch("/api/admin/google")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => setGoogleConnected(!!data?.connected))
+      .catch(() => {});
   }, []);
 
   const updateStatus = async (id: string, status: Status) => {
@@ -91,7 +96,9 @@ export default function ConsultationsPage() {
   const sendMeeting = async (e: FormEvent) => {
     e.preventDefault();
     if (!meetingFor || sending) return;
-    if (!parseMeetingLink(link)) {
+    // With Google connected, an empty box means "make a Meet link for me".
+    const create = googleConnected && !link.trim();
+    if (!create && !parseMeetingLink(link)) {
       setLinkError("Enter a full Google Meet or Zoom link.");
       return;
     }
@@ -103,11 +110,12 @@ export default function ConsultationsPage() {
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ link }),
+          body: JSON.stringify(create ? { create } : { link }),
         },
       );
       const data = await res.json();
       if (!res.ok) {
+        if (data.link) setLink(data.link);
         setLinkError(data.error || "The email could not be sent.");
         return;
       }
@@ -279,13 +287,19 @@ export default function ConsultationsPage() {
               </dd>
             </dl>
             <label className="cs-dialog-label" htmlFor="cs-link">
-              Google Meet or Zoom link
+              {googleConnected
+                ? "Google Meet or Zoom link (optional)"
+                : "Google Meet or Zoom link"}
             </label>
             <input
               id="cs-link"
               className="cs-search cs-dialog-input"
               type="url"
-              placeholder="https://meet.google.com/abc-defg-hij"
+              placeholder={
+                googleConnected
+                  ? "Leave empty to create a Meet link"
+                  : "https://meet.google.com/abc-defg-hij"
+              }
               value={link}
               onChange={(e) => {
                 setLink(e.target.value);
@@ -309,7 +323,11 @@ export default function ConsultationsPage() {
                 Cancel
               </button>
               <button type="submit" className="cs-meeting-btn" disabled={sending}>
-                {sending ? "Sending…" : "Send to client"}
+                {sending
+                  ? "Sending…"
+                  : googleConnected && !link.trim()
+                    ? "Create Meet link and send"
+                    : "Send to client"}
               </button>
             </div>
           </form>
