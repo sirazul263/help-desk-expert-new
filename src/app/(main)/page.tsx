@@ -5,7 +5,10 @@ import JsonLd from "@/components/JsonLd";
 import HomeContent from "./_HomeContent";
 
 export const metadata: Metadata = {
-  title: "HelpDeskXpert — Customer Support for Shopify & Online Stores",
+  // absolute: the layout would otherwise add "| HelpDeskXpert" a second time
+  title: {
+    absolute: "HelpDeskXpert — Customer Support for Shopify & Online Stores",
+  },
   description:
     "Customer support for Shopify and online stores. We answer customer emails, handle returns and refunds, and help with PayPal and Klarna disputes, including on weekends and holidays.",
   alternates: { canonical: "/" },

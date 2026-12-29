@@ -487,8 +487,8 @@ export default function ContactContent() {
       <CtaBand
         title="Prefer to just send an email?"
         description="Reach us directly at contact@helpdeskxpert.com."
-        primaryLabel="Contact Us →"
-        primaryHref="/contact"
+        primaryLabel="Send an email →"
+        primaryHref="mailto:contact@helpdeskxpert.com"
       />
     </>
   );
