@@ -68,7 +68,7 @@ export const metadata: Metadata = {
       "Customer support for Shopify and online stores. We answer customer emails, handle returns and refunds, and help with PayPal and Klarna disputes, including on weekends and holidays.",
     images: [
       {
-        url: "/img/og-default.png",
+        url: "/img/share-card.png",
         width: 1200,
         height: 630,
         alt: "HelpDeskXpert — Customer Support for Shopify & Online Stores",
@@ -82,7 +82,7 @@ export const metadata: Metadata = {
     title: "HelpDeskXpert — Customer Support for Shopify & Online Stores",
     description:
       "Customer support for Shopify and online stores. We answer customer emails, handle returns and refunds, and help with PayPal and Klarna disputes, including on weekends and holidays.",
-    images: ["/img/og-default.png"],
+    images: ["/img/share-card.png"],
   },
   icons: {
     icon: [
