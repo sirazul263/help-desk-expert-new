@@ -6,15 +6,22 @@ interface SendMailOptions {
   to: string;
   subject: string;
   html: string;
+  replyTo?: string;
 }
 
-export async function sendMail({ to, subject, html }: SendMailOptions) {
+export async function sendMail({
+  to,
+  subject,
+  html,
+  replyTo,
+}: SendMailOptions) {
   const { data, error } = await resend.emails.send({
     from:
       process.env.EMAIL_FROM || "HelpDeskXpert <contact@helpdeskxpert.com>",
     to,
     subject,
     html,
+    replyTo,
   });
 
   if (error) {

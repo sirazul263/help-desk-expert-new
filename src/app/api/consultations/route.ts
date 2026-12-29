@@ -1,5 +1,6 @@
-import { NextRequest, NextResponse } from "next/server";
+import { after, NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { sendConsultationEmails } from "@/lib/consultationEmails";
 import { z } from "zod";
 
 const schema = z.object({
@@ -32,9 +33,12 @@ export async function POST(req: NextRequest) {
 
   const { channels, ...rest } = parsed.data;
 
-  const consultation = await prisma.consultation.create({
-    data: { ...rest, channels: channels.join(", ") },
-  });
+  const details = { ...rest, channels: channels.join(", ") };
+
+  const consultation = await prisma.consultation.create({ data: details });
+
+  // Sent after the response, so a mail problem never blocks the booking.
+  after(() => sendConsultationEmails(details));
 
   return NextResponse.json(consultation, { status: 201 });
 }
