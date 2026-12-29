@@ -5,7 +5,7 @@ import HowItWorksContent from "./_HowItWorksContent";
 export const metadata: Metadata = {
   title: "How It Works",
   description:
-    "See how HelpDeskXpert gets you from sign-up to live customer support in under 48 hours — discovery call, agent matching, onboarding, and ongoing management.",
+    "See how HelpDeskXpert gets you from sign-up to live customer support in under 48 hours — discovery call, a clear plan, learning your store, and ongoing management.",
   alternates: { canonical: "/how-it-works" },
   openGraph: {
     title: "How It Works | HelpDeskXpert",
@@ -27,19 +27,19 @@ const howItWorksSchema = {
       "@type": "HowToStep",
       position: 1,
       name: "Book a Discovery Call",
-      text: "A 30-minute call to understand your product, users, support stack, and pain points.",
+      text: "A 30-minute call to understand your store, your customers and the tools you use.",
     },
     {
       "@type": "HowToStep",
       position: 2,
-      name: "We Match Your Agent",
-      text: "We hand-select the best-fit agent from our trained pool based on your requirements.",
+      name: "We Agree on a Plan",
+      text: "We decide together what we handle and what comes to you.",
     },
     {
       "@type": "HowToStep",
       position: 3,
-      name: "Agent Onboarding & Training",
-      text: "Your agent completes structured onboarding including product walkthrough and knowledge base training.",
+      name: "We Learn Your Store",
+      text: "We learn your products, policies and tone of voice.",
     },
     {
       "@type": "HowToStep",

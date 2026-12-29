@@ -10,29 +10,20 @@ const timelineSteps = [
   {
     num: "01",
     title: "Book a Discovery Call",
-    desc: "A 30-minute call with our team to understand your product, your users, your current support stack, and your pain points. We'll ask about ticket volume, response time expectations, tone of voice, and any technical complexity your product involves.",
+    desc: "A 30-minute call with our team to understand your store, your customers, the tools you use now, and what takes up your time. We'll ask about ticket volume, response time expectations, tone of voice, and how you handle returns and refunds.",
     chips: ["30 min call", "No commitment", "Same-day booking"],
   },
   {
     num: "02",
-    title: "We Match Your Agent",
-    desc: "Based on your requirements, we hand-select the best-fit agent from our trained pool. We match on industry experience, tool familiarity, time zone, technical aptitude, and communication style. You'll receive a profile and can approve the match.",
-    chips: [
-      "Hand-picked matching",
-      "Fit with your type of store",
-      "You approve before start",
-    ],
+    title: "We Agree on a Plan",
+    desc: "We decide together what we handle and what comes to you: which emails we answer, how returns and refunds should go, and when to check with you first. Nothing starts until you are happy with the plan.",
+    chips: ["Clear list of tasks", "Your rules for refunds", "You approve before start"],
   },
   {
     num: "03",
-    title: "Agent Onboarding & Training",
-    desc: "Your agent completes a structured onboarding: product walkthrough, knowledge base review, tone of voice training, tool access setup, and a live shadowing period. By the time they handle a ticket independently, they know your product inside out.",
-    chips: [
-      "Knowledge base training",
-      "Tool access setup",
-      "Live shadowing period",
-      "Tone & brand alignment",
-    ],
+    title: "We Learn Your Store",
+    desc: "We go through your products, shipping times, return policy and past customer emails. We learn how you like to talk to customers, so our replies sound like your store.",
+    chips: ["Products & policies", "Common questions", "Your tone of voice", "Helpdesk access"],
   },
   {
     num: "04",
@@ -49,7 +40,6 @@ const timelineSteps = [
 
 const stats = [
   { value: "30m", desc: "Discovery call to understand your exact needs" },
-  { value: "24h", desc: "Agent matched and profile sent for your approval" },
   { value: "48h", desc: "Agent trained, set up, and handling live tickets" },
   { value: "7d", desc: "First performance report delivered to your inbox" },
 ];
