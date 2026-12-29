@@ -266,6 +266,16 @@ export default function ServicesContent() {
             <span>Book a free call →</span>
           </Link>
         </div>
+        <p className="!mt-8 text-center text-[0.95rem] text-muted">
+          On Shopify? See{" "}
+          <Link
+            href="/shopify-customer-support"
+            className="!text-brand !underline"
+          >
+            how we support Shopify stores
+          </Link>
+          .
+        </p>
       </section>
 
       <section className="section section-alt">
