@@ -89,18 +89,18 @@ const coreServices = [
 ];
 
 const tools = [
-  "Intercom",
+  "Shopify",
+  "Shopify Inbox",
+  "Gorgias",
   "Zendesk",
   "Freshdesk",
-  "HubSpot",
-  "Plain",
-  "Jira",
-  "Linear",
-  "Slack",
-  "Front",
+  "Re:amaze",
+  "Richpanel",
+  "Tidio",
   "Help Scout",
-  "Salesforce",
-  "Notion",
+  "Intercom",
+  "Gmail",
+  "Outlook",
 ];
 
 const industries = [
@@ -265,9 +265,9 @@ export default function ServicesContent() {
 
       <section className="section section-alt">
         <SectionHeader
-          label="Tools We Work With"
-          title="We work inside your existing stack"
-          subtitle="We work in the helpdesk you already use."
+          label="Your Tools"
+          title="We work in the tools you already use"
+          subtitle="Stores often use one of these. If yours is new to us, we learn it before we start."
         />
         <div className="tools-grid">
           {tools.map((tool) => (
