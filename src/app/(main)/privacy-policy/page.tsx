@@ -132,7 +132,7 @@ export default function PrivacyPolicyPage() {
             </p>
             <div className="highlight-box">
               <p>
-                <strong>HelpDeskXpert Ltd.</strong>
+                <strong>HelpDeskXpert</strong>
                 <br />
                 www.helpdeskxpert.com
                 <br />
