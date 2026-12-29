@@ -20,15 +20,15 @@ const contactSchema = {
   "@type": "ContactPage",
   name: "Contact HelpDeskXpert",
   description: "Book a free consultation about customer support for your online store.",
-  url: "https://helpdeskxpert.com/contact",
+  url: "https://www.helpdeskxpert.com/contact",
 };
 
 const breadcrumbSchema = {
   "@context": "https://schema.org",
   "@type": "BreadcrumbList",
   itemListElement: [
-    { "@type": "ListItem", position: 1, name: "Home", item: "https://helpdeskxpert.com" },
-    { "@type": "ListItem", position: 2, name: "Contact", item: "https://helpdeskxpert.com/contact" },
+    { "@type": "ListItem", position: 1, name: "Home", item: "https://www.helpdeskxpert.com" },
+    { "@type": "ListItem", position: 2, name: "Contact", item: "https://www.helpdeskxpert.com/contact" },
   ],
 };
 

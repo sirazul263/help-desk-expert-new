@@ -24,7 +24,7 @@ const organizationSchema = {
   "@context": "https://schema.org",
   "@type": "Organization",
   name: "HelpDeskXpert",
-  url: "https://helpdeskxpert.com",
+  url: "https://www.helpdeskxpert.com",
   description:
     "Customer support for Shopify and online stores. We answer customer emails, handle returns and refunds, and help with PayPal and Klarna disputes, including on weekends and holidays.",
   contactPoint: {
@@ -42,7 +42,7 @@ const websiteSchema = {
   "@context": "https://schema.org",
   "@type": "WebSite",
   name: "HelpDeskXpert",
-  url: "https://helpdeskxpert.com",
+  url: "https://www.helpdeskxpert.com",
 };
 
 export default async function HomePage() {
