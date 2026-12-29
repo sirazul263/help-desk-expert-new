@@ -39,9 +39,9 @@ const timelineSteps = [
 ];
 
 const stats = [
-  { value: "30m", desc: "Discovery call to understand your exact needs" },
-  { value: "48h", desc: "Agent trained, set up, and handling live tickets" },
-  { value: "7d", desc: "First performance report delivered to your inbox" },
+  { value: "30 min", desc: "Free call to talk about your store and what you need" },
+  { value: "7 days", desc: "A week of cover, including weekends and holidays" },
+  { value: "Monthly", desc: "Month-to-month agreement, no long contract" },
 ];
 
 const youProvide = [
@@ -125,8 +125,8 @@ export default function HowItWorksContent() {
 
       <section className="section section-alt">
         <SectionHeader
-          label="By the Numbers"
-          title="Speed and results you can count on"
+          label="At a Glance"
+          title="What you can count on"
         />
         <div className="onboarding-grid">
           {stats.map((stat, i) => (
