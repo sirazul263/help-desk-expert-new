@@ -40,12 +40,20 @@ export async function sendMail({
 
 /** Logo bar at the top of our emails. Uses a table because mail apps often ignore flexbox. */
 function emailHeader(tagline: string): string {
-  return `<td style="padding:22px 28px 20px;background-color:#0f172a;background-image:linear-gradient(90deg,#0f172a 0%,#0b75ff 100%);color:#fff;">
+  return `
+                <td style="padding:22px 28px 20px;background-color:#0f172a;background-image:linear-gradient(90deg,#0f172a 0%,#0b75ff 100%);color:#fff;">
                   <table role="presentation" border="0" cellpadding="0" cellspacing="0">
                     <tr>
                       <td style="padding-right:12px;vertical-align:middle;">
                         <img src="${getAppUrl()}/img/icon-192.png" width="40" height="40" alt="" style="display:block;width:40px;height:40px;border:0;border-radius:8px;" />
-                      </td>`;
+                      </td>
+                      <td style="vertical-align:middle;color:#fff;">
+                        <div style="font-size:17px;font-weight:700;">HelpDesk<span style="color:#ff7a59;">Xpert</span></div>
+                        <div style="font-size:12px;opacity:.85;margin-top:2px;">${tagline}</div>
+                      </td>
+                    </tr>
+                  </table>
+                </td>`;
 }
 
 export function buildAdminEmail(subject: string, body: string): string {
@@ -68,13 +76,6 @@ export function buildAdminEmail(subject: string, body: string): string {
             <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="600" style="max-width:600px;background:#ffffff;border-radius:12px;overflow:hidden;border:1px solid #e6e9ee;">
               <tr>
                 ${emailHeader("Customer Support Platform")}
-                      <td style="vertical-align:middle;color:#fff;">
-                        <div style="font-size:17px;font-weight:700;">HelpDesk<span style="color:#ff7a59;">Xpert</span></div>
-                        <div style="font-size:12px;opacity:.85;margin-top:2px;">Customer Support Platform</div>
-                      </td>
-                    </tr>
-                  </table>
-                </td>
               </tr>
               <tr>
                 <td style="padding:28px 36px 8px;">
