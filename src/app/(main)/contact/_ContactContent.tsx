@@ -8,7 +8,6 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { DayPicker } from "react-day-picker";
 import "react-day-picker/style.css";
-import CtaBand from "@/components/CtaBand";
 import PageHero from "@/components/PageHero";
 
 const contactItems = [
@@ -484,12 +483,12 @@ export default function ContactContent() {
         </div>
       </section>
 
-      <CtaBand
-        title="Prefer to just send an email?"
-        description="Reach us directly at contact@helpdeskxpert.com."
-        primaryLabel="Send an email →"
-        primaryHref="mailto:contact@helpdeskxpert.com"
-      />
+      <div className="cta-band">
+        <h2>Prefer to just send an email?</h2>
+        <p className="!mb-0">
+          Write to us at <strong>contact@helpdeskxpert.com</strong>
+        </p>
+      </div>
     </>
   );
 }
