@@ -18,7 +18,7 @@ declare global {
 }
 
 // "HelpDeskXpert Pixel" in Meta Events Manager. A Pixel ID is public, not a secret.
-const HELPDESKXPERT_PIXEL_ID = "";
+const HELPDESKXPERT_PIXEL_ID = "1159983059999924";
 
 // The env values can be placeholders, so only real-looking IDs count.
 const envPixel = process.env.NEXT_PUBLIC_FB_PIXEL_ID ?? "";
