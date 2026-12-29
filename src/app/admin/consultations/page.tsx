@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { FormEvent, useEffect, useRef, useState } from "react";
+import { parseMeetingLink } from "@/lib/meetingLink";
 
 type Status = "pending" | "in_progress" | "completed";
 
@@ -21,6 +22,7 @@ interface Consultation {
   source: string;
   status: Status;
   createdAt: string;
+  meeting: { link: string; sentAt: string } | null;
 }
 
 const STATUS_LABELS: Record<Status, string> = {
@@ -48,6 +50,11 @@ export default function ConsultationsPage() {
   const [loading, setLoading] = useState(true);
   const [updating, setUpdating] = useState<string | null>(null);
   const [search, setSearch] = useState("");
+  const [meetingFor, setMeetingFor] = useState<Consultation | null>(null);
+  const [link, setLink] = useState("");
+  const [linkError, setLinkError] = useState("");
+  const [sending, setSending] = useState(false);
+  const dialogRef = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
     fetch("/api/admin/consultations")
@@ -71,6 +78,49 @@ export default function ConsultationsPage() {
       }
     } finally {
       setUpdating(null);
+    }
+  };
+
+  const openMeeting = (row: Consultation) => {
+    setMeetingFor(row);
+    setLink(row.meeting?.link ?? "");
+    setLinkError("");
+    dialogRef.current?.showModal();
+  };
+
+  const sendMeeting = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!meetingFor || sending) return;
+    if (!parseMeetingLink(link)) {
+      setLinkError("Enter a full Google Meet or Zoom link.");
+      return;
+    }
+    setSending(true);
+    setLinkError("");
+    try {
+      const res = await fetch(
+        `/api/admin/consultations/${meetingFor.id}/meeting-link`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ link }),
+        },
+      );
+      const data = await res.json();
+      if (!res.ok) {
+        setLinkError(data.error || "The email could not be sent.");
+        return;
+      }
+      setRows((prev) =>
+        prev.map((r) => (r.id === meetingFor.id ? { ...r, meeting: data } : r)),
+      );
+      dialogRef.current?.close();
+    } catch {
+      setLinkError(
+        "Connection problem. Check Sent Emails before trying again.",
+      );
+    } finally {
+      setSending(false);
     }
   };
 
@@ -129,6 +179,7 @@ export default function ConsultationsPage() {
                 <th>Help needed</th>
                 <th>Status</th>
                 <th>Update</th>
+                <th>Meeting</th>
               </tr>
             </thead>
             <tbody>
@@ -172,12 +223,98 @@ export default function ConsultationsPage() {
                       <option value="completed">Completed</option>
                     </select>
                   </td>
+                  <td>
+                    {row.meeting && (
+                      <a
+                        className="cs-meeting-sent"
+                        href={row.meeting.link}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        Link sent{" "}
+                        {new Date(row.meeting.sentAt).toLocaleDateString(
+                          "en-GB",
+                          { day: "numeric", month: "short" },
+                        )}
+                      </a>
+                    )}
+                    <button
+                      type="button"
+                      className={`cs-meeting-btn${row.meeting ? " cs-meeting-again" : ""}`}
+                      onClick={() => openMeeting(row)}
+                    >
+                      {row.meeting ? "Send again" : "Send link"}
+                    </button>
+                  </td>
                 </tr>
               ))}
             </tbody>
           </table>
         )}
       </div>
+
+      <dialog
+        ref={dialogRef}
+        className="cs-dialog"
+        aria-labelledby="cs-dialog-title"
+        onCancel={(e) => sending && e.preventDefault()}
+      >
+        {meetingFor && (
+          <form onSubmit={sendMeeting} noValidate>
+            <h3 id="cs-dialog-title" className="cs-dialog-title">
+              Send meeting link
+            </h3>
+            <dl className="cs-dialog-info">
+              <dt>To</dt>
+              <dd>
+                {meetingFor.firstName} {meetingFor.lastName}
+                <br />
+                {meetingFor.email}
+              </dd>
+              <dt>Call</dt>
+              <dd>
+                {fmtDate(meetingFor.date)}, {meetingFor.time}
+                <br />
+                {meetingFor.timezone}
+              </dd>
+            </dl>
+            <label className="cs-dialog-label" htmlFor="cs-link">
+              Google Meet or Zoom link
+            </label>
+            <input
+              id="cs-link"
+              className="cs-search cs-dialog-input"
+              type="url"
+              placeholder="https://meet.google.com/abc-defg-hij"
+              value={link}
+              onChange={(e) => {
+                setLink(e.target.value);
+                setLinkError("");
+              }}
+              aria-invalid={!!linkError}
+              aria-describedby="cs-link-error"
+              autoComplete="off"
+              autoFocus
+            />
+            <p id="cs-link-error" className="cs-dialog-error" role="alert">
+              {linkError}
+            </p>
+            <div className="cs-dialog-actions">
+              <button
+                type="button"
+                className="cs-dialog-cancel"
+                disabled={sending}
+                onClick={() => dialogRef.current?.close()}
+              >
+                Cancel
+              </button>
+              <button type="submit" className="cs-meeting-btn" disabled={sending}>
+                {sending ? "Sending…" : "Send to client"}
+              </button>
+            </div>
+          </form>
+        )}
+      </dialog>
     </div>
   );
 }

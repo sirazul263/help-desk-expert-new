@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { buildAdminEmail, getAppUrl, sendMail } from "@/lib/email";
+import { meetingProvider } from "@/lib/meetingLink";
 
 const NOTIFY_TO =
   process.env.CONSULTATION_NOTIFY_EMAIL || "contact@helpdeskxpert.com";
@@ -111,4 +112,55 @@ export async function sendConsultationEmails(c: ConsultationDetails) {
       console.error("Consultation email failed:", result.reason);
     }
   }
+}
+
+export const MEETING_EMAIL_SUBJECT = "Your call with HelpDeskXpert";
+
+/** What the Sent Emails page shows. The booking ID ties the link to its booking. */
+export function meetingLogBody(id: string, link: string) {
+  return `Meeting link: ${link}\nBooking ID: ${id}`;
+}
+
+export function readMeetingLog(body: string) {
+  const match = body.match(/^Meeting link: (\S+)\nBooking ID: (\S+)$/);
+  return match ? { link: match[1], id: match[2] } : null;
+}
+
+export async function sendMeetingLinkEmail(
+  c: Pick<
+    ConsultationDetails,
+    "firstName" | "email" | "date" | "time" | "timezone"
+  >,
+  link: string,
+) {
+  const day = new Date(`${c.date}T12:00:00Z`);
+  const date = Number.isNaN(day.getTime())
+    ? c.date
+    : day.toLocaleDateString("en-GB", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+        timeZone: "UTC",
+      });
+  const href = escapeHtml(link);
+  const provider = meetingProvider(link);
+
+  await sendMail({
+    to: c.email,
+    replyTo: NOTIFY_TO,
+    subject: MEETING_EMAIL_SUBJECT,
+    html: buildAdminEmail(
+      MEETING_EMAIL_SUBJECT,
+      [
+        `Hi ${escapeHtml(c.firstName)},`,
+        "Thanks for booking a call with us. Here are the details:",
+        `<strong>Date:</strong> ${escapeHtml(date)}\n<strong>Time:</strong> ${escapeHtml(c.time)}\n<strong>Time zone:</strong> ${escapeHtml(c.timezone)}\n<strong>Where:</strong> ${provider}`,
+        `<a href="${href}" style="display:inline-block;padding:12px 26px;border-radius:8px;background:#ff5c35;color:#1c1b24;text-decoration:none;font-weight:700;font-size:15px;">Join the call</a>`,
+        `If the button doesn't work, use this link:\n<a href="${href}" style="color:#0b75ff;word-break:break-all;">${href}</a>`,
+        "If you need a different time, just reply to this email.",
+        "Best regards,\nHelpDeskXpert Team",
+      ].join("\n\n"),
+    ),
+  });
 }
