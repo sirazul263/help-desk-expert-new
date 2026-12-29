@@ -2,6 +2,7 @@
 import { MessageCircle } from "lucide-react";
 
 const serviceLinks = [
+  { href: "/shopify-customer-support", label: "Shopify Customer Support" },
   { href: "/services?key=live-chat", label: "Live Chat Support" },
   { href: "/services?key=email-tickets", label: "Email & Tickets" },
   { href: "/services?key=technical-support", label: "Disputes & Chargebacks" },
