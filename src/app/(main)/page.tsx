@@ -13,7 +13,7 @@ export const metadata: Metadata = {
     "Customer support for Shopify and online stores. We answer customer emails, handle returns and refunds, and help with PayPal and Klarna disputes, including on weekends and holidays.",
   alternates: { canonical: "/" },
   openGraph: {
-    images: [{ url: "/img/og-default.png", width: 1200, height: 630 }],
+    images: [{ url: "/img/share-card.png", width: 1200, height: 630 }],
     title: "HelpDeskXpert — Customer Support for Shopify & Online Stores",
     description:
       "Customer support for Shopify and online stores. We answer customer emails, handle returns and refunds, and help with PayPal and Klarna disputes, including on weekends and holidays.",

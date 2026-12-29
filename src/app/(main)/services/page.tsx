@@ -8,7 +8,7 @@ export const metadata: Metadata = {
     "Explore HelpDeskXpert's full suite of outsourced support services: live chat, customer emails, returns and refunds, payment disputes, and weekend and holiday cover.",
   alternates: { canonical: "/services" },
   openGraph: {
-    images: [{ url: "/img/og-default.png", width: 1200, height: 630 }],
+    images: [{ url: "/img/share-card.png", width: 1200, height: 630 }],
     title: "Customer Support Services | HelpDeskXpert",
     description:
       "Live chat, customer emails, returns, refunds and payment disputes — for your online store.",

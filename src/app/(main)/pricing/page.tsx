@@ -8,7 +8,7 @@ export const metadata: Metadata = {
     "Simple, transparent pricing for outsourced customer support. Starter from $799/mo, Growth from $1,899/mo, and custom Enterprise plans. No setup fees, cancel any time.",
   alternates: { canonical: "/pricing" },
   openGraph: {
-    images: [{ url: "/img/og-default.png", width: 1200, height: 630 }],
+    images: [{ url: "/img/share-card.png", width: 1200, height: 630 }],
     title: "Pricing | HelpDeskXpert",
     description:
       "Month-to-month customer support plans for online stores, from $799/mo. No setup fees.",
