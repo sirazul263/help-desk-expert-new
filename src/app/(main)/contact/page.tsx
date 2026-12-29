@@ -8,6 +8,7 @@ export const metadata: Metadata = {
     "Book a free 30-minute consultation with HelpDeskXpert. Tell us about your online store and what your customers ask most.",
   alternates: { canonical: "/contact" },
   openGraph: {
+    images: [{ url: "/img/og-default.png", width: 1200, height: 630 }],
     title: "Contact HelpDeskXpert",
     description:
       "Book a free 30-minute consultation — no sales pressure, just honest advice about your support needs.",
