@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import { buildAdminEmail, sendMail } from "@/lib/email";
+import { buildAdminEmail, getAppUrl, sendMail } from "@/lib/email";
 
 const NOTIFY_TO =
   process.env.CONSULTATION_NOTIFY_EMAIL || "contact@helpdeskxpert.com";
@@ -37,8 +37,7 @@ function escapeHtml(value: string) {
 }
 
 async function notifyTeam(c: ConsultationDetails) {
-  const appUrl =
-    process.env.NEXT_PUBLIC_APP_URL || "https://helpdeskxpert.com";
+  const appUrl = getAppUrl();
   const rows: [string, string][] = [
     ["Name", `${c.firstName} ${c.lastName}`],
     ["Email", c.email],

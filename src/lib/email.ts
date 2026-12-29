@@ -2,6 +2,13 @@ import { Resend } from "resend";
 
 const resend = new Resend(process.env.RESEND_KEY);
 
+// The setting may end in "/", which would double up in links like `${appUrl}/contact`.
+export function getAppUrl(): string {
+  return (
+    process.env.NEXT_PUBLIC_APP_URL || "https://helpdeskxpert.com"
+  ).replace(/\/+$/, "");
+}
+
 interface SendMailOptions {
   to: string;
   subject: string;
@@ -32,8 +39,7 @@ export async function sendMail({
 }
 
 export function buildAdminEmail(subject: string, body: string): string {
-  const appUrl =
-    process.env.NEXT_PUBLIC_APP_URL || "https://helpdeskxpert.com";
+  const appUrl = getAppUrl();
   const bodyHtml = body
     .split(/\r?\n\r?\n/)
     .map((p) => `<p style="margin:0 0 14px;color:#334155;font-size:14.5px;line-height:1.7;">${p.replace(/\r?\n/g, "<br/>")}</p>`)
@@ -93,8 +99,7 @@ export function buildAdminEmail(subject: string, body: string): string {
 }
 
 export function buildPromotionalEmail(): string {
-  const appUrl =
-    process.env.NEXT_PUBLIC_APP_URL || "https://helpdeskxpert.com";
+  const appUrl = getAppUrl();
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -272,8 +277,7 @@ export function buildPromotionalEmail(): string {
 }
 
 export function buildOTPEmail(name: string, otp: string): string {
-  const appUrl =
-    process.env.NEXT_PUBLIC_APP_URL || "https://helpdeskxpert.com";
+  const appUrl = getAppUrl();
   return `
     <!doctype html>
     <html>
