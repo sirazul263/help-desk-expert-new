@@ -108,10 +108,6 @@ export const faqSections = [
         q: "How do I pay?",
         a: "We send you an invoice, and we agree on the payment method with you before we start.",
       },
-      {
-        q: "What is the CSAT guarantee?",
-        a: "If your average CSAT score drops below 90% in any given calendar month, we will replace your agent within 5 business days at no extra cost. This guarantee applies to Growth and Enterprise plans.",
-      },
     ],
   },
   {
@@ -129,10 +125,6 @@ export const faqSections = [
       {
         q: "Can you help during busy periods like Black Friday?",
         a: "Yes, extra cover is available as an add-on. Tell us your dates early so we can plan the hours with you.",
-      },
-      {
-        q: "Can I reduce my plan later?",
-        a: "Yes. You can reduce your agent count with 14 days' notice, and there is no penalty.",
       },
     ],
   },
