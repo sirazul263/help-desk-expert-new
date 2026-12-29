@@ -5,12 +5,12 @@ import HowItWorksContent from "./_HowItWorksContent";
 export const metadata: Metadata = {
   title: "How It Works",
   description:
-    "See how HelpDeskXpert gets you from sign-up to live customer support in under 48 hours — discovery call, a clear plan, learning your store, and ongoing management.",
+    "See how HelpDeskXpert gets you from first call to live customer support, step by step: discovery call, a clear plan, learning your store, and ongoing management.",
   alternates: { canonical: "/how-it-works" },
   openGraph: {
     title: "How It Works | HelpDeskXpert",
     description:
-      "From discovery call to live support in 48 hours. See our streamlined 4-step process for placing and managing your dedicated support agents.",
+      "From first call to live support, step by step. See the four steps we follow to start answering your customers.",
     url: "/how-it-works",
   },
 };
@@ -20,8 +20,7 @@ const howItWorksSchema = {
   "@type": "HowTo",
   name: "How to Get Started with HelpDeskXpert",
   description:
-    "Get expert customer support agents handling your tickets in under 48 hours.",
-  totalTime: "PT48H",
+    "Four steps from the first call to live customer support for your online store.",
   step: [
     {
       "@type": "HowToStep",
@@ -44,8 +43,8 @@ const howItWorksSchema = {
     {
       "@type": "HowToStep",
       position: 4,
-      name: "Go Live & Ongoing Management",
-      text: "Your agent starts handling tickets with weekly performance reports and continuous coaching.",
+      name: "Go Live & Stay in Touch",
+      text: "We start answering your customers and send you regular updates on what they are asking.",
     },
   ],
 };
