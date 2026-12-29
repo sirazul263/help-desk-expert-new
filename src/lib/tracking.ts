@@ -8,6 +8,7 @@ type Fbq = {
   loaded: boolean;
   version: string;
   disablePushState: boolean;
+  allowDuplicatePageViews: boolean;
 };
 
 declare global {
@@ -42,6 +43,8 @@ function loadPixel() {
   fbq.version = "2.0";
   // Page views are sent by us, so pages outside the public site are never reported.
   fbq.disablePushState = true;
+  // Without this, Meta drops every page view after the first one in a visit.
+  fbq.allowDuplicatePageViews = true;
   window.fbq = fbq;
   window._fbq = fbq;
 
