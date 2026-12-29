@@ -27,14 +27,9 @@ const timelineSteps = [
   },
   {
     num: "04",
-    title: "Go Live & Ongoing Management",
-    desc: "Your agent starts handling tickets. Your dedicated account manager monitors quality, reviews CSAT scores weekly, provides coaching, and sends you a performance report every Friday. You can request changes, add agents, or scale down at any time.",
-    chips: [
-      "Weekly performance reports",
-      "CSAT monitoring",
-      "Ongoing coaching",
-      "Scale up/down anytime",
-    ],
+    title: "Go Live & Stay in Touch",
+    desc: "We start answering your customers and send you regular updates on what they are asking. You can change the plan at any time.",
+    chips: ["Regular updates", "Common questions flagged", "Change the plan anytime"],
   },
 ];
 
@@ -85,9 +80,9 @@ export default function HowItWorksContent() {
     <>
       <PageHero
         label="How It Works"
-        title="From sign-up to live support"
-        titleHighlight="in 48 hours"
-        description="We've built a streamlined process that removes every bottleneck between you and a great support experience for your users."
+        title="From first call to live support,"
+        titleHighlight="step by step"
+        description="A simple start: we talk, agree on a plan, learn your store, and begin answering your customers."
       />
 
       <section className="section">
@@ -211,7 +206,7 @@ export default function HowItWorksContent() {
 
       <CtaBand
         title="Ready to get started?"
-        description="Book your free 30-minute discovery call and we'll have agents ready for you within 48 hours."
+        description="Book your free 30-minute call and tell us about your store."
         primaryLabel="Book a Free Consultation →"
         primaryHref="/contact"
         secondaryLabel="View Pricing"
