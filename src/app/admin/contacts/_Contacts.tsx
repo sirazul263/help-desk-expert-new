@@ -23,6 +23,8 @@ import Cell from "./_Cell";
 import TemplatesDialog from "./_TemplatesDialog";
 import UseTemplateDialog from "./_UseTemplateDialog";
 import { FollowUp, Template } from "@/lib/templates";
+import ChangeTextDialog from "./_ChangeTextDialog";
+import type { DraftChange } from "@/lib/changeText";
 import ScheduleDialog from "./_ScheduleDialog";
 import { fmtClock, fmtDate, fmtSchedule } from "@/lib/schedule";
 import ContactPanel from "./_ContactPanel";
@@ -135,15 +137,17 @@ export default function Contacts({ initial }: { initial: ListData | null }) {
     if (linkedId) router.replace("/admin/contacts", { scroll: false });
   };
   const [dialog, setDialog] = useState<
-    "import" | "columns" | "schedule" | "templates" | "use" | null
+    "import" | "columns" | "schedule" | "templates" | "use" | "change" | null
   >(null);
   const [chosen, setChosen] = useState<Set<string>>(new Set());
   const [confirming, setConfirming] = useState<false | "contacts" | "drafts">(
     false,
   );
-  const [notice, setNotice] = useState<{ text: string; undo?: string } | null>(
-    null,
-  );
+  const [notice, setNotice] = useState<{
+    text: string;
+    undo?: string;
+    undoDrafts?: DraftChange[];
+  } | null>(null);
   const siteRef = useRef<HTMLInputElement>(null);
   const queryClient = useQueryClient();
   const sheetRef = useRef<HTMLDivElement>(null);
@@ -387,6 +391,10 @@ export default function Contacts({ initial }: { initial: ListData | null }) {
   const waiting = found
     .filter((r) => chosen.has(r.id) && r.scheduledAt)
     .map((r) => r.id);
+  // Without a choice, text is changed in all planned emails as well.
+  const planned = picked.length
+    ? waiting
+    : rows.filter((r) => r.scheduledAt).map((r) => r.id);
 
   const stopChosen = async () => {
     try {
@@ -492,6 +500,24 @@ export default function Contacts({ initial }: { initial: ListData | null }) {
     } catch {
       setNotice({ text: "The drafts were not deleted. Please try again." });
       setConfirming(false);
+    }
+  };
+
+  const undoChange = async (changes: DraftChange[]) => {
+    try {
+      const res = await fetch("/api/admin/contacts/drafts/change", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ undo: changes }),
+      });
+      if (!res.ok) throw new Error();
+      const { changed } = await res.json();
+      setNotice({ text: `${count(changed, "email")} back to the old text.` });
+    } catch {
+      setNotice({
+        text: "The old text was not put back. Please try again.",
+        undoDrafts: changes,
+      });
     }
   };
 
@@ -657,6 +683,15 @@ export default function Contacts({ initial }: { initial: ListData | null }) {
                 Undo this upload
               </button>
             )}
+            {notice.undoDrafts && (
+              <button
+                type="button"
+                className="ct-link"
+                onClick={() => undoChange(notice.undoDrafts as DraftChange[])}
+              >
+                Undo this change
+              </button>
+            )}
             <button
               type="button"
               className="ct-link"
@@ -763,14 +798,23 @@ export default function Contacts({ initial }: { initial: ListData | null }) {
           {confirming === "drafts" ? (
             confirmDrafts
           ) : (
-            <button
-              type="button"
-              className="ct-btn"
-              onClick={() => setConfirming("drafts")}
-            >
-              Clear {clearable.length > 1 ? "all " : ""}
-              {count(clearable.length, "draft")}
-            </button>
+            <>
+              <button
+                type="button"
+                className="ct-btn"
+                onClick={() => setDialog("change")}
+              >
+                Change text in all drafts
+              </button>
+              <button
+                type="button"
+                className="ct-btn"
+                onClick={() => setConfirming("drafts")}
+              >
+                Clear {clearable.length > 1 ? "all " : ""}
+                {count(clearable.length, "draft")}
+              </button>
+            </>
           )}
         </div>
       )}
@@ -822,6 +866,15 @@ export default function Contacts({ initial }: { initial: ListData | null }) {
               {waiting.length > 0 && (
                 <button type="button" className="ct-btn" onClick={stopChosen}>
                   Stop {num(waiting.length)} scheduled
+                </button>
+              )}
+              {clearable.length + waiting.length > 0 && (
+                <button
+                  type="button"
+                  className="ct-btn"
+                  onClick={() => setDialog("change")}
+                >
+                  Change text
                 </button>
               )}
               {clearable.length > 0 && (
@@ -1134,6 +1187,21 @@ export default function Contacts({ initial }: { initial: ListData | null }) {
             setDialog(null);
             setNotice({ text: `${count(written, "draft")} written.` });
             view("drafts", "");
+            load();
+          }}
+        />
+      )}
+      {dialog === "change" && (
+        <ChangeTextDialog
+          drafts={clearable}
+          scheduled={planned}
+          onClose={() => setDialog(null)}
+          onDone={(changed, changes) => {
+            setDialog(null);
+            setNotice({
+              text: `Text changed in ${count(changed, "email")}.`,
+              undoDrafts: changes,
+            });
             load();
           }}
         />
