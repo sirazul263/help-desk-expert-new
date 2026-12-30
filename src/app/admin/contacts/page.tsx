@@ -1,6 +1,13 @@
 "use client";
 
-import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
+import {
+  FormEvent,
+  useCallback,
+  Suspense,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import Link from "next/link";
 import { useQueryClient } from "@tanstack/react-query";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -72,7 +79,7 @@ function fmtDay(iso: string) {
   });
 }
 
-export default function ContactsPage() {
+function Contacts() {
   const [rows, setRows] = useState<ContactRow[]>([]);
   const [columns, setColumns] = useState<ContactColumn[]>([]);
   const [hidden, setHidden] = useState<Hideable[]>([]);
@@ -825,5 +832,14 @@ export default function ContactsPage() {
         />
       )}
     </div>
+  );
+}
+
+// The build needs this around anything that reads the page address.
+export default function ContactsPage() {
+  return (
+    <Suspense>
+      <Contacts />
+    </Suspense>
   );
 }
