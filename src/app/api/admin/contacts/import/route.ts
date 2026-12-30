@@ -6,6 +6,7 @@ import {
   getColumns,
   importContacts,
   planImport,
+  saveDrafts,
 } from "@/lib/contacts";
 import { MAX_IMPORT_ROWS } from "@/lib/contactTypes";
 
@@ -33,19 +34,28 @@ export async function POST(req: NextRequest) {
   await ensureContactTables();
   const plan = planImport(
     body.rows,
-    await prisma.contact.findMany({ select: { email: true, website: true } }),
+    await prisma.contact.findMany({
+      select: { id: true, email: true, website: true },
+    }),
     (await getColumns()).columns.map((c) => c.id),
   );
   const counts = {
     add: plan.add.length,
     existing: plan.existing,
+    drafts:
+      plan.drafts.size + plan.add.filter((c) => c.email && c.draft.text).length,
     badEmail: plan.badEmail,
     empty: plan.empty,
   };
-  if (body.check === true || !plan.add.length) return NextResponse.json(counts);
+  if (body.check === true || (!plan.add.length && !plan.drafts.size)) {
+    return NextResponse.json(counts);
+  }
+
+  await saveDrafts(plan.drafts);
+  if (!plan.add.length) return NextResponse.json({ ...counts, done: true });
 
   const { importId, count } = await importContacts(plan.add);
-  return NextResponse.json({ ...counts, add: count, importId });
+  return NextResponse.json({ ...counts, add: count, importId, done: true });
 }
 
 /** Takes back one upload. Contacts that have been used since then stay. */

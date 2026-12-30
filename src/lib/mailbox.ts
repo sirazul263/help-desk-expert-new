@@ -5,7 +5,7 @@ import MailComposer from "nodemailer/lib/mail-composer";
 import { randomUUID } from "crypto";
 import { prisma } from "@/lib/prisma";
 import { seal, unseal } from "@/lib/secretBox";
-import { nextStatus } from "@/lib/contacts";
+import { draftData, nextStatus } from "@/lib/contacts";
 import { ContactStatus } from "@/lib/contactTypes";
 
 // Private Email's published settings. The admin can't change them, so the
@@ -212,6 +212,7 @@ export async function sendToContact(
           status: nextStatus(contact.status as ContactStatus, "emailed"),
           lastContactAt: at,
           newReplyAt: null,
+          ...draftData({ subject: "", text: "" }),
         },
       }),
     ]);

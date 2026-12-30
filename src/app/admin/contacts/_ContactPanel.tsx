@@ -15,6 +15,8 @@ import {
 } from "@/lib/contactTypes";
 
 interface Detail extends ContactRow {
+  draftSubject: string;
+  draftText: string;
   events: {
     id: string;
     kind: string;
@@ -44,6 +46,7 @@ export default function ContactPanel({
   id,
   columns,
   mailbox,
+  nextDraft,
   onClose,
   onChange,
   onDelete,
@@ -51,6 +54,7 @@ export default function ContactPanel({
   id: string;
   columns: ContactColumn[];
   mailbox: string | null;
+  nextDraft: { label: string; left: number; open: () => void } | null;
   onClose: () => void;
   onChange: (c: ContactRow) => void;
   onDelete: (id: string) => void;
@@ -85,7 +89,9 @@ export default function ContactPanel({
         setContact(c);
         // Answer the latest email under its own subject.
         const last = c.events.find((e) => e.kind === "email_in");
-        if (first && last) {
+        if (first && c.draftAt) {
+          setMail({ subject: c.draftSubject, text: c.draftText });
+        } else if (first && last) {
           const subject = last.subject.replace(/^(re:\s*)+/i, "");
           setMail({ subject: `Re: ${subject}`, text: "" });
         }
@@ -130,6 +136,7 @@ export default function ContactPanel({
       status,
       lastContactAt,
       newReplyAt: data.newReplyAt,
+      draftAt: data.draftAt,
       extra,
     });
   };
@@ -157,6 +164,27 @@ export default function ContactPanel({
     } finally {
       setBusy(false);
     }
+  };
+
+  const unsaved =
+    contact &&
+    !sent &&
+    mail.text.trim() &&
+    (mail.text.trim() !== contact.draftText ||
+      mail.subject.trim() !== contact.draftSubject);
+
+  /** Keeps what was written when the panel is closed or another one opened. */
+  const keepText = () => {
+    if (!unsaved) return;
+    fetch(url, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ draft: mail }),
+      keepalive: true,
+    })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => data && show(data))
+      .catch(() => {});
   };
 
   const sendMail = async (e: FormEvent) => {
@@ -227,7 +255,10 @@ export default function ContactPanel({
       ref={dialogRef}
       className="ct-panel"
       aria-labelledby="ct-panel-title"
-      onClose={onClose}
+      onClose={() => {
+        keepText();
+        onClose();
+      }}
     >
       <div className="ct-panel-head">
         <div>
@@ -403,10 +434,47 @@ export default function ContactPanel({
                   disabled={busy}
                 >
                   {sending ? "Sending…" : `Send from ${mailbox}`}
+                </button>{" "}
+                <button
+                  type="button"
+                  className="ct-btn"
+                  disabled={
+                    busy || !(unsaved || (contact.draftAt && !mail.text.trim()))
+                  }
+                  onClick={() =>
+                    save({
+                      draft: mail.text.trim()
+                        ? mail
+                        : { subject: "", text: "" },
+                    })
+                  }
+                >
+                  {contact.draftAt && !mail.text.trim()
+                    ? "Delete draft"
+                    : contact.draftAt && !unsaved
+                      ? "Draft saved"
+                      : "Save draft"}
                 </button>
                 <p className="ct-sent" role="status">
                   {sent && "Email sent."}
                 </p>
+                {nextDraft && (sent || contact.draftAt) && (
+                  <p className="ct-next">
+                    <button
+                      type="button"
+                      className={`ct-btn ${sent ? "ct-dark" : ""}`}
+                      disabled={busy}
+                      onClick={() => {
+                        keepText();
+                        nextDraft.open();
+                      }}
+                    >
+                      {sent ? "Next draft" : "Skip to next draft"}:{" "}
+                      {nextDraft.label}
+                    </button>
+                    <span>{nextDraft.left} left</span>
+                  </p>
+                )}
               </form>
             ) : (
               <p className="ct-note">

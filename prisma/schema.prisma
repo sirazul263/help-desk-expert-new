@@ -325,6 +325,9 @@ model Contact {
     extra         Json      @default("{}") // values of the added columns, by column id
     lastContactAt DateTime? @map("last_contact_at")
     newReplyAt    DateTime? @map("new_reply_at") // their latest email, until it is opened or answered
+    draftSubject  String    @default("") @map("draft_subject") // an email written but not sent yet
+    draftText     String    @default("") @map("draft_text")
+    draftAt       DateTime? @map("draft_at")
     importId      String?   @map("import_id")
     createdAt     DateTime  @default(now()) @map("created_at")
     updatedAt     DateTime  @default(now()) @updatedAt @map("updated_at")

@@ -38,6 +38,8 @@ export interface ContactRow {
   lastContactAt: string | null;
   /** When their latest email came, until it is opened or answered. */
   newReplyAt: string | null;
+  /** When an email was written for them that has not been sent yet. */
+  draftAt: string | null;
   extra: Record<string, string>;
 }
 
@@ -76,6 +78,17 @@ export const CONTACT_FIELDS = Object.keys(
   FIELD_LABELS,
 ) as (keyof ContactFields)[];
 
+/** What a column in an uploaded file can hold. */
+export type ImportField = keyof ContactFields | "subject" | "message";
+
+export const IMPORT_LABELS: Record<ImportField, string> = {
+  ...FIELD_LABELS,
+  subject: "Email subject",
+  message: "Email message",
+};
+
+export const IMPORT_FIELDS = Object.keys(IMPORT_LABELS) as ImportField[];
+
 export const MAX_IMPORT_ROWS = 5000;
 
 const text = (v: unknown, max = 200) =>
@@ -112,6 +125,26 @@ export function cleanContact(raw: unknown): ContactFields {
   };
 }
 
+export interface Draft {
+  subject: string;
+  text: string;
+}
+
+/** An email to send later. The line breaks in the message stay. */
+export function cleanDraft(raw: unknown): Draft {
+  const r = (raw && typeof raw === "object" ? raw : {}) as Record<
+    string,
+    unknown
+  >;
+  return {
+    subject: text(r.subject),
+    text: (typeof r.text === "string" ? r.text : "")
+      .replace(/\r\n?/g, "\n")
+      .trim()
+      .slice(0, 20_000),
+  };
+}
+
 /** Keeps only values for columns that exist. */
 export function cleanExtra(
   raw: unknown,
@@ -127,19 +160,35 @@ export function cleanExtra(
 }
 
 /** Works out which column holds what, from the headings or else from the values. */
-export function guessColumns(
-  rows: string[][],
-): { columns: Record<keyof ContactFields, number>; hasHeader: boolean } {
+export function guessColumns(rows: string[][]): {
+  columns: Record<ImportField, number>;
+  hasHeader: boolean;
+} {
   const head = (rows[0] ?? []).map((h) => h.toLowerCase().trim());
   const find = (re: RegExp, not?: RegExp) =>
     head.findIndex((h) => re.test(h) && !not?.test(h) && !isEmail(h));
-  const email = find(/e-?mail|ইমেইল/, /type|status|ধরন/);
+  const email = find(
+    /e-?mail|ইমেইল/,
+    /type|status|subject|message|body|text|draft|ধরন|বিষয়|মেসেজ/,
+  );
   const website = find(/web|url|domain|^site|ওয়েব|সাইট/);
   const phone = find(/phone|mobile|^tel|whatsapp|ফোন|মোবাইল/);
-  const name = find(/name|client|company|agency|contact|নাম/, /mail|phone|web|site|domain/);
+  const name = find(
+    /name|client|company|agency|contact|নাম/,
+    /mail|phone|web|site|domain/,
+  );
+
+  const subject = find(/subject|বিষয়/);
+  const message = find(
+    /message|body|draft|e-?mail text|মেসেজ|বার্তা/,
+    /subject/,
+  );
 
   if (email >= 0 || website >= 0) {
-    return { columns: { website, name, email, phone }, hasHeader: true };
+    return {
+      columns: { website, name, email, phone, subject, message },
+      hasHeader: true,
+    };
   }
 
   const width = Math.max(0, ...rows.slice(0, 50).map((r) => r.length));
@@ -157,11 +206,21 @@ export function guessColumns(
     return col;
   };
   const e = best(isEmail, []);
-  const w = best((v) => /^(https?:\/\/)?[\w-]+(\.[\w-]+)+(\/\S*)?$/i.test(v), [e]);
+  const w = best(
+    (v) => /^(https?:\/\/)?[\w-]+(\.[\w-]+)+(\/\S*)?$/i.test(v),
+    [e],
+  );
   const p = best((v) => /^\+?[\d\s().-]{7,}$/.test(v), [e, w]);
   const n = best((v) => /\p{L}/u.test(v), [e, w, p]);
   return {
-    columns: { website: w, name: n, email: e, phone: p },
+    columns: {
+      website: w,
+      name: n,
+      email: e,
+      phone: p,
+      subject: -1,
+      message: -1,
+    },
     hasHeader: false,
   };
 }
