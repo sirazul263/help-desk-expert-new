@@ -90,24 +90,26 @@ export function splitWhen(value: string): WhenParts {
   };
 }
 
+/** "05/01/2027" as "2027-01-05", or "" if there is no such day. */
+export function joinDate(text: string): string {
+  const d = /^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})$/.exec(text.trim());
+  if (!d) return "";
+  const iso = `${d[3]}-${d[2].padStart(2, "0")}-${d[1].padStart(2, "0")}`;
+  const at = new Date(`${iso}T00:00:00Z`);
+  // 31/02 would become a day in March.
+  return !isNaN(at.getTime()) && at.toISOString().startsWith(iso) ? iso : "";
+}
+
 /** The other way round, or "" if there is no such date or time. */
 export function joinWhen({ date, time, half }: WhenParts): string {
-  const d = /^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})$/.exec(date.trim());
+  const day = joinDate(date);
   const t = /^(\d{1,2})(?:[:.](\d\d))?$/.exec(time.trim());
-  if (!d || !t) return "";
-  const [day, month, year] = [Number(d[1]), Number(d[2]), Number(d[3])];
+  if (!day || !t) return "";
   const [hour, minute] = [Number(t[1]), Number(t[2] ?? 0)];
   if (hour < 1 || hour > 12 || minute > 59) return "";
-  const at = new Date(
-    year,
-    month - 1,
-    day,
-    (hour % 12) + (half === "PM" ? 12 : 0),
-    minute,
-  );
-  // 31/02 would become a day in March.
-  if (at.getDate() !== day || at.getMonth() !== month - 1) return "";
-  return toInput(at);
+  const hours = (hour % 12) + (half === "PM" ? 12 : 0);
+  const two = (n: number) => String(n).padStart(2, "0");
+  return `${day}T${two(hours)}:${two(minute)}`;
 }
 
 /** Tomorrow at 16:00, or Monday if tomorrow is in the weekend. */
