@@ -9,6 +9,7 @@ import {
   nextAfternoon,
   toInput,
 } from "@/lib/schedule";
+import { fillTemplate, leftBlank, Template } from "@/lib/templates";
 import { MAIL_EVENT } from "@/components/Dashboard/useAdminAlerts";
 import {
   CONTACT_FIELDS,
@@ -44,6 +45,7 @@ const fmtTime = (iso: string) =>
 const EVENT_LABELS: Record<string, string> = {
   email_out: "You sent",
   email_in: "They replied",
+  email_auto: "Automatic reply",
   note: "Note",
   status: "Status",
 };
@@ -53,6 +55,7 @@ export default function ContactPanel({
   columns,
   mailbox,
   nextDraft,
+  templates,
   onClose,
   onChange,
   onDelete,
@@ -61,6 +64,7 @@ export default function ContactPanel({
   columns: ContactColumn[];
   mailbox: string | null;
   nextDraft: { label: string; left: number; open: () => void } | null;
+  templates: Template[];
   onClose: () => void;
   onChange: (c: ContactRow) => void;
   onDelete: (id: string) => void;
@@ -145,6 +149,7 @@ export default function ContactPanel({
       lastContactAt,
       newReplyAt: data.newReplyAt,
       draftAt: data.draftAt,
+      followUpAt: data.followUpAt,
       scheduledAt: data.scheduledAt,
       scheduleNote: data.scheduleNote,
       extra,
@@ -205,6 +210,7 @@ export default function ContactPanel({
       setError("Write a subject and a message.");
       return;
     }
+    if (unfilled()) return;
     setBusy(true);
     setSending(true);
     setSent(false);
@@ -234,12 +240,36 @@ export default function ContactPanel({
     }
   };
 
+  /** Says what is still to be filled in, such as {name}. */
+  const unfilled = () => {
+    const left = leftBlank(mail);
+    if (left.length) setError(`Fill in ${left.join(" and ")} first.`);
+    return left.length > 0;
+  };
+
+  const applyTemplate = (templateId: string) => {
+    const template = templates.find((t) => t.id === templateId);
+    if (!template || !contact) return;
+    const last = contact.events.find((e) => e.kind === "email_out");
+    const filled = fillTemplate(template, contact, columns, last?.subject);
+    setMail({ subject: filled.subject, text: filled.text });
+    setSent(false);
+    setError(
+      filled.missing.length
+        ? `Nothing is known for ${filled.missing
+            .map((m) => `{${m}}`)
+            .join(" and ")}. Fill it in yourself.`
+        : "",
+    );
+  };
+
   const schedule = async () => {
     const at = new Date(when ?? "");
     if (!mail.subject.trim() || !mail.text.trim()) {
       setError("Write a subject and a message.");
       return;
     }
+    if (unfilled()) return;
     if (isNaN(at.getTime()) || at.getTime() < new Date().getTime()) {
       setError("Choose a time that has not passed.");
       return;
@@ -461,6 +491,21 @@ export default function ContactPanel({
                 <label className="ct-label" htmlFor="ct-subject">
                   Email to {contact.email}
                 </label>
+                {templates.length > 0 && !mail.text.trim() && (
+                  <select
+                    className="ct-input ct-pick"
+                    aria-label="Use a template"
+                    value=""
+                    onChange={(e) => applyTemplate(e.target.value)}
+                  >
+                    <option value="">Use a template</option>
+                    {templates.map((t) => (
+                      <option key={t.id} value={t.id}>
+                        {t.name}
+                      </option>
+                    ))}
+                  </select>
+                )}
                 <input
                   id="ct-subject"
                   className="ct-input"

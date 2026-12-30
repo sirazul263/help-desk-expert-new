@@ -40,6 +40,8 @@ export interface ContactRow {
   newReplyAt: string | null;
   /** When an email was written for them that has not been sent yet. */
   draftAt: string | null;
+  /** Same moment as draftAt when that draft is a follow-up. */
+  followUpAt: string | null;
   /** When the draft goes out by itself. */
   scheduledAt: string | null;
   /** Why a scheduled email did not go out. */

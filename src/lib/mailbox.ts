@@ -163,7 +163,14 @@ export async function sendToContact(
 ): Promise<void> {
   const login = await loadLogin();
   const last = await prisma.contactEvent.findFirst({
-    where: { contactId: contact.id, kind: "email_in", ref: { not: null } },
+    where: {
+      contactId: contact.id,
+      // A follow-up belongs under the email that got no answer.
+      kind: /^re:/i.test(subject)
+        ? { in: ["email_in", "email_out"] }
+        : "email_in",
+      ref: { startsWith: "msg:" },
+    },
     orderBy: { at: "desc" },
     select: { ref: true },
   });
@@ -411,7 +418,11 @@ export async function syncMailbox(): Promise<{ added: number; more: boolean }> {
         prisma.contactEvent.create({
           data: {
             contactId: c.id,
-            kind: n.incoming ? "email_in" : "email_out",
+            kind: !n.incoming
+              ? "email_out"
+              : automatic
+                ? "email_auto"
+                : "email_in",
             subject: n.subject,
             text,
             auto: true,
