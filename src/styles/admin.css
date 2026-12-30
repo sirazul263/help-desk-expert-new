@@ -2357,3 +2357,27 @@ td:hover > .ct-cell .ct-pencil,
   display: block;
   width: fit-content;
 }
+.ct-time-tag {
+  background: #e8dffb;
+  color: #4a2a8c;
+}
+.ct-failed-tag {
+  background: #b3261e;
+  color: #fff;
+}
+.ct-when {
+  margin-top: 1rem;
+  padding: 0 1rem 1rem;
+  border: 1px solid #d9dde7;
+  border-radius: 10px;
+}
+.ct-warn {
+  padding: 0.6rem 1rem;
+  background: #fdeceb;
+  border-radius: 8px;
+  color: #8c1d18;
+  font-size: 0.92rem;
+}
+.ct-event small + small {
+  display: block;
+}

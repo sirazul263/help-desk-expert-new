@@ -7,6 +7,7 @@ import {
   getColumns,
   logStatus,
 } from "@/lib/contacts";
+import { scheduleEmails } from "@/lib/scheduledEmail";
 import {
   cleanContact,
   cleanDraft,
@@ -60,6 +61,24 @@ export async function PATCH(req: NextRequest, { params }: Context) {
     });
   } else if (isContactStatus(body?.status)) {
     await logStatus(id, body.status);
+  } else if (body && "schedule" in body) {
+    const at = body.schedule === null ? null : new Date(String(body.schedule));
+    if (at && !isNaN(at.getTime())) {
+      if (!(await scheduleEmails([{ id, at }]))) {
+        return NextResponse.json(
+          {
+            error:
+              "The email needs a subject, a message and a time that has not passed.",
+          },
+          { status: 422 },
+        );
+      }
+    } else {
+      await prisma.contact.update({
+        where: { id },
+        data: { scheduledAt: null, scheduleNote: "" },
+      });
+    }
   } else if (body?.draft) {
     await prisma.contact.update({
       where: { id },

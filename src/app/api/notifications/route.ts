@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
+import { REPLIED_FIRST } from "@/lib/contactTypes";
 import { ensureContactTables } from "@/lib/contacts";
 
 /** Emails from contacts that nobody has opened yet, newest first. */
@@ -26,6 +27,27 @@ async function newReplies() {
   }));
 }
 
+/** Scheduled emails that did not go out and still need a look. */
+async function notSent() {
+  await ensureContactTables();
+  const rows = await prisma.contact.findMany({
+    where: {
+      draftAt: { not: null },
+      scheduledAt: null,
+      scheduleNote: { notIn: ["", REPLIED_FIRST] },
+    },
+    take: 20,
+    select: { id: true, name: true, website: true, email: true, draftAt: true },
+  });
+  return rows.map((r) => ({
+    id: `failed-${r.id}-${r.draftAt?.getTime()}`,
+    type: "failed",
+    text: `Scheduled email to ${r.name || r.website || r.email} was not sent`,
+    url: `/admin/contacts?open=${r.id}`,
+    createdAt: r.draftAt,
+  }));
+}
+
 export async function GET() {
   const session = await auth();
   if (session?.user?.role !== "ADMIN") {
@@ -47,10 +69,12 @@ export async function GET() {
     });
 
     // The rest of the list is still worth showing if this step fails.
-    const replies = await newReplies().catch((e) => {
-      console.error("New replies could not be loaded:", e);
-      return [];
-    });
+    const replies = await Promise.all([notSent(), newReplies()])
+      .then((x) => x.flat())
+      .catch((e) => {
+        console.error("New replies could not be loaded:", e);
+        return [];
+      });
 
     const notifications = [
       ...latestUsers.map((u) => ({

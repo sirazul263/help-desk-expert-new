@@ -328,6 +328,8 @@ model Contact {
     draftSubject  String    @default("") @map("draft_subject") // an email written but not sent yet
     draftText     String    @default("") @map("draft_text")
     draftAt       DateTime? @map("draft_at")
+    scheduledAt   DateTime? @map("scheduled_at") // when the draft goes out by itself
+    scheduleNote  String    @default("") @map("schedule_note") // why it did not
     importId      String?   @map("import_id")
     createdAt     DateTime  @default(now()) @map("created_at")
     updatedAt     DateTime  @default(now()) @updatedAt @map("updated_at")

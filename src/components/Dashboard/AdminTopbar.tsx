@@ -36,7 +36,8 @@ export default function AdminTopbar({ title = "Admin" }: { title?: string }) {
   const news = replies.filter(
     (r) =>
       !closed.includes(r.id) &&
-      Date.parse(r.createdAt ?? "") > openedAt - RECENT_MS,
+      (r.type === "failed" ||
+        Date.parse(r.createdAt ?? "") > openedAt - RECENT_MS),
   );
 
   /* Look for new email while an admin page is open and in view */
@@ -46,6 +47,10 @@ export default function AdminTopbar({ title = "Admin" }: { title?: string }) {
       if (busy || document.hidden) return;
       busy = true;
       try {
+        // The clock can be late, so an open page also sends what is due.
+        const due = await fetch("/api/scheduled-email", { method: "POST" });
+        const { sent = 0, failed = 0 } = due.ok ? await due.json() : {};
+        let changed = sent + failed;
         // A first check can have a lot to read, so it runs in a few rounds.
         for (let round = 0; round < 10; round++) {
           const res = await fetch(
@@ -54,7 +59,12 @@ export default function AdminTopbar({ title = "Admin" }: { title?: string }) {
           );
           if (!res.ok) break;
           const result = await res.json();
-          window.dispatchEvent(new CustomEvent(MAIL_EVENT, { detail: result }));
+          window.dispatchEvent(
+            new CustomEvent(MAIL_EVENT, {
+              detail: { ...result, added: result.added + changed },
+            }),
+          );
+          changed = 0;
           if (!result.more) break;
         }
       } catch {
@@ -108,7 +118,7 @@ export default function AdminTopbar({ title = "Admin" }: { title?: string }) {
               className="btn-icon notif-trigger"
               aria-label={
                 replies.length
-                  ? `Notifications, ${replies.length} new replies`
+                  ? `Notifications, ${replies.length} new`
                   : "Notifications"
               }
               onClick={() => setOpen((s) => !s)}
@@ -152,13 +162,13 @@ export default function AdminTopbar({ title = "Admin" }: { title?: string }) {
                       <Link
                         key={n.id}
                         href={n.url || "#"}
-                        className={`notif-item ${n.type === "reply" ? "notif-new" : ""}`}
+                        className={`notif-item ${n.type === "reply" || n.type === "failed" ? "notif-new" : ""}`}
                         onClick={() => setOpen(false)}
                       >
                         <span
-                          className={`notif-icon ${n.type === "invoice" ? "notif-icon-inv" : n.type === "reply" ? "notif-icon-reply" : "notif-icon-user"}`}
+                          className={`notif-icon ${n.type === "invoice" ? "notif-icon-inv" : n.type === "reply" || n.type === "failed" ? "notif-icon-reply" : "notif-icon-user"}`}
                         >
-                          {n.type === "reply" ? (
+                          {n.type === "reply" || n.type === "failed" ? (
                             <svg
                               width="14"
                               height="14"

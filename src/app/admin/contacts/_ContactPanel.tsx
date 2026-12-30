@@ -3,6 +3,12 @@
 import { FormEvent, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useQueryClient } from "@tanstack/react-query";
+import {
+  clientClocks,
+  fmtSchedule,
+  nextAfternoon,
+  toInput,
+} from "@/lib/schedule";
 import { MAIL_EVENT } from "@/components/Dashboard/useAdminAlerts";
 import {
   CONTACT_FIELDS,
@@ -68,6 +74,8 @@ export default function ContactPanel({
   const [mail, setMail] = useState({ subject: "", text: "" });
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
+  // The date and time box, while it is open.
+  const [when, setWhen] = useState<string | null>(null);
   const [removing, setRemoving] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -137,6 +145,8 @@ export default function ContactPanel({
       lastContactAt,
       newReplyAt: data.newReplyAt,
       draftAt: data.draftAt,
+      scheduledAt: data.scheduledAt,
+      scheduleNote: data.scheduleNote,
       extra,
     });
   };
@@ -169,6 +179,7 @@ export default function ContactPanel({
   const unsaved =
     contact &&
     !sent &&
+    !contact.scheduledAt &&
     mail.text.trim() &&
     (mail.text.trim() !== contact.draftText ||
       mail.subject.trim() !== contact.draftSubject);
@@ -221,6 +232,20 @@ export default function ContactPanel({
       setBusy(false);
       setSending(false);
     }
+  };
+
+  const schedule = async () => {
+    const at = new Date(when ?? "");
+    if (!mail.subject.trim() || !mail.text.trim()) {
+      setError("Write a subject and a message.");
+      return;
+    }
+    if (isNaN(at.getTime()) || at.getTime() < new Date().getTime()) {
+      setError("Choose a time that has not passed.");
+      return;
+    }
+    if (unsaved && !(await save({ draft: mail }))) return;
+    if (await save({ schedule: at.toISOString() })) setWhen(null);
   };
 
   const saveNote = async (e: FormEvent) => {
@@ -398,8 +423,41 @@ export default function ContactPanel({
           )}
 
           {contact.email &&
-            (mailbox ? (
+            (contact.scheduledAt ? (
+              <section className="ct-note">
+                <p className="ct-label">Scheduled email</p>
+                <div className="ct-event ct-event-email_out">
+                  <small>
+                    Goes out {fmtSchedule(contact.scheduledAt)}, your time
+                  </small>
+                  <small>{clientClocks(new Date(contact.scheduledAt))}</small>
+                  <strong>{contact.draftSubject}</strong>
+                  <p>{contact.draftText}</p>
+                </div>
+                <button
+                  type="button"
+                  className="ct-btn"
+                  disabled={busy}
+                  onClick={async () => {
+                    const old = contact;
+                    if (!(await save({ schedule: null }))) return;
+                    setMail({
+                      subject: old.draftSubject,
+                      text: old.draftText,
+                    });
+                    setWhen(toInput(new Date(old.scheduledAt ?? "")));
+                  }}
+                >
+                  Stop or change
+                </button>
+              </section>
+            ) : mailbox ? (
               <form className="ct-note ct-write" onSubmit={sendMail}>
+                {contact.scheduleNote && (
+                  <p className="ct-warn">
+                    The scheduled email was not sent. {contact.scheduleNote}
+                  </p>
+                )}
                 <label className="ct-label" htmlFor="ct-subject">
                   Email to {contact.email}
                 </label>
@@ -455,6 +513,54 @@ export default function ContactPanel({
                       ? "Draft saved"
                       : "Save draft"}
                 </button>
+                {when === null && !sent && (
+                  <>
+                    {" "}
+                    <button
+                      type="button"
+                      className="ct-btn"
+                      disabled={busy || !mail.text.trim()}
+                      onClick={() => setWhen(toInput(nextAfternoon()))}
+                    >
+                      Schedule
+                    </button>
+                  </>
+                )}
+                {when !== null && (
+                  <div className="ct-when">
+                    <label className="ct-label" htmlFor="ct-when">
+                      Send at, in your time
+                    </label>
+                    <input
+                      id="ct-when"
+                      type="datetime-local"
+                      className="ct-input"
+                      value={when}
+                      onChange={(e) => {
+                        setWhen(e.target.value);
+                        setError("");
+                      }}
+                    />
+                    {!isNaN(Date.parse(when)) && (
+                      <p className="ct-sub">{clientClocks(new Date(when))}</p>
+                    )}
+                    <button
+                      type="button"
+                      className="ct-btn ct-dark"
+                      disabled={busy}
+                      onClick={schedule}
+                    >
+                      Schedule this email
+                    </button>{" "}
+                    <button
+                      type="button"
+                      className="ct-btn"
+                      onClick={() => setWhen(null)}
+                    >
+                      Not now
+                    </button>
+                  </div>
+                )}
                 <p className="ct-sent" role="status">
                   {sent && "Email sent."}
                 </p>

@@ -1,0 +1,22 @@
+# The clock for emails scheduled in the admin panel. The site itself decides
+# what is due, so this needs no password and holds no private information.
+name: Send scheduled email
+
+on:
+  schedule:
+    - cron: "3-59/10 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: send-scheduled-email
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: >
+          curl --fail-with-body --silent --show-error --max-time 90
+          --request POST https://www.helpdeskxpert.com/api/scheduled-email

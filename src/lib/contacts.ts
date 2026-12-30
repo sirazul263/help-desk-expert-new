@@ -61,10 +61,13 @@ const TABLES = [
     ADD COLUMN IF NOT EXISTS "draft_subject" TEXT NOT NULL DEFAULT '',
     ADD COLUMN IF NOT EXISTS "draft_text" TEXT NOT NULL DEFAULT '',
     ADD COLUMN IF NOT EXISTS "draft_at" TIMESTAMP(3)`,
+  `ALTER TABLE "contacts"
+    ADD COLUMN IF NOT EXISTS "scheduled_at" TIMESTAMP(3),
+    ADD COLUMN IF NOT EXISTS "schedule_note" TEXT NOT NULL DEFAULT ''`,
 ];
 const UP_TO_DATE = `SELECT 1 FROM information_schema.columns
   WHERE table_schema = current_schema()
-    AND table_name = 'contacts' AND column_name = 'draft_at'`;
+    AND table_name = 'contacts' AND column_name = 'schedule_note'`;
 
 let ready: Promise<void> | null = null;
 
@@ -94,6 +97,8 @@ export const CONTACT_SELECT = {
   lastContactAt: true,
   newReplyAt: true,
   draftAt: true,
+  scheduledAt: true,
+  scheduleNote: true,
   extra: true,
 };
 
@@ -233,6 +238,9 @@ export function draftData({ subject, text }: Draft) {
     draftSubject: subject,
     draftText: text,
     draftAt: subject || text ? new Date() : null,
+    // A changed email has to be scheduled again.
+    scheduledAt: null,
+    scheduleNote: "",
   };
 }
 
@@ -327,7 +335,11 @@ export async function logStatus(
     }),
     prisma.contact.update({
       where: { id },
-      data: { status, ...(contacted ? { lastContactAt: new Date() } : {}) },
+      data: {
+        status,
+        ...(contacted ? { lastContactAt: new Date() } : {}),
+        ...(status === "lost" ? { scheduledAt: null } : {}),
+      },
     }),
   ]);
 }
