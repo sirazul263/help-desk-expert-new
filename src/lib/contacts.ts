@@ -79,10 +79,13 @@ const TABLES = [
     CONSTRAINT "contact_settings_pkey" PRIMARY KEY ("id")
   )`,
   `ALTER TABLE "contacts" ADD COLUMN IF NOT EXISTS "follow_up_at" TIMESTAMP(3)`,
+  `ALTER TABLE "contacts"
+    ADD COLUMN IF NOT EXISTS "undelivered_at" TIMESTAMP(3),
+    ADD COLUMN IF NOT EXISTS "undelivered_note" TEXT NOT NULL DEFAULT ''`,
 ];
 const UP_TO_DATE = `SELECT 1 FROM information_schema.columns
   WHERE table_schema = current_schema()
-    AND table_name = 'contacts' AND column_name = 'follow_up_at'`;
+    AND table_name = 'contacts' AND column_name = 'undelivered_note'`;
 
 let ready: Promise<void> | null = null;
 
@@ -113,6 +116,8 @@ export const CONTACT_SELECT = {
   newReplyAt: true,
   draftAt: true,
   followUpAt: true,
+  undeliveredAt: true,
+  undeliveredNote: true,
   scheduledAt: true,
   scheduleNote: true,
   extra: true,

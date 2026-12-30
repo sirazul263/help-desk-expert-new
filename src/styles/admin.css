@@ -2514,3 +2514,9 @@ td:hover > .ct-cell .ct-pencil,
     padding-right: 28px;
   }
 }
+.ct-event-bounce {
+  background: #fdeceb;
+}
+.ct-warn-top {
+  margin: 0 1.25rem;
+}

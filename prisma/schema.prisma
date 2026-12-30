@@ -330,6 +330,8 @@ model Contact {
     draftAt       DateTime? @map("draft_at")
     scheduledAt   DateTime? @map("scheduled_at") // when the draft goes out by itself
     scheduleNote  String    @default("") @map("schedule_note") // why it did not
+    undeliveredAt DateTime? @map("undelivered_at") // when an email to this address came back
+    undeliveredNote String  @default("") @map("undelivered_note")
     followUpAt    DateTime? @map("follow_up_at") // when a follow-up was written, once only
     importId      String?   @map("import_id")
     createdAt     DateTime  @default(now()) @map("created_at")

@@ -5,6 +5,7 @@ import { getWeeks, Week } from "@/lib/weekly";
 
 const COUNTS = [
   ["emails", "Emails sent"],
+  ["undelivered", "Undelivered"],
   ["replies", "People who replied"],
   ["calls", "Calls booked"],
   ["deals", "Deals done"],

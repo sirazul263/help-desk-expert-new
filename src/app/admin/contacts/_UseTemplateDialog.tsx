@@ -8,7 +8,12 @@ interface Result {
   /** How many of these have had an email before. */
   emailed: number;
   example: { label: string; subject: string; text: string } | null;
-  skipped: { noEmail: number; hasDraft: number; replied: number };
+  skipped: {
+    noEmail: number;
+    hasDraft: number;
+    replied: number;
+    undelivered: number;
+  };
   missing: Record<string, number>;
 }
 
@@ -59,6 +64,7 @@ export default function UseTemplateDialog({
         [result.skipped.noEmail, "without an email address"],
         [result.skipped.hasDraft, "already have a draft"],
         [result.skipped.replied, "have a new reply"],
+        [result.skipped.undelivered, "have an address that does not work"],
         ...Object.entries(result.missing).map(([word, n]) => [
           n,
           `have nothing for {${word}}`,

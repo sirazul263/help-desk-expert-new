@@ -46,6 +46,7 @@ const EVENT_LABELS: Record<string, string> = {
   email_out: "You sent",
   email_in: "They replied",
   email_auto: "Automatic reply",
+  bounce: "Did not arrive",
   note: "Note",
   status: "Status",
 };
@@ -150,6 +151,8 @@ export default function ContactPanel({
       newReplyAt: data.newReplyAt,
       draftAt: data.draftAt,
       followUpAt: data.followUpAt,
+      undeliveredAt: data.undeliveredAt,
+      undeliveredNote: data.undeliveredNote,
       scheduledAt: data.scheduledAt,
       scheduleNote: data.scheduleNote,
       extra,
@@ -440,6 +443,16 @@ export default function ContactPanel({
               </button>
             ))}
           </div>
+
+          {contact.undeliveredAt && (
+            <p className="ct-warn ct-warn-top">
+              Your email to {contact.email} did not arrive.{" "}
+              {contact.undeliveredNote}{" "}
+              {/exist|closed/.test(contact.undeliveredNote)
+                ? "Correct the address with Edit details, or delete the contact."
+                : "You can try again in a few days."}
+            </p>
+          )}
 
           {waiting && (
             <section className="ct-note">

@@ -117,12 +117,19 @@ export async function PATCH(req: NextRequest, { params }: Context) {
         { status: 409 },
       );
     }
-    const { columns } = await getColumns();
+    const [{ columns }, before] = await Promise.all([
+      getColumns(),
+      prisma.contact.findUnique({ where: { id }, select: { email: true } }),
+    ]);
     await prisma.contact.update({
       where: { id },
       data: {
         ...details,
         email: details.email || null,
+        // A corrected address starts with a clean slate.
+        ...((before?.email ?? "") !== details.email
+          ? { undeliveredAt: null, undeliveredNote: "" }
+          : {}),
         extra: cleanExtra(
           body.details.extra,
           columns.map((c) => c.id),

@@ -52,7 +52,7 @@ export async function draftFromTemplate(
   ]);
   if (!template) return null;
 
-  const skipped = { noEmail: 0, hasDraft: 0, replied: 0 };
+  const skipped = { noEmail: 0, hasDraft: 0, replied: 0, undelivered: 0 };
   const missing: Record<string, number> = {};
   let emailed = 0;
   const ready: { id: string; label: string; subject: string; text: string }[] =
@@ -60,6 +60,7 @@ export async function draftFromTemplate(
   for (const c of contacts) {
     if (!c.email) skipped.noEmail++;
     else if (c.draftAt) skipped.hasDraft++;
+    else if (c.undeliveredAt) skipped.undelivered++;
     else if (c.newReplyAt) skipped.replied++;
     else {
       const extra = (c.extra ?? {}) as Record<string, string>;
@@ -120,6 +121,7 @@ export async function prepareFollowUps(): Promise<number> {
         draftAt: null,
         followUpAt: null,
         newReplyAt: null,
+        undeliveredAt: null,
       },
       include: {
         events: {
