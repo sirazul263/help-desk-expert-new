@@ -25,6 +25,9 @@ export default async function AdminSidebar() {
       <div className="adm-sidebar-footer">
         <div className="adm-user-name">{session.user.name}</div>
         <div className="adm-user-email">{session.user.email}</div>
+        <Link href="/admin/change-password" className="adm-password-link">
+          Change password
+        </Link>
         <form
           action={async () => {
             "use server";
