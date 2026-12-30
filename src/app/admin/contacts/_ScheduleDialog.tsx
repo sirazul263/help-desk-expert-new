@@ -2,12 +2,13 @@
 
 import { FormEvent, useEffect, useRef, useState } from "react";
 import {
-  clientClocks,
-  fmtSchedule,
+  fmtClock,
+  fmtDay,
   nextAfternoon,
   spread,
   toInput,
 } from "@/lib/schedule";
+import WhenField from "./_WhenField";
 
 /** Spreads the drafts of the chosen contacts over the coming days. */
 export default function ScheduleDialog({
@@ -48,7 +49,7 @@ export default function ScheduleDialog({
   const times = valid ? spread(ids.length, plan) : [];
   const days = new Map<string, Date[]>();
   for (const t of times) {
-    const day = fmtSchedule(t).replace(/,? \d\d:\d\d$/, "");
+    const day = fmtDay(t);
     days.set(day, [...(days.get(day) ?? []), t]);
   }
 
@@ -94,20 +95,15 @@ export default function ScheduleDialog({
         <h3 id="ct-schedule-title" className="ct-h3">
           Schedule {ids.length} {ids.length === 1 ? "email" : "emails"}
         </h3>
-        <label className="ct-label" htmlFor="ct-start">
-          Start, in your time
-        </label>
-        <input
+        <WhenField
           id="ct-start"
-          type="datetime-local"
-          className="ct-input"
+          label="Start, in your time"
           value={start}
-          onChange={(e) => {
-            setStart(e.target.value);
+          onChange={(value) => {
+            setStart(value);
             setError("");
           }}
         />
-        {valid && <p className="ct-sub">{clientClocks(plan.start)}</p>}
         <div className="ct-map">
           <label>
             <span>Emails a day</span>
@@ -150,15 +146,14 @@ export default function ScheduleDialog({
           <ul className="ct-counts ct-days" aria-label="Plan">
             {[...days].slice(0, 8).map(([day, list]) => (
               <li key={day}>
-                <b>{list.length}</b> {day}, {fmtSchedule(list[0]).slice(-5)}
-                {list.length > 1 &&
-                  ` to ${fmtSchedule(list[list.length - 1]).slice(-5)}`}
+                <b>{list.length}</b> {day}, {fmtClock(list[0])}
+                {list.length > 1 && ` to ${fmtClock(list[list.length - 1])}`}
               </li>
             ))}
             {days.size > 8 && (
               <li>
                 <b>…</b> and {days.size - 8} more days, until{" "}
-                {fmtSchedule(times[times.length - 1])}
+                {fmtDay(times[times.length - 1])}
               </li>
             )}
           </ul>

@@ -24,7 +24,7 @@ import TemplatesDialog from "./_TemplatesDialog";
 import UseTemplateDialog from "./_UseTemplateDialog";
 import { FollowUp, Template } from "@/lib/templates";
 import ScheduleDialog from "./_ScheduleDialog";
-import { fmtSchedule } from "@/lib/schedule";
+import { fmtClock, fmtDate, fmtSchedule } from "@/lib/schedule";
 import ContactPanel from "./_ContactPanel";
 import ColumnMenu, { ColumnFilter, describeFilter } from "./_ColumnMenu";
 
@@ -77,11 +77,7 @@ function fmtDay(iso: string) {
   const d = new Date(iso);
   const today = new Date();
   if (sameDay(d, today)) return "Today";
-  return d.toLocaleDateString("en-GB", {
-    day: "numeric",
-    month: "short",
-    ...(d.getFullYear() === today.getFullYear() ? {} : { year: "numeric" }),
-  });
+  return fmtDate(d);
 }
 
 interface ListData {
@@ -623,12 +619,7 @@ export default function Contacts({ initial }: { initial: ListData | null }) {
                   ? "Checking for new email…"
                   : mailError ||
                     (mailbox.checkedAt
-                      ? `Last checked ${new Date(
-                          mailbox.checkedAt,
-                        ).toLocaleTimeString("en-GB", {
-                          hour: "2-digit",
-                          minute: "2-digit",
-                        })}.`
+                      ? `Last checked ${fmtClock(mailbox.checkedAt)}.`
                       : "")}
               </span>
               <button

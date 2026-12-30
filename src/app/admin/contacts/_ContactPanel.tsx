@@ -6,10 +6,13 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   clientClocks,
+  fmtClock,
+  fmtDate,
   fmtSchedule,
   nextAfternoon,
   toInput,
 } from "@/lib/schedule";
+import WhenField from "./_WhenField";
 import DesignChoice from "./_DesignChoice";
 import { fillTemplate, leftBlank, Template } from "@/lib/templates";
 import { MAIL_EVENT } from "@/components/Dashboard/useAdminAlerts";
@@ -38,13 +41,7 @@ interface Detail extends ContactRow {
   }[];
 }
 
-const fmtTime = (iso: string) =>
-  new Date(iso).toLocaleString("en-GB", {
-    day: "numeric",
-    month: "short",
-    hour: "numeric",
-    minute: "2-digit",
-  });
+const fmtTime = (iso: string) => `${fmtDate(iso)}, ${fmtClock(iso)}`;
 
 /** Where this contact is in the list it was opened from. */
 interface Steps {
@@ -325,7 +322,11 @@ export default function ContactPanel({
   };
 
   const schedule = async () => {
-    const at = new Date(when ?? "");
+    if (!when) {
+      setError("Write the date as DD/MM/YYYY and the time like 9:00.");
+      return;
+    }
+    const at = new Date(when);
     if (!mail.subject.trim() || !mail.text.trim()) {
       setError("Write a subject and a message.");
       return;
@@ -691,22 +692,15 @@ export default function ContactPanel({
                 )}
                 {when !== null && (
                   <div className="ct-when">
-                    <label className="ct-label" htmlFor="ct-when">
-                      Send at, in your time
-                    </label>
-                    <input
+                    <WhenField
                       id="ct-when"
-                      type="datetime-local"
-                      className="ct-input"
+                      label="Send at, in your time"
                       value={when}
-                      onChange={(e) => {
-                        setWhen(e.target.value);
+                      onChange={(value) => {
+                        setWhen(value);
                         setError("");
                       }}
                     />
-                    {!isNaN(Date.parse(when)) && (
-                      <p className="ct-sub">{clientClocks(new Date(when))}</p>
-                    )}
                     <button
                       type="button"
                       className="ct-btn ct-dark"
