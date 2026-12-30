@@ -126,6 +126,10 @@ export default function Contacts({ initial }: { initial: ListData | null }) {
   const [addError, setAddError] = useState("");
   const [adding, setAdding] = useState(false);
   const [chosenId, setOpenId] = useState<string | null>(null);
+  // The list as it was when a contact was opened. Reading or sending can take
+  // a contact out of the list in view, and Back and Next still have to work.
+  const [trail, setTrail] = useState<string[]>([]);
+  const [cameFrom, setCameFrom] = useState<"back" | "next" | null>(null);
   // A new reply in the bell opens the page with its contact.
   const router = useRouter();
   const linkedId = useSearchParams().get("open");
@@ -314,6 +318,21 @@ export default function Contacts({ initial }: { initial: ListData | null }) {
   const others = drafts.filter((r) => r.id !== openId);
   const nextDraft =
     others.find((r) => rows.indexOf(r) > place) ?? others[0] ?? null;
+
+  const inSheet = new Set(rows.map((r) => r.id));
+  const path = (
+    openId && trail.includes(openId) ? trail : found.map((r) => r.id)
+  ).filter((id) => inSheet.has(id));
+  const at = openId ? path.indexOf(openId) : -1;
+  const stepTo = (way: "back" | "next") => {
+    const id = path[way === "next" ? at + 1 : at - 1];
+    if (at < 0 || !id) return null;
+    return () => {
+      setTrail(path);
+      setCameFrom(way);
+      setOpenId(id);
+    };
+  };
 
   const saveCell = async (r: ContactRow, id: string, value: string) => {
     const isField = (CONTACT_FIELDS as string[]).includes(id);
@@ -1000,7 +1019,11 @@ export default function Contacts({ initial }: { initial: ListData | null }) {
                             type="button"
                             className="ct-open"
                             title={r.website || r.email || undefined}
-                            onClick={() => setOpenId(r.id)}
+                            onClick={() => {
+                              setTrail(found.map((x) => x.id));
+                              setCameFrom(null);
+                              setOpenId(r.id);
+                            }}
                           >
                             {r.website || r.email}
                           </button>
@@ -1158,8 +1181,22 @@ export default function Contacts({ initial }: { initial: ListData | null }) {
             nextDraft && {
               label: nextDraft.website || nextDraft.email || "",
               left: others.length,
-              open: () => setOpenId(nextDraft.id),
+              open: () => {
+                setCameFrom(null);
+                setOpenId(nextDraft.id);
+              },
             }
+          }
+          steps={
+            at < 0
+              ? null
+              : {
+                  place: at + 1,
+                  total: path.length,
+                  back: stepTo("back"),
+                  next: stepTo("next"),
+                  from: cameFrom,
+                }
           }
           onClose={closePanel}
           onChange={(c) =>
