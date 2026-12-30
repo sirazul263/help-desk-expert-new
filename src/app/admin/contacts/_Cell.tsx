@@ -44,8 +44,8 @@ export default function Cell({
 
   if (draft === null) {
     return (
-      <div className="ct-cell" onDoubleClick={start}>
-        <span>{value}</span>
+      <div className="ct-cell ct-cell-view" onDoubleClick={start}>
+        <span title={value || undefined}>{value}</span>
         <button
           type="button"
           className="ct-pencil"

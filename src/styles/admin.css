@@ -2484,3 +2484,33 @@ td:hover > .ct-cell .ct-pencil,
     line-height: 17px;
   }
 }
+/* Every cell stays on one line. Very long text is cut off with dots, and shows
+   in full under the mouse and while it is edited. */
+.ct-cell-view {
+  position: relative;
+  flex-wrap: nowrap;
+}
+.ct-cell-view > span {
+  max-width: 340px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ct-cell-view .ct-pencil {
+  position: absolute;
+  top: 50%;
+  right: -6px;
+  background: #fff;
+  transform: translateY(-50%);
+}
+.ct-cell-view .ct-pencil:hover {
+  background: #ecedf3;
+}
+.ct-sheet .ct-status {
+  white-space: nowrap;
+}
+@media (hover: none) {
+  .ct-cell-view {
+    padding-right: 28px;
+  }
+}
