@@ -3,7 +3,7 @@ import JsonLd from "@/components/JsonLd";
 import AboutContent from "./_AboutContent";
 
 export const metadata: Metadata = {
-  title: "About Us",
+  title: "About Our Ecommerce Support Company",
   description:
     "HelpDeskXpert provides customer support for Shopify and online stores, with 7 years of experience and clients in the USA, UK, Canada, Australia and Europe.",
   alternates: { canonical: "/about" },

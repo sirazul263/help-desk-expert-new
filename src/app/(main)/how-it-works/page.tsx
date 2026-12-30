@@ -3,13 +3,13 @@ import JsonLd from "@/components/JsonLd";
 import HowItWorksContent from "./_HowItWorksContent";
 
 export const metadata: Metadata = {
-  title: "How It Works",
+  title: "How Outsourced Customer Support Works",
   description:
-    "See how HelpDeskXpert gets you from first call to live customer support, step by step: discovery call, a clear plan, learning your store, and ongoing management.",
+    "How outsourcing your customer support works, step by step: a first call, a clear plan, learning your store, and answering your customers.",
   alternates: { canonical: "/how-it-works" },
   openGraph: {
     images: [{ url: "/img/share-card.png", width: 1200, height: 630 }],
-    title: "How It Works | HelpDeskXpert",
+    title: "How Outsourced Customer Support Works | HelpDeskXpert",
     description:
       "From first call to live support, step by step. See the four steps we follow to start answering your customers.",
     url: "/how-it-works",

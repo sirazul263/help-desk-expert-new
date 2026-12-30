@@ -97,6 +97,25 @@ const addons = [
   },
 ];
 
+const priceFactors = [
+  {
+    title: "How many agents you need",
+    desc: "Starter comes with 1 support agent and Growth with up to 3. If one agent is nearly enough, you can add another to Starter instead of moving up a plan.",
+  },
+  {
+    title: "The hours you want covered",
+    desc: "Starter is 40 hours a week, planned with you. Growth adds full weekend and holiday cover, and Enterprise adds 24/7 coverage.",
+  },
+  {
+    title: "How your customers contact you",
+    desc: "Every plan includes email and live chat. Phone support starts on Growth, and replies to social media messages are an add-on.",
+  },
+  {
+    title: "How you pay",
+    desc: "Monthly plans have no long contract. Paying for a year up front costs 20% less than paying month by month.",
+  },
+];
+
 const pricingFaqs = [
   {
     q: "Is there a setup fee?",
@@ -123,8 +142,8 @@ export default function PricingContent() {
     <>
       <PageHero
         label="Pricing"
-        title="Simple pricing,"
-        titleHighlight="no surprises"
+        title="Outsourced help desk"
+        titleHighlight="pricing"
         description="Month-to-month plans with no setup fees, no long-term lock-in, and no hidden charges. Pay only for what you use."
       />
 
@@ -263,6 +282,29 @@ export default function PricingContent() {
       </section>
 
       <section className="section">
+        <SectionHeader
+          label="What You Pay For"
+          title="What decides the cost of outsourced support"
+          subtitle="You pay a monthly price for your plan, not a fee for every ticket. Four things decide which plan fits."
+        />
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-[1.25rem] !mt-10">
+          {priceFactors.map((factor) => (
+            <div
+              key={factor.title}
+              className="bg-card border border-border rounded-[14px] !p-6"
+            >
+              <h3 className="text-[1.05rem] font-semibold !mb-2">
+                {factor.title}
+              </h3>
+              <p className="text-[0.925rem] text-muted leading-[1.7]">
+                {factor.desc}
+              </p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="section section-alt">
         <SectionHeader label="Common Questions" title="Pricing FAQs" />
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-[1.25rem] !mt-10">
           {pricingFaqs.map((faq) => (

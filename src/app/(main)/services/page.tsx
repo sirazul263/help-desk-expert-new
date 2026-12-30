@@ -3,13 +3,13 @@ import JsonLd from "@/components/JsonLd";
 import ServicesContent from "./_ServicesContent";
 
 export const metadata: Metadata = {
-  title: "Customer Support Services",
+  title: "Outsourced Email and Live Chat Support",
   description:
-    "Explore HelpDeskXpert's full suite of outsourced support services: live chat, customer emails, returns and refunds, payment disputes, and weekend and holiday cover.",
+    "Outsourced support for online stores: customer emails, live chat, returns and refunds, payment disputes, and weekend and holiday cover.",
   alternates: { canonical: "/services" },
   openGraph: {
     images: [{ url: "/img/share-card.png", width: 1200, height: 630 }],
-    title: "Customer Support Services | HelpDeskXpert",
+    title: "Outsourced Email and Live Chat Support | HelpDeskXpert",
     description:
       "Live chat, customer emails, returns, refunds and payment disputes — for your online store.",
     url: "/services",

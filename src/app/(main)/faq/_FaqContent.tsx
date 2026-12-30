@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import Link from "next/link";
 import { Search, Plus } from "lucide-react";
 import PageHero from "@/components/PageHero";
@@ -37,8 +37,8 @@ export default function FaqContent() {
     <>
       <PageHero
         label="FAQ"
-        title="Got questions?"
-        titleHighlight="We've got answers."
+        title="Customer support outsourcing,"
+        titleHighlight="your questions answered"
         description="Straight answers about how we support online stores, from the first call to billing."
       >
         <div className="search-wrap">
@@ -71,14 +71,19 @@ export default function FaqContent() {
               <div key={section.id} id={section.id} className="faq-section">
                 <div className="faq-section-title">{section.title}</div>
                 {section.items.map((item) => {
-                  const key = `${section.id}-${item.q}`;
+                  const key = `${section.id}-${item.q.replace(/\W+/g, "-").toLowerCase()}`;
                   const isOpen = openItems.has(key);
                   return (
                     <div
                       key={key}
                       className={`faq-item ${isOpen ? "open" : ""}`}
                     >
-                      <button onClick={() => toggleItem(key)} className="faq-q">
+                      <button
+                        onClick={() => toggleItem(key)}
+                        aria-expanded={isOpen}
+                        aria-controls={`${key}-answer`}
+                        className="faq-q"
+                      >
                         {item.q}
                         <span
                           className={`w-[22px] h-[22px] rounded-full bg-[rgba(255,92,53,0.12)] border border-[rgba(255,92,53,0.3)] flex items-center justify-center shrink-0 text-brand transition-transform ${isOpen ? "rotate-45 bg-[rgba(255,92,53,0.25)]" : ""}`}
@@ -86,21 +91,22 @@ export default function FaqContent() {
                           <Plus className="w-3 h-3" />
                         </span>
                       </button>
-                      <AnimatePresence>
-                        {isOpen && (
-                          <motion.div
-                            initial={{ height: 0, opacity: 0 }}
-                            animate={{ height: "auto", opacity: 1 }}
-                            exit={{ height: 0, opacity: 0 }}
-                            transition={{ duration: 0.25 }}
-                            className="overflow-hidden"
-                          >
-                            <p className="pb-[1.1rem] text-[0.9rem] text-muted leading-[1.8]">
-                              {item.a}
-                            </p>
-                          </motion.div>
-                        )}
-                      </AnimatePresence>
+                      {/* Always in the page so search engines can read it */}
+                      <motion.div
+                        id={`${key}-answer`}
+                        initial={false}
+                        animate={{
+                          height: isOpen ? "auto" : 0,
+                          opacity: isOpen ? 1 : 0,
+                        }}
+                        transition={{ duration: 0.25 }}
+                        inert={!isOpen}
+                        className="overflow-hidden"
+                      >
+                        <p className="pb-[1.1rem] text-[0.9rem] text-muted leading-[1.8]">
+                          {item.a}
+                        </p>
+                      </motion.div>
                     </div>
                   );
                 })}

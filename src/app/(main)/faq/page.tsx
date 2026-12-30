@@ -4,13 +4,13 @@ import FaqContent from "./_FaqContent";
 import { faqSections } from "./faqData";
 
 export const metadata: Metadata = {
-  title: "Frequently Asked Questions",
+  title: "Customer Support Outsourcing FAQ",
   description:
     "Answers to common questions about customer support for online stores: getting started, returns, refunds, payment disputes, tools and pricing.",
   alternates: { canonical: "/faq" },
   openGraph: {
     images: [{ url: "/img/share-card.png", width: 1200, height: 630 }],
-    title: "FAQ | HelpDeskXpert",
+    title: "Customer Support Outsourcing FAQ | HelpDeskXpert",
     description:
       "How HelpDeskXpert supports online stores, from the first call to billing.",
     url: "/faq",
