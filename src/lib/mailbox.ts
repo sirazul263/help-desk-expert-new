@@ -6,7 +6,8 @@ import { randomUUID } from "crypto";
 import { prisma } from "@/lib/prisma";
 import { readBounce } from "@/lib/bounce";
 import { seal, unseal } from "@/lib/secretBox";
-import { draftData, nextStatus } from "@/lib/contacts";
+import { buildDesignedEmail } from "@/lib/emailDesign";
+import { draftData, NO_DRAFT, nextStatus } from "@/lib/contacts";
 import { type ContactStatus, REPLIED_FIRST } from "@/lib/contactTypes";
 
 // Private Email's published settings. The admin can't change them, so the
@@ -162,6 +163,7 @@ export async function sendToContact(
   },
   subject: string,
   body: string,
+  design = false,
 ): Promise<void> {
   const login = await loadLogin();
   const last = await prisma.contactEvent.findFirst({
@@ -184,6 +186,7 @@ export async function sendToContact(
     to: contact.email,
     subject,
     text: body,
+    ...(design ? { html: buildDesignedEmail(subject, body) } : {}),
     messageId,
     date: at,
     ...(replyTo ? { inReplyTo: replyTo, references: replyTo } : {}),
@@ -224,7 +227,7 @@ export async function sendToContact(
           // Sent again. If it comes back again, it is marked again.
           undeliveredAt: null,
           undeliveredNote: "",
-          ...draftData({ subject: "", text: "" }),
+          ...draftData(NO_DRAFT),
         },
       }),
     ]);

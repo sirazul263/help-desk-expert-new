@@ -2,6 +2,7 @@
 
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { ContactColumn } from "@/lib/contactTypes";
+import DesignChoice from "./_DesignChoice";
 import { blanks, EXAMPLES, FollowUp, Template } from "@/lib/templates";
 
 interface Saved {
@@ -9,7 +10,7 @@ interface Saved {
   followUp: FollowUp;
 }
 
-const NEW = { id: "", name: "", subject: "", text: "" };
+const NEW = { id: "", name: "", subject: "", text: "", design: false };
 
 export default function TemplatesDialog({
   templates,
@@ -166,6 +167,10 @@ export default function TemplatesDialog({
               </button>
             ))}
           </div>
+          <DesignChoice
+            draft={edit}
+            onChange={(design) => setEdit({ ...edit, design })}
+          />
           <p className="ct-error" role="alert">
             {error}
           </p>

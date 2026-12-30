@@ -1,13 +1,15 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { Draft } from "@/lib/contactTypes";
+import { DesignPreview } from "./_DesignChoice";
 import { Template } from "@/lib/templates";
 
 interface Result {
   ready: number;
   /** How many of these have had an email before. */
   emailed: number;
-  example: { label: string; subject: string; text: string } | null;
+  example: (Draft & { label: string }) | null;
   skipped: {
     noEmail: number;
     hasDraft: number;
@@ -123,10 +125,17 @@ export default function UseTemplateDialog({
             {result.example && (
               <>
                 <p className="ct-label">Example, {result.example.label}</p>
-                <div className="ct-event ct-event-email_out ct-example">
-                  <strong>{result.example.subject}</strong>
-                  <p>{result.example.text}</p>
-                </div>
+                {result.example.design ? (
+                  <DesignPreview
+                    subject={result.example.subject}
+                    text={result.example.text}
+                  />
+                ) : (
+                  <div className="ct-event ct-event-email_out ct-example">
+                    <strong>{result.example.subject}</strong>
+                    <p>{result.example.text}</p>
+                  </div>
+                )}
               </>
             )}
           </>

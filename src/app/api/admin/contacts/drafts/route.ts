@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
-import { draftData, ensureContactTables } from "@/lib/contacts";
+import { draftData, NO_DRAFT, ensureContactTables } from "@/lib/contacts";
 
 /** Deletes the unsent emails of these contacts: `{ids}`. Scheduled ones stay. */
 export async function DELETE(req: NextRequest) {
@@ -14,7 +14,7 @@ export async function DELETE(req: NextRequest) {
   await ensureContactTables();
   const { count } = await prisma.contact.updateMany({
     where: { id: { in: ids }, draftAt: { not: null }, scheduledAt: null },
-    data: draftData({ subject: "", text: "" }),
+    data: draftData(NO_DRAFT),
   });
   return NextResponse.json({ deleted: count });
 }

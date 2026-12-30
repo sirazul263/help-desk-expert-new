@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { draftData, getColumns } from "@/lib/contacts";
+import { Draft } from "@/lib/contactTypes";
 import { fillTemplate, FollowUp } from "@/lib/templates";
 
 const SETTINGS = { id: "contacts" };
@@ -8,7 +9,7 @@ const DAY = 24 * 60 * 60 * 1000;
 export async function getTemplates() {
   return prisma.emailTemplate.findMany({
     orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-    select: { id: true, name: true, subject: true, text: true },
+    select: { id: true, name: true, subject: true, text: true, design: true },
   });
 }
 
@@ -55,8 +56,7 @@ export async function draftFromTemplate(
   const skipped = { noEmail: 0, hasDraft: 0, replied: 0, undelivered: 0 };
   const missing: Record<string, number> = {};
   let emailed = 0;
-  const ready: { id: string; label: string; subject: string; text: string }[] =
-    [];
+  const ready: (Draft & { id: string; label: string })[] = [];
   for (const c of contacts) {
     if (!c.email) skipped.noEmail++;
     else if (c.draftAt) skipped.hasDraft++;
@@ -79,6 +79,7 @@ export async function draftFromTemplate(
           label: c.website || c.email,
           subject: filled.subject,
           text: filled.text,
+          design: filled.design,
         });
       }
     }

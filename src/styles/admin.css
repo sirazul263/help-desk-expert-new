@@ -2520,3 +2520,12 @@ td:hover > .ct-cell .ct-pencil,
 .ct-warn-top {
   margin: 0 1.25rem;
 }
+.ct-preview {
+  display: block;
+  width: 100%;
+  height: 420px;
+  margin: 0.25rem 0 0.75rem;
+  background: #f4f6f8;
+  border: 1px solid #d9dde7;
+  border-radius: 8px;
+}

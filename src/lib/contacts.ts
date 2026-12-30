@@ -82,10 +82,14 @@ const TABLES = [
   `ALTER TABLE "contacts"
     ADD COLUMN IF NOT EXISTS "undelivered_at" TIMESTAMP(3),
     ADD COLUMN IF NOT EXISTS "undelivered_note" TEXT NOT NULL DEFAULT ''`,
+  `ALTER TABLE "email_templates"
+    ADD COLUMN IF NOT EXISTS "design" BOOLEAN NOT NULL DEFAULT false`,
+  `ALTER TABLE "contacts"
+    ADD COLUMN IF NOT EXISTS "draft_design" BOOLEAN NOT NULL DEFAULT false`,
 ];
 const UP_TO_DATE = `SELECT 1 FROM information_schema.columns
   WHERE table_schema = current_schema()
-    AND table_name = 'contacts' AND column_name = 'undelivered_note'`;
+    AND table_name = 'contacts' AND column_name = 'draft_design'`;
 
 let ready: Promise<void> | null = null;
 
@@ -257,10 +261,13 @@ export type ImportRow = ContactFields & {
 };
 
 /** How an unsent email is saved with a contact. An empty one removes it. */
-export function draftData({ subject, text }: Draft) {
+export const NO_DRAFT: Draft = { subject: "", text: "", design: false };
+
+export function draftData({ subject, text, design }: Draft) {
   return {
     draftSubject: subject,
     draftText: text,
+    draftDesign: design,
     draftAt: subject || text ? new Date() : null,
     // A changed email has to be scheduled again.
     scheduledAt: null,
@@ -326,7 +333,7 @@ export async function importContacts(add: ImportRow[]) {
   const { count } = await prisma.contact.createMany({
     data: add.map(({ draft, ...c }) => ({
       ...c,
-      ...draftData(c.email && draft.text ? draft : { subject: "", text: "" }),
+      ...draftData(c.email && draft.text ? draft : NO_DRAFT),
       email: c.email || null,
       importId,
     })),
