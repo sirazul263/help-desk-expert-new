@@ -75,6 +75,7 @@ export async function sendDueEmails() {
           { ...c, email: c.email },
           c.draftSubject,
           c.draftText,
+          c.draftDesign,
         );
         sent++;
       } catch (e) {

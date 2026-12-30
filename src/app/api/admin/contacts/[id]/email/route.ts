@@ -40,7 +40,12 @@ export async function POST(
   }
 
   try {
-    await sendToContact({ ...contact, email: contact.email }, subject, text);
+    await sendToContact(
+      { ...contact, email: contact.email },
+      subject,
+      text,
+      body.design === true,
+    );
   } catch (e) {
     if (e instanceof MailboxError) {
       return NextResponse.json({ error: e.message }, { status: 502 });

@@ -50,7 +50,7 @@ export function fillTemplate(
     });
   const subject = put(template.subject);
   const text = put(template.text);
-  return { subject, text, missing: [...missing] };
+  return { subject, text, design: template.design, missing: [...missing] };
 }
 
 /** Blanks that are still in an email that is about to go out. */
@@ -70,6 +70,7 @@ Pachuria, Rajbari 7711, Bangladesh`;
 export const EXAMPLES: Omit<Template, "id">[] = [
   {
     name: "First email to an agency",
+    design: false,
     subject: "Customer support for clients of {name}",
     text: `Hi {name} team,
 
@@ -85,6 +86,7 @@ If this isn't for you, reply "no" and I won't write again.`,
   },
   {
     name: "Follow-up",
+    design: false,
     subject: "Re: {subject}",
     text: `Hi {name} team,
 

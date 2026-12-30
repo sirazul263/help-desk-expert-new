@@ -327,6 +327,7 @@ model Contact {
     newReplyAt    DateTime? @map("new_reply_at") // their latest email, until it is opened or answered
     draftSubject  String    @default("") @map("draft_subject") // an email written but not sent yet
     draftText     String    @default("") @map("draft_text")
+    draftDesign   Boolean   @default(false) @map("draft_design")
     draftAt       DateTime? @map("draft_at")
     scheduledAt   DateTime? @map("scheduled_at") // when the draft goes out by itself
     scheduleNote  String    @default("") @map("schedule_note") // why it did not
@@ -374,6 +375,7 @@ model EmailTemplate {
     name      String
     subject   String
     text      String   @db.Text
+    design    Boolean  @default(false)
     createdAt DateTime @default(now()) @map("created_at")
 
     @@map("email_templates")

@@ -140,6 +140,8 @@ export const REPLIED_FIRST = "They replied first.";
 export interface Draft {
   subject: string;
   text: string;
+  /** Sent with the logo, colors and button, instead of as plain text. */
+  design: boolean;
 }
 
 /** An email to send later. The line breaks in the message stay. */
@@ -154,6 +156,7 @@ export function cleanDraft(raw: unknown): Draft {
       .replace(/\r\n?/g, "\n")
       .trim()
       .slice(0, 20_000),
+    design: r.design === true,
   };
 }
 

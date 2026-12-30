@@ -9,12 +9,14 @@ import {
   nextAfternoon,
   toInput,
 } from "@/lib/schedule";
+import DesignChoice from "./_DesignChoice";
 import { fillTemplate, leftBlank, Template } from "@/lib/templates";
 import { MAIL_EVENT } from "@/components/Dashboard/useAdminAlerts";
 import {
   CONTACT_FIELDS,
   CONTACT_STATUSES,
   ContactColumn,
+  Draft,
   ContactFields,
   ContactRow,
   FIELD_LABELS,
@@ -24,6 +26,7 @@ import {
 interface Detail extends ContactRow {
   draftSubject: string;
   draftText: string;
+  draftDesign: boolean;
   events: {
     id: string;
     kind: string;
@@ -41,6 +44,8 @@ const fmtTime = (iso: string) =>
     hour: "numeric",
     minute: "2-digit",
   });
+
+const EMPTY_MAIL: Draft = { subject: "", text: "", design: false };
 
 const EVENT_LABELS: Record<string, string> = {
   email_out: "You sent",
@@ -76,7 +81,7 @@ export default function ContactPanel({
   const [edit, setEdit] = useState<
     (ContactFields & { extra: Record<string, string> }) | null
   >(null);
-  const [mail, setMail] = useState({ subject: "", text: "" });
+  const [mail, setMail] = useState<Draft>(EMPTY_MAIL);
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
   // The date and time box, while it is open.
@@ -103,10 +108,14 @@ export default function ContactPanel({
         // Answer the latest email under its own subject.
         const last = c.events.find((e) => e.kind === "email_in");
         if (first && c.draftAt) {
-          setMail({ subject: c.draftSubject, text: c.draftText });
+          setMail({
+            subject: c.draftSubject,
+            text: c.draftText,
+            design: c.draftDesign,
+          });
         } else if (first && last) {
           const subject = last.subject.replace(/^(re:\s*)+/i, "");
-          setMail({ subject: `Re: ${subject}`, text: "" });
+          setMail({ subject: `Re: ${subject}`, text: "", design: false });
         }
         if (!c.newReplyAt) return;
         const seen = await fetch(url, {
@@ -190,7 +199,8 @@ export default function ContactPanel({
     !contact.scheduledAt &&
     mail.text.trim() &&
     (mail.text.trim() !== contact.draftText ||
-      mail.subject.trim() !== contact.draftSubject);
+      mail.subject.trim() !== contact.draftSubject ||
+      mail.design !== contact.draftDesign);
 
   /** Keeps what was written when the panel is closed or another one opened. */
   const keepText = () => {
@@ -231,7 +241,7 @@ export default function ContactPanel({
       }
       show(data);
       queryClient.invalidateQueries({ queryKey: ["notifications"] });
-      setMail({ subject: "", text: "" });
+      setMail(EMPTY_MAIL);
       setSent(true);
     } catch {
       setError(
@@ -255,7 +265,11 @@ export default function ContactPanel({
     if (!template || !contact) return;
     const last = contact.events.find((e) => e.kind === "email_out");
     const filled = fillTemplate(template, contact, columns, last?.subject);
-    setMail({ subject: filled.subject, text: filled.text });
+    setMail({
+      subject: filled.subject,
+      text: filled.text,
+      design: filled.design,
+    });
     setSent(false);
     setError(
       filled.missing.length
@@ -474,6 +488,9 @@ export default function ContactPanel({
                     Goes out {fmtSchedule(contact.scheduledAt)}, your time
                   </small>
                   <small>{clientClocks(new Date(contact.scheduledAt))}</small>
+                  {contact.draftDesign && (
+                    <small>With the HelpDeskXpert design</small>
+                  )}
                   <strong>{contact.draftSubject}</strong>
                   <p>{contact.draftText}</p>
                 </div>
@@ -487,6 +504,7 @@ export default function ContactPanel({
                     setMail({
                       subject: old.draftSubject,
                       text: old.draftText,
+                      design: old.draftDesign,
                     });
                     setWhen(toInput(new Date(old.scheduledAt ?? "")));
                   }}
@@ -544,6 +562,13 @@ export default function ContactPanel({
                     setSent(false);
                   }}
                 />
+                <DesignChoice
+                  draft={mail}
+                  onChange={(design) => {
+                    setMail({ ...mail, design });
+                    setSent(false);
+                  }}
+                />
                 <button
                   type="submit"
                   className="ct-btn ct-main"
@@ -559,9 +584,7 @@ export default function ContactPanel({
                   }
                   onClick={() =>
                     save({
-                      draft: mail.text.trim()
-                        ? mail
-                        : { subject: "", text: "" },
+                      draft: mail.text.trim() ? mail : EMPTY_MAIL,
                     })
                   }
                 >
