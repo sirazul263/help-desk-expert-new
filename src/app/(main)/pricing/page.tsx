@@ -3,13 +3,13 @@ import JsonLd from "@/components/JsonLd";
 import PricingContent from "./_PricingContent";
 
 export const metadata: Metadata = {
-  title: "Pricing",
+  title: "Outsourced Help Desk Pricing from $799/mo",
   description:
-    "Simple, transparent pricing for outsourced customer support. Starter from $799/mo, Growth from $1,899/mo, and custom Enterprise plans. No setup fees, cancel any time.",
+    "Outsourced help desk pricing for online stores. Starter $799/mo, Growth $1,899/mo, or a custom plan. No setup fee, cancel with 30 days' notice.",
   alternates: { canonical: "/pricing" },
   openGraph: {
     images: [{ url: "/img/share-card.png", width: 1200, height: 630 }],
-    title: "Pricing | HelpDeskXpert",
+    title: "Outsourced Help Desk Pricing from $799/mo | HelpDeskXpert",
     description:
       "Month-to-month customer support plans for online stores, from $799/mo. No setup fees.",
     url: "/pricing",
