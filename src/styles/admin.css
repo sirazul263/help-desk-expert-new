@@ -1906,7 +1906,7 @@
   max-height: none;
   margin: 0 0 0 auto;
   overflow-y: auto;
-  scroll-padding-top: 5rem;
+  scroll-padding-top: 8.5rem;
   background: #fff;
   border: 0;
   color: var(--color-text);
@@ -1919,10 +1919,10 @@
   position: sticky;
   top: 0;
   z-index: 2;
-  display: flex;
-  gap: 1rem;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.6rem 1rem;
   align-items: center;
-  justify-content: space-between;
   padding: 0.75rem 1.25rem;
   background: var(--color-mid);
   border-bottom: 1px solid #d9dde7;
@@ -1934,6 +1934,28 @@
 }
 .ct-panel-bar .ct-btn {
   flex: none;
+}
+.ct-panel-bar .ct-error {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+.ct-panel-bar .ct-error:empty {
+  display: none;
+}
+.ct-steps {
+  display: flex;
+  grid-column: 1 / -1;
+  gap: 0.5rem;
+  align-items: center;
+  font-size: 0.92rem;
+}
+.ct-steps .ct-btn {
+  display: inline-flex;
+  gap: 0.3rem;
+  align-items: center;
+}
+.ct-steps span {
+  margin-left: 0.5rem;
 }
 .ct-panel-head {
   padding: 0.6rem 1.25rem 1.1rem;

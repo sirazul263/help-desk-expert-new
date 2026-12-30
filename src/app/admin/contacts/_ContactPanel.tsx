@@ -2,6 +2,7 @@
 
 import { FormEvent, MouseEvent, useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   clientClocks,
@@ -45,6 +46,16 @@ const fmtTime = (iso: string) =>
     minute: "2-digit",
   });
 
+/** Where this contact is in the list it was opened from. */
+interface Steps {
+  place: number;
+  total: number;
+  back: (() => void) | null;
+  next: (() => void) | null;
+  /** The button that led here. It keeps the focus, to be pressed again. */
+  from: "back" | "next" | null;
+}
+
 const EMPTY_MAIL: Draft = { subject: "", text: "", design: false };
 
 const EVENT_LABELS: Record<string, string> = {
@@ -61,6 +72,7 @@ export default function ContactPanel({
   columns,
   mailbox,
   nextDraft,
+  steps,
   templates,
   onClose,
   onChange,
@@ -70,6 +82,7 @@ export default function ContactPanel({
   columns: ContactColumn[];
   mailbox: string | null;
   nextDraft: { label: string; left: number; open: () => void } | null;
+  steps: Steps | null;
   templates: Template[];
   onClose: () => void;
   onChange: (c: ContactRow) => void;
@@ -90,6 +103,8 @@ export default function ContactPanel({
   const [removing, setRemoving] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  // Why Back or Next did not leave this contact.
+  const [stay, setStay] = useState("");
   const queryClient = useQueryClient();
   const changed = useRef(onChange);
   const url = `/api/admin/contacts/${id}`;
@@ -141,6 +156,14 @@ export default function ContactPanel({
     window.addEventListener(MAIL_EVENT, arrived);
     return () => window.removeEventListener(MAIL_EVENT, arrived);
   }, [url, queryClient]);
+
+  const from = steps?.from;
+  useEffect(() => {
+    if (!from) return;
+    dialogRef.current
+      ?.querySelector<HTMLButtonElement>(`[data-step="${from}"]:enabled`)
+      ?.focus();
+  }, [from]);
 
   // Shown first, as long as it has not been answered.
   const lastMail = contact?.events.find((e) => e.kind.startsWith("email_"));
@@ -203,11 +226,11 @@ export default function ContactPanel({
       mail.subject.trim() !== contact.draftSubject ||
       mail.design !== contact.draftDesign);
 
-  /** Keeps what was written when the panel is closed or another one opened. */
   const isOutside = (e: MouseEvent<HTMLDialogElement>) =>
     e.target === e.currentTarget &&
     e.clientX < e.currentTarget.getBoundingClientRect().left;
 
+  /** Keeps what was written when the panel is closed or another one opened. */
   const keepText = () => {
     if (!unsaved) return;
     fetch(url, {
@@ -219,6 +242,22 @@ export default function ContactPanel({
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => data && show(data))
       .catch(() => {});
+  };
+
+  const step = async (go: () => void) => {
+    if (note.trim() || edit) {
+      setStay(
+        edit
+          ? "Save or cancel your changes to the details first."
+          : "Save your note first, or clear it.",
+      );
+      return;
+    }
+    if (unsaved && !(await save({ draft: mail }))) {
+      setStay("Your email was not saved. Please try again.");
+      return;
+    }
+    go();
   };
 
   const sendMail = async (e: FormEvent) => {
@@ -356,6 +395,37 @@ export default function ContactPanel({
         >
           Close
         </button>
+        {steps && (
+          <div className="ct-steps">
+            <button
+              type="button"
+              className="ct-btn"
+              data-step="back"
+              disabled={busy || !steps.back}
+              onClick={() => steps.back && step(steps.back)}
+            >
+              <ChevronLeft size={16} aria-hidden="true" />
+              Back
+            </button>
+            <button
+              type="button"
+              className="ct-btn"
+              data-step="next"
+              disabled={busy || !steps.next}
+              onClick={() => steps.next && step(steps.next)}
+            >
+              Next
+              <ChevronRight size={16} aria-hidden="true" />
+            </button>
+            <span>
+              {steps.place.toLocaleString("en")} of{" "}
+              {steps.total.toLocaleString("en")}
+            </span>
+          </div>
+        )}
+        <p className="ct-error" role="alert">
+          {(note.trim() || edit || error) && stay}
+        </p>
       </div>
 
       {contact && !edit && (
@@ -696,6 +766,7 @@ export default function ContactPanel({
               value={note}
               onChange={(e) => {
                 setNote(e.target.value);
+                setStay("");
                 setError("");
               }}
             />
