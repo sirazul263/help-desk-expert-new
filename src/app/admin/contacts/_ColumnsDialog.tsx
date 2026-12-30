@@ -84,9 +84,7 @@ export default function ColumnsDialog({
       <h3 id="ct-columns-title" className="ct-h3">
         Columns
       </h3>
-      <p className="ct-sub">
-        Website, email and status are always shown.
-      </p>
+      <p className="ct-sub">Website, email and status are always shown.</p>
 
       <p className="ct-label">Show or hide</p>
       <div className="ct-shows">
@@ -109,9 +107,7 @@ export default function ColumnsDialog({
         <div key={c.id} className="ct-column">
           {removing === c.id ? (
             <>
-              <span>
-                Delete “{c.name}” and everything written in it?
-              </span>
+              <span>Delete “{c.name}” and everything written in it?</span>
               <button
                 type="button"
                 className="ct-btn ct-danger"
@@ -152,9 +148,7 @@ export default function ColumnsDialog({
               <button
                 type="button"
                 className="ct-btn"
-                disabled={
-                  busy || (names[c.id] ?? c.name).trim() === c.name
-                }
+                disabled={busy || (names[c.id] ?? c.name).trim() === c.name}
                 onClick={() => rename(c)}
               >
                 Rename

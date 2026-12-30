@@ -2,9 +2,11 @@ import { randomUUID } from "crypto";
 import { prisma } from "@/lib/prisma";
 import {
   cleanContact,
+  cleanDraft,
   cleanExtra,
   ContactFields,
   ContactStatus,
+  Draft,
   HIDEABLE,
   Hideable,
   isEmail,
@@ -55,10 +57,14 @@ const TABLES = [
   )`,
   // Keep the newest change last: finding it means everything above is there.
   `ALTER TABLE "contacts" ADD COLUMN IF NOT EXISTS "new_reply_at" TIMESTAMP(3)`,
+  `ALTER TABLE "contacts"
+    ADD COLUMN IF NOT EXISTS "draft_subject" TEXT NOT NULL DEFAULT '',
+    ADD COLUMN IF NOT EXISTS "draft_text" TEXT NOT NULL DEFAULT '',
+    ADD COLUMN IF NOT EXISTS "draft_at" TIMESTAMP(3)`,
 ];
 const UP_TO_DATE = `SELECT 1 FROM information_schema.columns
   WHERE table_schema = current_schema()
-    AND table_name = 'contacts' AND column_name = 'new_reply_at'`;
+    AND table_name = 'contacts' AND column_name = 'draft_at'`;
 
 let ready: Promise<void> | null = null;
 
@@ -87,6 +93,7 @@ export const CONTACT_SELECT = {
   status: true,
   lastContactAt: true,
   newReplyAt: true,
+  draftAt: true,
   extra: true,
 };
 
@@ -215,10 +222,24 @@ export async function syncContacts(): Promise<void> {
   }
 }
 
-export type ImportRow = ContactFields & { extra: Record<string, string> };
+export type ImportRow = ContactFields & {
+  extra: Record<string, string>;
+  draft: Draft;
+};
+
+/** How an unsent email is saved with a contact. An empty one removes it. */
+export function draftData({ subject, text }: Draft) {
+  return {
+    draftSubject: subject,
+    draftText: text,
+    draftAt: subject || text ? new Date() : null,
+  };
+}
 
 export interface ImportPlan {
   add: ImportRow[];
+  /** Emails written for contacts that are already listed, by contact id. */
+  drafts: Map<string, Draft>;
   existing: number;
   badEmail: number;
   empty: number;
@@ -227,16 +248,23 @@ export interface ImportPlan {
 /** Sorts uploaded rows into new, already listed and unusable. */
 export function planImport(
   rows: unknown[],
-  current: { email: string | null; website: string }[],
+  current: { id?: string; email: string | null; website: string }[],
   columnIds: string[] = [],
 ): ImportPlan {
   const emails = new Set(current.map((c) => c.email).filter(Boolean));
   const sites = new Set(current.map((c) => c.website).filter(Boolean));
-  const plan: ImportPlan = { add: [], existing: 0, badEmail: 0, empty: 0 };
+  const plan: ImportPlan = {
+    add: [],
+    drafts: new Map(),
+    existing: 0,
+    badEmail: 0,
+    empty: 0,
+  };
   for (const raw of rows) {
     const c = {
       ...cleanContact(raw),
       extra: cleanExtra((raw as { extra?: unknown } | null)?.extra, columnIds),
+      draft: cleanDraft((raw as { draft?: unknown } | null)?.draft),
     };
     if (c.email && !isEmail(c.email)) {
       plan.badEmail++;
@@ -248,6 +276,10 @@ export function planImport(
     }
     if (c.email ? emails.has(c.email) : sites.has(c.website)) {
       plan.existing++;
+      const listed = current.find((x) =>
+        c.email ? x.email === c.email : x.email && x.website === c.website,
+      );
+      if (c.draft.text && listed?.id) plan.drafts.set(listed.id, c.draft);
       continue;
     }
     if (c.email) emails.add(c.email);
@@ -260,10 +292,28 @@ export function planImport(
 export async function importContacts(add: ImportRow[]) {
   const importId = randomUUID();
   const { count } = await prisma.contact.createMany({
-    data: add.map((c) => ({ ...c, email: c.email || null, importId })),
+    data: add.map(({ draft, ...c }) => ({
+      ...c,
+      ...draftData(c.email && draft.text ? draft : { subject: "", text: "" }),
+      email: c.email || null,
+      importId,
+    })),
     skipDuplicates: true,
   });
   return { importId, count };
+}
+
+export async function saveDrafts(drafts: Map<string, Draft>) {
+  const all = [...drafts];
+  for (let i = 0; i < all.length; i += 50) {
+    await prisma.$transaction(
+      all
+        .slice(i, i + 50)
+        .map(([id, draft]) =>
+          prisma.contact.updateMany({ where: { id }, data: draftData(draft) }),
+        ),
+    );
+  }
 }
 
 export async function logStatus(

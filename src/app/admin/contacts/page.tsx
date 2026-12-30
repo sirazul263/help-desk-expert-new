@@ -25,6 +25,7 @@ import {
 } from "@/lib/contactTypes";
 import ImportDialog from "./_ImportDialog";
 import ColumnsDialog from "./_ColumnsDialog";
+import Cell from "./_Cell";
 import ContactPanel from "./_ContactPanel";
 import ColumnMenu, { ColumnFilter, describeFilter } from "./_ColumnMenu";
 
@@ -38,7 +39,7 @@ interface Mailbox {
   checkedAt: string | null;
 }
 
-type View = ContactStatus | "all" | "unread";
+type View = ContactStatus | "all" | "unread" | "drafts";
 
 interface HeadColumn {
   id: string;
@@ -221,7 +222,11 @@ function Contacts() {
     (r) =>
       active.every((h) => passes(h, filters[h.id], r, now)) &&
       (filter === "all" ||
-        (filter === "unread" ? r.newReplyAt : r.status === filter)) &&
+        (filter === "unread"
+          ? r.newReplyAt
+          : filter === "drafts"
+            ? r.draftAt
+            : r.status === filter)) &&
       (!q ||
         [
           r.website,
@@ -262,6 +267,49 @@ function Contacts() {
       ];
   const picked = found.filter((r) => chosen.has(r.id)).map((r) => r.id);
   const unread = rows.filter((r) => r.newReplyAt).length;
+  const drafts = rows.filter((r) => r.draftAt);
+  // The one after the open contact, going round to the start of the list.
+  const place = rows.findIndex((r) => r.id === openId);
+  const others = drafts.filter((r) => r.id !== openId);
+  const nextDraft =
+    others.find((r) => rows.indexOf(r) > place) ?? others[0] ?? null;
+
+  const saveCell = async (r: ContactRow, id: string, value: string) => {
+    const isField = (CONTACT_FIELDS as string[]).includes(id);
+    try {
+      const res = await fetch(`/api/admin/contacts/${r.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          details: {
+            website: r.website,
+            name: r.name,
+            email: r.email ?? "",
+            phone: r.phone,
+            ...(isField ? { [id]: value } : {}),
+            extra: isField ? r.extra : { ...r.extra, [id]: value },
+          },
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) return data.error || "That was not saved. Try again.";
+      setRows((prev) =>
+        prev.map((x) =>
+          x.id === r.id
+            ? {
+                ...x,
+                name: data.name,
+                email: data.email,
+                phone: data.phone,
+                extra: data.extra,
+              }
+            : x,
+        ),
+      );
+    } catch {
+      return "Connection problem. Try again.";
+    }
+  };
   const visible = found.slice(0, limit);
   const allChosen = found.length > 0 && found.every((r) => chosen.has(r.id));
 
@@ -482,32 +530,40 @@ function Contacts() {
       </div>
 
       <div className="ct-filters">
-        {(["all", "unread", ...CONTACT_STATUSES] as const).map((s) => (
-          <button
-            key={s}
-            type="button"
-            className={`ct-filter ${
-              s === "unread" && unread ? "ct-filter-new" : ""
-            }`}
-            aria-pressed={filter === s}
-            onClick={() => view(s)}
-          >
-            {s === "all"
-              ? "All"
-              : s === "unread"
-                ? "New replies"
-                : STATUS_LABELS[s]}{" "}
-            <b>
-              {num(
-                s === "all"
-                  ? rows.length
-                  : s === "unread"
-                    ? unread
-                    : rows.filter((r) => r.status === s).length,
-              )}
-            </b>
-          </button>
-        ))}
+        {(["all", "unread", "drafts", ...CONTACT_STATUSES] as const).map(
+          (s) => (
+            <button
+              key={s}
+              type="button"
+              className={`ct-filter ${
+                s === "unread" && unread ? "ct-filter-new" : ""
+              }`}
+              aria-pressed={filter === s}
+              onClick={() => view(s)}
+            >
+              {s === "all"
+                ? "All"
+                : s === "unread"
+                  ? "New replies"
+                  : s === "drafts"
+                    ? "Drafts ready"
+                    : s === "emailed"
+                      ? "Emailed, no reply"
+                      : STATUS_LABELS[s]}{" "}
+              <b>
+                {num(
+                  s === "all"
+                    ? rows.length
+                    : s === "unread"
+                      ? unread
+                      : s === "drafts"
+                        ? drafts.length
+                        : rows.filter((r) => r.status === s).length,
+                )}
+              </b>
+            </button>
+          ),
+        )}
       </div>
 
       <input
@@ -751,14 +807,27 @@ function Contacts() {
                           {r.newReplyAt && (
                             <span className="ct-reply-tag">New reply</span>
                           )}
+                          {r.draftAt && (
+                            <span className="ct-draft-tag">Draft ready</span>
+                          )}
                         </>
                       ) : (
-                        r[f]
+                        <Cell
+                          value={r[f] ?? ""}
+                          label={`${FIELD_LABELS[f]}, ${r.website || r.email}`}
+                          onSave={(v) => saveCell(r, f, v)}
+                        />
                       )}
                     </td>
                   ))}
                   {columns.map((c) => (
-                    <td key={c.id}>{r.extra[c.id]}</td>
+                    <td key={c.id}>
+                      <Cell
+                        value={r.extra[c.id] ?? ""}
+                        label={`${c.name}, ${r.website || r.email}`}
+                        onSave={(v) => saveCell(r, c.id, v)}
+                      />
+                    </td>
                   ))}
                   <td>
                     <span className={`ct-status ct-${r.status}`}>
@@ -790,10 +859,15 @@ function Contacts() {
         <ImportDialog
           columns={columns}
           onClose={() => setDialog(null)}
-          onDone={(added, importId) => {
+          onDone={(added, saved, importId) => {
             setDialog(null);
             setNotice({
-              text: `${count(added, "new contact")} added.`,
+              text: [
+                added && `${count(added, "new contact")} added.`,
+                saved && `${count(saved, "draft")} saved.`,
+              ]
+                .filter(Boolean)
+                .join(" "),
               undo: importId,
             });
             setFilters({});
@@ -819,6 +893,13 @@ function Contacts() {
           id={openId}
           columns={columns}
           mailbox={mailbox?.connected ? mailbox.email : null}
+          nextDraft={
+            nextDraft && {
+              label: nextDraft.website || nextDraft.email || "",
+              left: others.length,
+              open: () => setOpenId(nextDraft.id),
+            }
+          }
           onClose={closePanel}
           onChange={(c) =>
             setRows((prev) =>

@@ -1,9 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
-import { ensureContactTables, getColumns, logStatus } from "@/lib/contacts";
+import {
+  draftData,
+  ensureContactTables,
+  getColumns,
+  logStatus,
+} from "@/lib/contacts";
 import {
   cleanContact,
+  cleanDraft,
   cleanExtra,
   isContactStatus,
   isEmail,
@@ -42,10 +48,7 @@ export async function PATCH(req: NextRequest, { params }: Context) {
   await ensureContactTables();
 
   if (!(await prisma.contact.findUnique({ where: { id } }))) {
-    return NextResponse.json(
-      { error: "Contact not found." },
-      { status: 404 },
-    );
+    return NextResponse.json({ error: "Contact not found." }, { status: 404 });
   }
 
   const read = typeof body?.read === "string" ? new Date(body.read) : null;
@@ -57,6 +60,11 @@ export async function PATCH(req: NextRequest, { params }: Context) {
     });
   } else if (isContactStatus(body?.status)) {
     await logStatus(id, body.status);
+  } else if (body?.draft) {
+    await prisma.contact.update({
+      where: { id },
+      data: draftData(cleanDraft(body.draft)),
+    });
   } else if (typeof body?.note === "string" && body.note.trim()) {
     await prisma.contactEvent.create({
       data: {

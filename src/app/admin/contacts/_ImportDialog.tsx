@@ -4,9 +4,10 @@ import { useEffect, useRef, useState } from "react";
 import {
   CONTACT_FIELDS,
   ContactColumn,
-  ContactFields,
-  FIELD_LABELS,
   guessColumns,
+  IMPORT_FIELDS,
+  IMPORT_LABELS,
+  ImportField,
   parseTable,
 } from "@/lib/contactTypes";
 
@@ -18,6 +19,7 @@ interface Sheet {
 interface Counts {
   add: number;
   existing: number;
+  drafts: number;
   badEmail: number;
   empty: number;
 }
@@ -52,15 +54,14 @@ export default function ImportDialog({
 }: {
   columns: ContactColumn[];
   onClose: () => void;
-  onDone: (added: number, importId: string) => void;
+  onDone: (added: number, drafts: number, importId?: string) => void;
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [sheets, setSheets] = useState<Sheet[]>([]);
   const [pick, setPick] = useState(ALL);
-  const [columns, setColumns] = useState<Record<
-    keyof ContactFields,
-    number
-  > | null>(null);
+  const [columns, setColumns] = useState<Record<ImportField, number> | null>(
+    null,
+  );
   const [hasHeader, setHasHeader] = useState(true);
   // Other columns in the file that should come along, by position.
   const [extras, setExtras] = useState<Set<number>>(new Set());
@@ -95,9 +96,7 @@ export default function ImportDialog({
   /** Columns in the file that have the same name as one already added. */
   const known = (rows: string[][], header: boolean) =>
     new Set(
-      header
-        ? rows[0].flatMap((name, i) => (match(name) ? [i] : []))
-        : [],
+      header ? rows[0].flatMap((name, i) => (match(name) ? [i] : [])) : [],
     );
 
   const start = (found: Sheet[]) => {
@@ -129,7 +128,9 @@ export default function ImportDialog({
     try {
       start(await readFile(file));
     } catch {
-      setError("The file could not be read. Save it again from Excel as .xlsx.");
+      setError(
+        "The file could not be read. Save it again from Excel as .xlsx.",
+      );
     } finally {
       setBusy(false);
     }
@@ -141,9 +142,11 @@ export default function ImportDialog({
       ...Object.fromEntries(
         CONTACT_FIELDS.map((f) => [f, r[columns[f]] ?? ""]),
       ),
-      extra: Object.fromEntries(
-        [...ids].map(([i, id]) => [id, r[i] ?? ""]),
-      ),
+      extra: Object.fromEntries([...ids].map(([i, id]) => [id, r[i] ?? ""])),
+      draft: {
+        subject: r[columns.subject] ?? "",
+        text: r[columns.message] ?? "",
+      },
     }));
   };
 
@@ -197,12 +200,10 @@ export default function ImportDialog({
         setError(data.error || "The upload did not work. Please try again.");
         return;
       }
-      if (check || !data.importId) setCounts(data);
-      else onDone(data.add, data.importId);
+      if (check || !data.done) setCounts(data);
+      else onDone(data.add, data.drafts, data.importId);
     } catch {
-      setError(
-        "Connection problem. Check the list before trying again.",
-      );
+      setError("Connection problem. Check the list before trying again.");
     } finally {
       setBusy(false);
     }
@@ -301,9 +302,9 @@ export default function ImportDialog({
             )}
             <p className="ct-label">Check which column holds what</p>
             <div className="ct-map">
-              {CONTACT_FIELDS.map((f) => (
+              {IMPORT_FIELDS.map((f) => (
                 <label key={f}>
-                  <span>{FIELD_LABELS[f]}</span>
+                  <span>{IMPORT_LABELS[f]}</span>
                   <select
                     className="ct-input"
                     value={columns[f]}
@@ -375,16 +376,29 @@ export default function ImportDialog({
               <b>{num(counts.add)}</b> new, will be added
             </li>
             <li>
-              <b>{num(counts.existing)}</b> already on the list, will be skipped
+              <b>{num(counts.existing)}</b> already on the list, will not be
+              added again
             </li>
+            {counts.drafts > 0 && (
+              <li>
+                <b>{num(counts.drafts)}</b> emails, will be saved as drafts
+              </li>
+            )}
+            {columns && columns.message >= 0 && !counts.drafts && (
+              <li>
+                <b>0</b> emails to save as drafts
+              </li>
+            )}
             {counts.badEmail > 0 && (
               <li>
-                <b>{num(counts.badEmail)}</b> with a wrong email, added without it
+                <b>{num(counts.badEmail)}</b> with a wrong email, added without
+                it
               </li>
             )}
             {counts.empty > 0 && (
               <li>
-                <b>{num(counts.empty)}</b> without a website or email, will be skipped
+                <b>{num(counts.empty)}</b> without a website or email, will be
+                skipped
               </li>
             )}
           </ul>
@@ -399,9 +413,7 @@ export default function ImportDialog({
           type="button"
           className="ct-btn"
           disabled={busy}
-          onClick={() =>
-            sheets.length ? reset() : dialogRef.current?.close()
-          }
+          onClick={() => (sheets.length ? reset() : dialogRef.current?.close())}
         >
           {sheets.length ? "Use another file" : "Close"}
         </button>
@@ -418,10 +430,14 @@ export default function ImportDialog({
           <button
             type="button"
             className="ct-btn ct-main"
-            disabled={busy || !counts.add}
+            disabled={busy || (!counts.add && !counts.drafts)}
             onClick={() => send(false)}
           >
-            {busy ? "Adding…" : `Add ${num(counts.add)}`}
+            {busy
+              ? "Saving…"
+              : counts.add
+                ? `Add ${num(counts.add)}`
+                : `Save ${num(counts.drafts)} drafts`}
           </button>
         ) : (
           <button
