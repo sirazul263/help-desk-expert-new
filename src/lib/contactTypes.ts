@@ -40,6 +40,10 @@ export interface ContactRow {
   newReplyAt: string | null;
   /** When an email was written for them that has not been sent yet. */
   draftAt: string | null;
+  /** When the draft goes out by itself. */
+  scheduledAt: string | null;
+  /** Why a scheduled email did not go out. */
+  scheduleNote: string;
   extra: Record<string, string>;
 }
 
@@ -124,6 +128,9 @@ export function cleanContact(raw: unknown): ContactFields {
     phone: text(r.phone, 60),
   };
 }
+
+/** The one reason for not sending that is good news. */
+export const REPLIED_FIRST = "They replied first.";
 
 export interface Draft {
   subject: string;

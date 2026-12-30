@@ -21,11 +21,14 @@ import {
   csvCell,
   FIELD_LABELS,
   Hideable,
+  REPLIED_FIRST,
   STATUS_LABELS,
 } from "@/lib/contactTypes";
 import ImportDialog from "./_ImportDialog";
 import ColumnsDialog from "./_ColumnsDialog";
 import Cell from "./_Cell";
+import ScheduleDialog from "./_ScheduleDialog";
+import { fmtSchedule } from "@/lib/schedule";
 import ContactPanel from "./_ContactPanel";
 import ColumnMenu, { ColumnFilter, describeFilter } from "./_ColumnMenu";
 
@@ -39,7 +42,11 @@ interface Mailbox {
   checkedAt: string | null;
 }
 
-type View = ContactStatus | "all" | "unread" | "drafts";
+type View = ContactStatus | "all" | "unread" | "drafts" | "scheduled";
+
+const hasFailed = (r: ContactRow) =>
+  Boolean(r.scheduleNote && r.scheduleNote !== REPLIED_FIRST);
+const isDraft = (r: ContactRow) => Boolean(r.draftAt && !r.scheduledAt);
 
 interface HeadColumn {
   id: string;
@@ -109,7 +116,9 @@ function Contacts() {
     setOpenId(null);
     if (linkedId) router.replace("/admin/contacts", { scroll: false });
   };
-  const [dialog, setDialog] = useState<"import" | "columns" | null>(null);
+  const [dialog, setDialog] = useState<
+    "import" | "columns" | "schedule" | null
+  >(null);
   const [chosen, setChosen] = useState<Set<string>>(new Set());
   const [confirming, setConfirming] = useState(false);
   const [notice, setNotice] = useState<{ text: string; undo?: string } | null>(
@@ -225,8 +234,10 @@ function Contacts() {
         (filter === "unread"
           ? r.newReplyAt
           : filter === "drafts"
-            ? r.draftAt
-            : r.status === filter)) &&
+            ? isDraft(r)
+            : filter === "scheduled"
+              ? r.scheduledAt
+              : r.status === filter)) &&
       (!q ||
         [
           r.website,
@@ -257,17 +268,21 @@ function Contacts() {
                 });
         return sort?.dir === "down" ? -order : order;
       })
-    : [
-        ...matching
-          .filter((r) => r.newReplyAt)
-          .sort((x, y) =>
-            (y.newReplyAt ?? "").localeCompare(x.newReplyAt ?? ""),
-          ),
-        ...matching.filter((r) => !r.newReplyAt),
-      ];
+    : filter === "scheduled"
+      ? [...matching].sort((x, y) =>
+          (x.scheduledAt ?? "").localeCompare(y.scheduledAt ?? ""),
+        )
+      : [
+          ...matching
+            .filter((r) => r.newReplyAt)
+            .sort((x, y) =>
+              (y.newReplyAt ?? "").localeCompare(x.newReplyAt ?? ""),
+            ),
+          ...matching.filter((r) => !r.newReplyAt),
+        ];
   const picked = found.filter((r) => chosen.has(r.id)).map((r) => r.id);
   const unread = rows.filter((r) => r.newReplyAt).length;
-  const drafts = rows.filter((r) => r.draftAt);
+  const drafts = rows.filter(isDraft);
   // The one after the open contact, going round to the start of the list.
   const place = rows.findIndex((r) => r.id === openId);
   const others = drafts.filter((r) => r.id !== openId);
@@ -308,6 +323,39 @@ function Contacts() {
       );
     } catch {
       return "Connection problem. Try again.";
+    }
+  };
+  // Someone who has replied needs a personal answer, not a planned email.
+  const ready = found
+    .filter(
+      (r) =>
+        chosen.has(r.id) &&
+        r.email &&
+        isDraft(r) &&
+        !r.newReplyAt &&
+        r.scheduleNote !== REPLIED_FIRST,
+    )
+    .map((r) => r.id);
+  const waiting = found
+    .filter((r) => chosen.has(r.id) && r.scheduledAt)
+    .map((r) => r.id);
+
+  const stopChosen = async () => {
+    try {
+      const res = await fetch("/api/admin/contacts/schedule", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ids: waiting }),
+      });
+      if (!res.ok) throw new Error();
+      const { stopped } = await res.json();
+      setNotice({
+        text: `${count(stopped, "email")} stopped. The drafts are still here.`,
+      });
+      setChosen(new Set());
+      load();
+    } catch {
+      setNotice({ text: "The emails were not stopped. Please try again." });
     }
   };
   const visible = found.slice(0, limit);
@@ -530,40 +578,44 @@ function Contacts() {
       </div>
 
       <div className="ct-filters">
-        {(["all", "unread", "drafts", ...CONTACT_STATUSES] as const).map(
-          (s) => (
-            <button
-              key={s}
-              type="button"
-              className={`ct-filter ${
-                s === "unread" && unread ? "ct-filter-new" : ""
-              }`}
-              aria-pressed={filter === s}
-              onClick={() => view(s)}
-            >
-              {s === "all"
-                ? "All"
-                : s === "unread"
-                  ? "New replies"
-                  : s === "drafts"
-                    ? "Drafts ready"
+        {(
+          ["all", "unread", "drafts", "scheduled", ...CONTACT_STATUSES] as const
+        ).map((s) => (
+          <button
+            key={s}
+            type="button"
+            className={`ct-filter ${
+              s === "unread" && unread ? "ct-filter-new" : ""
+            }`}
+            aria-pressed={filter === s}
+            onClick={() => view(s)}
+          >
+            {s === "all"
+              ? "All"
+              : s === "unread"
+                ? "New replies"
+                : s === "drafts"
+                  ? "Drafts ready"
+                  : s === "scheduled"
+                    ? "Scheduled"
                     : s === "emailed"
                       ? "Emailed, no reply"
                       : STATUS_LABELS[s]}{" "}
-              <b>
-                {num(
-                  s === "all"
-                    ? rows.length
-                    : s === "unread"
-                      ? unread
-                      : s === "drafts"
-                        ? drafts.length
+            <b>
+              {num(
+                s === "all"
+                  ? rows.length
+                  : s === "unread"
+                    ? unread
+                    : s === "drafts"
+                      ? drafts.length
+                      : s === "scheduled"
+                        ? rows.filter((r) => r.scheduledAt).length
                         : rows.filter((r) => r.status === s).length,
-                )}
-              </b>
-            </button>
-          ),
-        )}
+              )}
+            </b>
+          </button>
+        ))}
       </div>
 
       <input
@@ -623,6 +675,21 @@ function Contacts() {
             </>
           ) : (
             <>
+              {ready.length > 0 && (
+                <button
+                  type="button"
+                  className="ct-btn ct-main"
+                  onClick={() => setDialog("schedule")}
+                >
+                  Schedule {num(ready.length)}{" "}
+                  {ready.length === 1 ? "email" : "emails"}
+                </button>
+              )}
+              {waiting.length > 0 && (
+                <button type="button" className="ct-btn" onClick={stopChosen}>
+                  Stop {num(waiting.length)} scheduled
+                </button>
+              )}
               <button
                 type="button"
                 className="ct-btn"
@@ -807,8 +874,19 @@ function Contacts() {
                           {r.newReplyAt && (
                             <span className="ct-reply-tag">New reply</span>
                           )}
-                          {r.draftAt && (
-                            <span className="ct-draft-tag">Draft ready</span>
+                          {isDraft(r) && (
+                            <span
+                              className={`ct-draft-tag ${
+                                hasFailed(r) ? "ct-failed-tag" : ""
+                              }`}
+                            >
+                              {hasFailed(r) ? "Not sent" : "Draft ready"}
+                            </span>
+                          )}
+                          {r.scheduledAt && (
+                            <span className="ct-draft-tag ct-time-tag">
+                              {fmtSchedule(r.scheduledAt)}
+                            </span>
                           )}
                         </>
                       ) : (
@@ -872,6 +950,18 @@ function Contacts() {
             });
             setFilters({});
             view("all", "");
+            load();
+          }}
+        />
+      )}
+      {dialog === "schedule" && (
+        <ScheduleDialog
+          ids={ready}
+          onClose={() => setDialog(null)}
+          onDone={(scheduled) => {
+            setDialog(null);
+            setNotice({ text: `${count(scheduled, "email")} scheduled.` });
+            view("scheduled", "");
             load();
           }}
         />

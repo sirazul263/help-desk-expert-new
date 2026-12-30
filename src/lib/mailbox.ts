@@ -6,7 +6,7 @@ import { randomUUID } from "crypto";
 import { prisma } from "@/lib/prisma";
 import { seal, unseal } from "@/lib/secretBox";
 import { draftData, nextStatus } from "@/lib/contacts";
-import { ContactStatus } from "@/lib/contactTypes";
+import { type ContactStatus, REPLIED_FIRST } from "@/lib/contactTypes";
 
 // Private Email's published settings. The admin can't change them, so the
 // password can never be sent to another server.
@@ -278,6 +278,7 @@ export async function syncMailbox(): Promise<{ added: number; more: boolean }> {
       status: true,
       lastContactAt: true,
       newReplyAt: true,
+      scheduledAt: true,
       createdAt: true,
     },
   });
@@ -389,6 +390,7 @@ export async function syncMailbox(): Promise<{ added: number; more: boolean }> {
       const lastContactAt =
         c.lastContactAt && c.lastContactAt > n.at ? c.lastContactAt : n.at;
       let newReplyAt = c.newReplyAt;
+      let stop = false;
       if (!n.incoming) {
         if (newReplyAt && newReplyAt <= n.at) newReplyAt = null;
       } else if (
@@ -400,7 +402,10 @@ export async function syncMailbox(): Promise<{ added: number; more: boolean }> {
           orderBy: { at: "desc" },
           select: { at: true },
         });
-        if (!answer || answer.at < n.at) newReplyAt = n.at;
+        if (!answer || answer.at < n.at) {
+          newReplyAt = n.at;
+          stop = Boolean(c.scheduledAt);
+        }
       }
       const saving = prisma.$transaction([
         prisma.contactEvent.create({
@@ -416,7 +421,12 @@ export async function syncMailbox(): Promise<{ added: number; more: boolean }> {
         }),
         prisma.contact.update({
           where: { id: c.id },
-          data: { status, lastContactAt, newReplyAt },
+          data: {
+            status,
+            lastContactAt,
+            newReplyAt,
+            ...(stop ? { scheduledAt: null, scheduleNote: REPLIED_FIRST } : {}),
+          },
         }),
       ]);
       try {
@@ -427,6 +437,7 @@ export async function syncMailbox(): Promise<{ added: number; more: boolean }> {
         throw e;
       }
       c.newReplyAt = newReplyAt;
+      if (stop) c.scheduledAt = null;
       c.status = status;
       c.lastContactAt = lastContactAt;
       added++;
