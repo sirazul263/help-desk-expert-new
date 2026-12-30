@@ -2117,8 +2117,8 @@
   gap: 0.5rem;
   margin: 0.3rem 0 0.4rem;
 }
-.ct-when-row .ct-when-date > *,
-.ct-when-row .ct-when-clock > * {
+.ct-when-row .ct-when-date .ct-btn,
+.ct-when-row .ct-when-clock .ct-input.ct-input {
   margin: 0;
 }
 .ct-when-clock {
