@@ -96,6 +96,7 @@ export default function ContactsPage() {
     null,
   );
   const siteRef = useRef<HTMLInputElement>(null);
+  const sheetRef = useRef<HTMLDivElement>(null);
   const syncing = useRef(false);
 
   const load = useCallback(async () => {
@@ -232,6 +233,7 @@ export default function ContactsPage() {
     setFilter(next);
     setSearch(text);
     setLimit(PAGE);
+    sheetRef.current?.scrollTo({ top: 0 });
     // Rows that are out of sight must never be deleted by accident.
     setChosen(new Set());
     setConfirming(false);
@@ -570,7 +572,22 @@ export default function ContactsPage() {
         </div>
       )}
 
-      <div className="ct-sheet">
+      <div
+        ref={sheetRef}
+        className="ct-sheet"
+        role="region"
+        aria-label="Contact list"
+        tabIndex={0}
+        onScroll={(e) => {
+          const box = e.currentTarget;
+          // The next rows come in by themselves near the end of the list.
+          if (
+            found.length > limit &&
+            box.scrollHeight - box.scrollTop - box.clientHeight < 600
+          )
+            setLimit(limit + PAGE);
+        }}
+      >
         {state === "loading" ? (
           <p className="ct-empty">Loading…</p>
         ) : state === "failed" ? (
@@ -613,6 +630,7 @@ export default function ContactsPage() {
                   return (
                     <th
                       key={h.id}
+                      className={h.id === "website" ? "ct-site" : ""}
                       aria-sort={
                         dir
                           ? dir === "up"
@@ -632,9 +650,10 @@ export default function ContactsPage() {
                         filter={filters[h.id] ?? {}}
                         sort={dir}
                         onFilter={(next) => setColumnFilter(h.id, next)}
-                        onSort={(next) =>
-                          setSort(next ? { id: h.id, dir: next } : null)
-                        }
+                        onSort={(next) => {
+                          setSort(next ? { id: h.id, dir: next } : null);
+                          sheetRef.current?.scrollTo({ top: 0 });
+                        }}
                       />
                     </th>
                   );
@@ -665,11 +684,18 @@ export default function ContactsPage() {
                     />
                   </td>
                   {shown.map((f) => (
-                    <td key={f} className={f === "phone" ? "ct-nowrap" : ""}>
+                    <td key={f} className={
+                        f === "website"
+                          ? "ct-site"
+                          : f === "phone"
+                            ? "ct-nowrap"
+                            : ""
+                      }>
                       {f === "website" ? (
                         <button
                           type="button"
                           className="ct-open"
+                          title={r.website || r.email || undefined}
                           onClick={() => setOpenId(r.id)}
                         >
                           {r.website || r.email}
