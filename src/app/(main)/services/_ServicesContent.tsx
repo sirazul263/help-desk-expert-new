@@ -219,8 +219,8 @@ export default function ServicesContent() {
     <>
       <PageHero
         label="Our Services"
-        title="Every kind of support,"
-        titleHighlight="fully covered"
+        title="Outsourced customer support"
+        titleHighlight="for online stores"
         description="From order questions to refunds and payment disputes, we look after your customers."
       />
 

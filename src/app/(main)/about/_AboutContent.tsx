@@ -35,6 +35,25 @@ const values = [
   },
 ];
 
+const workingWithUs = [
+  {
+    title: "We learn how you speak to customers",
+    desc: "Before we start, we read your past replies and policies and agree on the tone with you. If a reply doesn't sound like your store, tell us and we'll change it.",
+  },
+  {
+    title: "You keep the final say",
+    desc: "You decide who gets a refund and what the rules are. Anything outside those rules comes to you before we answer the customer.",
+  },
+  {
+    title: "Your passwords stay with you",
+    desc: "You add us as a staff user with only the access we need, and you can remove that access at any time.",
+  },
+  {
+    title: "One person to talk to",
+    desc: "You have one point of contact, and regular updates on what customers are asking and what needs your attention.",
+  },
+];
+
 const fadeUp = {
   hidden: { opacity: 0, y: 20 },
   visible: (i: number) => ({
@@ -49,8 +68,8 @@ export default function AboutContent() {
     <>
       <PageHero
         label="About Us"
-        title="We exist to make"
-        titleHighlight="great support accessible"
+        title="The customer support company"
+        titleHighlight="behind your online store"
         description="We help online stores give their customers quick, clear and friendly answers."
       />
 
@@ -116,6 +135,21 @@ export default function AboutContent() {
               <h3>{val.title}</h3>
               <p>{val.desc}</p>
             </motion.div>
+          ))}
+        </div>
+      </section>
+
+      <section className="section section-alt">
+        <SectionHeader
+          label="Working With Us"
+          title="What to expect when we join your store"
+        />
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-[1.25rem] !mt-10">
+          {workingWithUs.map((item) => (
+            <div key={item.title} className="value-card">
+              <h3>{item.title}</h3>
+              <p>{item.desc}</p>
+            </div>
           ))}
         </div>
       </section>

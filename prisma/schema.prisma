@@ -313,3 +313,55 @@ model PromoCampaignRecipient {
     @@index([campaignId])
     @@map("promo_campaign_recipients")
 }
+
+// These three tables are created by src/lib/contacts.ts the first time the page is opened.
+model Contact {
+    id            String    @id @default(cuid())
+    website       String    @default("")
+    name          String    @default("")
+    email         String?   @unique // lower case
+    phone         String    @default("")
+    status        String    @default("new") // see CONTACT_STATUSES in src/lib/contactTypes.ts
+    extra         Json      @default("{}") // values of the added columns, by column id
+    lastContactAt DateTime? @map("last_contact_at")
+    newReplyAt    DateTime? @map("new_reply_at") // their latest email, until it is opened or answered
+    draftSubject  String    @default("") @map("draft_subject") // an email written but not sent yet
+    draftText     String    @default("") @map("draft_text")
+    draftAt       DateTime? @map("draft_at")
+    scheduledAt   DateTime? @map("scheduled_at") // when the draft goes out by itself
+    scheduleNote  String    @default("") @map("schedule_note") // why it did not
+    importId      String?   @map("import_id")
+    createdAt     DateTime  @default(now()) @map("created_at")
+    updatedAt     DateTime  @default(now()) @updatedAt @map("updated_at")
+
+    events ContactEvent[]
+
+    @@index([status])
+    @@index([importId])
+    @@map("contacts")
+}
+
+model ContactEvent {
+    id        String   @id @default(cuid())
+    contactId String   @map("contact_id")
+    kind      String // status | note | email_out | email_in
+    subject   String   @default("")
+    text      String   @db.Text
+    auto      Boolean  @default(false)
+    ref       String?  @unique // what an automatic entry came from, so it is only added once
+    at        DateTime @default(now())
+
+    contact Contact @relation(fields: [contactId], references: [id], onDelete: Cascade)
+
+    @@index([contactId])
+    @@map("contact_events")
+}
+
+model ContactColumn {
+    id        String   @id @default(cuid()) // or the name of a built-in column that is hidden
+    name      String
+    hidden    Boolean  @default(false)
+    createdAt DateTime @default(now()) @map("created_at")
+
+    @@map("contact_columns")
+}

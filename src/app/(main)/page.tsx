@@ -7,16 +7,16 @@ import HomeContent from "./_HomeContent";
 export const metadata: Metadata = {
   // absolute: the layout would otherwise add "| HelpDeskXpert" a second time
   title: {
-    absolute: "HelpDeskXpert — Customer Support for Shopify & Online Stores",
+    absolute: "Ecommerce Customer Service Outsourcing | HelpDeskXpert",
   },
   description:
-    "Customer support for Shopify and online stores. We answer customer emails, handle returns and refunds, and help with PayPal and Klarna disputes, including on weekends and holidays.",
+    "Outsourced customer service for Shopify and online stores. We answer customer emails, handle returns and refunds, and help with payment disputes.",
   alternates: { canonical: "/" },
   openGraph: {
     images: [{ url: "/img/share-card.png", width: 1200, height: 630 }],
-    title: "HelpDeskXpert — Customer Support for Shopify & Online Stores",
+    title: "Ecommerce Customer Service Outsourcing | HelpDeskXpert",
     description:
-      "Customer support for Shopify and online stores. We answer customer emails, handle returns and refunds, and help with PayPal and Klarna disputes, including on weekends and holidays.",
+      "Outsourced customer service for Shopify and online stores. We answer customer emails, handle returns and refunds, and help with payment disputes.",
     url: "/",
   },
 };

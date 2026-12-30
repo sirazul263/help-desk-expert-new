@@ -101,7 +101,7 @@ export default function HowItWorksContent() {
     <>
       <PageHero
         label="How It Works"
-        title="From first call to live support,"
+        title="How outsourced support works,"
         titleHighlight="step by step"
         description="A simple start: we talk, agree on a plan, learn your store, and begin answering your customers."
       />

@@ -311,7 +311,7 @@ export default function HomeContent({
             <span className="badge-dot"> </span>For Shopify and online stores
           </div>
           <h1>
-            Customer Support for{" "}
+            Outsourced Customer Service for{" "}
             <em className="not-italic text-brand">Online Stores</em>
           </h1>
           <p>

@@ -1,6 +1,7 @@
 import { auth } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import Link from "next/link";
+import ReplyCount from "./ReplyCount";
 
 export default async function AdminSidebar() {
   const session = await auth();
@@ -93,6 +94,23 @@ export default async function AdminSidebar() {
           </svg>
           <span>Consultations</span>
         </Link>
+        <Link href="/admin/contacts" className="adm-nav-item">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <rect x="3" y="4" width="18" height="16" rx="2" />
+            <line x1="3" y1="10" x2="21" y2="10" />
+            <line x1="3" y1="15" x2="21" y2="15" />
+            <line x1="10" y1="4" x2="10" y2="20" />
+          </svg>
+          <span>Contacts</span>
+          <ReplyCount />
+        </Link>
         <Link href="/admin/google-meet" className="adm-nav-item">
           <svg
             viewBox="0 0 24 24"
@@ -124,6 +142,20 @@ export default async function AdminSidebar() {
             <polyline points="2,4 12,13 22,4" />
           </svg>
           <span>Sent Emails</span>
+        </Link>
+        <Link href="/admin/private-email" className="adm-nav-item">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <rect x="4" y="11" width="16" height="10" rx="2" />
+            <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+          </svg>
+          <span>Private Email</span>
         </Link>
         <Link href="/admin/emails/promotional" className="adm-nav-item">
           <svg

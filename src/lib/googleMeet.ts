@@ -1,11 +1,6 @@
-import {
-  createCipheriv,
-  createDecipheriv,
-  hkdfSync,
-  randomBytes,
-  randomUUID,
-} from "crypto";
+import { randomUUID } from "crypto";
 import { prisma } from "@/lib/prisma";
+import { seal, unseal } from "@/lib/secretBox";
 
 // Must match the redirect address saved in Google Cloud, character for character.
 export const GOOGLE_REDIRECT_URI =
@@ -27,32 +22,8 @@ const ROW = {
 /** An error whose message is safe and useful to show in the admin panel. */
 export class GoogleMeetError extends Error {}
 
-function encryptionKey(): Buffer {
-  const secret = process.env.AUTH_SECRET || process.env.NEXTAUTH_SECRET;
-  if (!secret) throw new Error("AUTH_SECRET is not set");
-  return Buffer.from(hkdfSync("sha256", secret, "", "google-meet", 32));
-}
-
-export function encrypt(text: string): string {
-  const iv = randomBytes(12);
-  const cipher = createCipheriv("aes-256-gcm", encryptionKey(), iv);
-  const data = Buffer.concat([cipher.update(text, "utf8"), cipher.final()]);
-  return Buffer.concat([iv, cipher.getAuthTag(), data]).toString("base64");
-}
-
-export function decrypt(value: string): string {
-  const raw = Buffer.from(value, "base64");
-  const decipher = createDecipheriv(
-    "aes-256-gcm",
-    encryptionKey(),
-    raw.subarray(0, 12),
-  );
-  decipher.setAuthTag(raw.subarray(12, 28));
-  return Buffer.concat([
-    decipher.update(raw.subarray(28)),
-    decipher.final(),
-  ]).toString("utf8");
-}
+const encrypt = (text: string) => seal(text, "google-meet");
+const decrypt = (value: string) => unseal(value, "google-meet");
 
 interface Keys {
   clientId: string;

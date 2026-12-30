@@ -8,15 +8,15 @@ import CtaBand from "@/components/CtaBand";
 const BASE_URL = "https://www.helpdeskxpert.com";
 const PATH = "/shopify-customer-support";
 const DESCRIPTION =
-  "Outsourced customer support for Shopify stores. We answer order, delivery, return and refund questions using your policies, from $799 a month with no setup fee.";
+  "Outsource your Shopify customer service. We answer order, delivery, return and refund questions using your policies, from $799 a month.";
 
 export const metadata: Metadata = {
-  title: "Shopify Customer Support Outsourcing",
+  title: "Outsource Shopify Customer Service",
   description: DESCRIPTION,
   alternates: { canonical: PATH },
   openGraph: {
     images: [{ url: "/img/share-card.png", width: 1200, height: 630 }],
-    title: "Shopify Customer Support Outsourcing | HelpDeskXpert",
+    title: "Outsource Shopify Customer Service | HelpDeskXpert",
     description: DESCRIPTION,
     url: PATH,
   },
@@ -166,8 +166,8 @@ export default function ShopifyCustomerSupportPage() {
 
       <PageHero
         label="Shopify Customer Support"
-        title="Shopify customer support,"
-        titleHighlight="handled for you"
+        title="Outsource your"
+        titleHighlight="Shopify customer service"
         description="We answer your customers' emails and chats about orders, delivery, returns and refunds. You set the rules and keep the final say."
       >
         <div className="flex flex-wrap justify-center gap-4 !mt-8">
