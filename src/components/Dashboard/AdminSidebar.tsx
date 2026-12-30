@@ -111,6 +111,21 @@ export default async function AdminSidebar() {
           <span>Contacts</span>
           <ReplyCount />
         </Link>
+        <Link href="/admin/weekly" className="adm-nav-item">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <line x1="5" y1="20" x2="5" y2="12" />
+            <line x1="12" y1="20" x2="12" y2="4" />
+            <line x1="19" y1="20" x2="19" y2="9" />
+          </svg>
+          <span>Weekly results</span>
+        </Link>
         <Link href="/admin/google-meet" className="adm-nav-item">
           <svg
             viewBox="0 0 24 24"

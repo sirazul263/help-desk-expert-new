@@ -4,11 +4,9 @@ import { auth } from "@/lib/auth";
 import {
   CONTACT_SELECT,
   ensureContactTables,
-  getColumns,
   planImport,
-  syncContacts,
 } from "@/lib/contacts";
-import { getMailboxStatus } from "@/lib/mailbox";
+import { loadContactList } from "@/lib/contactList";
 import { cleanContact, isEmail } from "@/lib/contactTypes";
 
 export async function GET() {
@@ -17,19 +15,7 @@ export async function GET() {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
-  await ensureContactTables();
-  // The list is still worth showing if this step fails.
-  await syncContacts().catch((e) => console.error("Contact sync failed:", e));
-
-  const [contacts, columns, mailbox] = await Promise.all([
-    prisma.contact.findMany({
-      select: CONTACT_SELECT,
-      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-    }),
-    getColumns(),
-    getMailboxStatus(),
-  ]);
-  return NextResponse.json({ contacts, ...columns, mailbox });
+  return NextResponse.json(await loadContactList());
 }
 
 export async function POST(req: NextRequest) {
@@ -85,7 +71,10 @@ export async function DELETE(req: NextRequest) {
   const body = await req.json().catch(() => null);
   const ids: unknown[] = Array.isArray(body?.ids) ? body.ids : [];
   if (!ids.length || !ids.every((id) => typeof id === "string")) {
-    return NextResponse.json({ error: "Choose contacts first." }, { status: 422 });
+    return NextResponse.json(
+      { error: "Choose contacts first." },
+      { status: 422 },
+    );
   }
   const { count } = await prisma.contact.deleteMany({
     where: { id: { in: ids as string[] } },

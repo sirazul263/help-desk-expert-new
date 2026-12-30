@@ -64,10 +64,25 @@ const TABLES = [
   `ALTER TABLE "contacts"
     ADD COLUMN IF NOT EXISTS "scheduled_at" TIMESTAMP(3),
     ADD COLUMN IF NOT EXISTS "schedule_note" TEXT NOT NULL DEFAULT ''`,
+  `CREATE TABLE IF NOT EXISTS "email_templates" (
+    "id" TEXT NOT NULL,
+    "name" TEXT NOT NULL,
+    "subject" TEXT NOT NULL,
+    "text" TEXT NOT NULL,
+    "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT "email_templates_pkey" PRIMARY KEY ("id")
+  )`,
+  `CREATE TABLE IF NOT EXISTS "contact_settings" (
+    "id" TEXT NOT NULL,
+    "follow_up_template_id" TEXT,
+    "follow_up_days" INTEGER NOT NULL DEFAULT 5,
+    CONSTRAINT "contact_settings_pkey" PRIMARY KEY ("id")
+  )`,
+  `ALTER TABLE "contacts" ADD COLUMN IF NOT EXISTS "follow_up_at" TIMESTAMP(3)`,
 ];
 const UP_TO_DATE = `SELECT 1 FROM information_schema.columns
   WHERE table_schema = current_schema()
-    AND table_name = 'contacts' AND column_name = 'schedule_note'`;
+    AND table_name = 'contacts' AND column_name = 'follow_up_at'`;
 
 let ready: Promise<void> | null = null;
 
@@ -97,6 +112,7 @@ export const CONTACT_SELECT = {
   lastContactAt: true,
   newReplyAt: true,
   draftAt: true,
+  followUpAt: true,
   scheduledAt: true,
   scheduleNote: true,
   extra: true,
@@ -137,12 +153,12 @@ export function nextStatus(
 }
 
 /** Picks up emails sent from this panel, bookings and invoices for people on the list. */
-export async function syncContacts(): Promise<void> {
+export async function syncContacts(): Promise<number> {
   const contacts = await prisma.contact.findMany({
     where: { email: { not: null } },
     select: { id: true, email: true, status: true, lastContactAt: true },
   });
-  if (!contacts.length) return;
+  if (!contacts.length) return 0;
   const byEmail = new Map(contacts.map((c) => [c.email as string, c]));
   const emails = [...byEmail.keys()];
 
@@ -200,6 +216,7 @@ export async function syncContacts(): Promise<void> {
     .filter((n) => !seen.has(n.ref))
     .sort((a, b) => a.at.getTime() - b.at.getTime());
 
+  let changed = 0;
   for (const n of news) {
     const c = byEmail.get(n.email.trim().toLowerCase());
     if (!c) continue;
@@ -224,7 +241,9 @@ export async function syncContacts(): Promise<void> {
     ]);
     c.status = status;
     c.lastContactAt = lastContactAt;
+    changed++;
   }
+  return changed;
 }
 
 export type ImportRow = ContactFields & {

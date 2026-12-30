@@ -330,6 +330,7 @@ model Contact {
     draftAt       DateTime? @map("draft_at")
     scheduledAt   DateTime? @map("scheduled_at") // when the draft goes out by itself
     scheduleNote  String    @default("") @map("schedule_note") // why it did not
+    followUpAt    DateTime? @map("follow_up_at") // when a follow-up was written, once only
     importId      String?   @map("import_id")
     createdAt     DateTime  @default(now()) @map("created_at")
     updatedAt     DateTime  @default(now()) @updatedAt @map("updated_at")
@@ -364,4 +365,22 @@ model ContactColumn {
     createdAt DateTime @default(now()) @map("created_at")
 
     @@map("contact_columns")
+}
+
+model EmailTemplate {
+    id        String   @id @default(cuid())
+    name      String
+    subject   String
+    text      String   @db.Text
+    createdAt DateTime @default(now()) @map("created_at")
+
+    @@map("email_templates")
+}
+
+model ContactSetting {
+    id                 String  @id // one row, "contacts"
+    followUpTemplateId String? @map("follow_up_template_id")
+    followUpDays       Int     @default(5) @map("follow_up_days")
+
+    @@map("contact_settings")
 }
