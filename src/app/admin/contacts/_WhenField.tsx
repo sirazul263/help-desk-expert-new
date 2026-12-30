@@ -82,24 +82,27 @@ export default function WhenField({
             }}
           />
         </span>
-        <input
-          className="ct-input ct-when-time"
-          aria-label="Time"
-          autoComplete="off"
-          placeholder="9:00"
-          maxLength={5}
-          value={parts.time}
-          onChange={(e) => change({ time: e.target.value })}
-        />
-        <select
-          className="ct-input ct-when-half"
-          aria-label="AM or PM"
-          value={parts.half}
-          onChange={(e) => change({ half: e.target.value as "AM" | "PM" })}
-        >
-          <option>AM</option>
-          <option>PM</option>
-        </select>
+        <span className="ct-when-clock">
+          {" "}
+          <input
+            className="ct-input ct-when-time"
+            aria-label="Time"
+            autoComplete="off"
+            placeholder="9:00"
+            maxLength={5}
+            value={parts.time}
+            onChange={(e) => change({ time: e.target.value })}
+          />
+          <select
+            className="ct-input ct-when-half"
+            aria-label="AM or PM"
+            value={parts.half}
+            onChange={(e) => change({ half: e.target.value as "AM" | "PM" })}
+          >
+            <option>AM</option>
+            <option>PM</option>
+          </select>
+        </span>
       </div>
       {value ? (
         <p className="ct-sub">

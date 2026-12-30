@@ -2117,9 +2117,16 @@
   gap: 0.5rem;
   margin: 0.3rem 0 0.4rem;
 }
-.ct-when-row .ct-input,
-.ct-when-row .ct-btn {
+.ct-when-row .ct-when-date > *,
+.ct-when-row .ct-when-clock > * {
   margin: 0;
+}
+.ct-when-clock {
+  display: flex;
+  gap: 0.5rem;
+}
+.ct-when-field legend {
+  padding-top: 0.6rem;
 }
 .ct-when-date {
   position: relative;
