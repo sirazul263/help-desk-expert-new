@@ -137,7 +137,9 @@ export default function Contacts({ initial }: { initial: ListData | null }) {
     "import" | "columns" | "schedule" | "templates" | "use" | null
   >(null);
   const [chosen, setChosen] = useState<Set<string>>(new Set());
-  const [confirming, setConfirming] = useState(false);
+  const [confirming, setConfirming] = useState<false | "contacts" | "drafts">(
+    false,
+  );
   const [notice, setNotice] = useState<{ text: string; undo?: string } | null>(
     null,
   );
@@ -355,6 +357,10 @@ export default function Contacts({ initial }: { initial: ListData | null }) {
         r.scheduleNote !== REPLIED_FIRST,
     )
     .map((r) => r.id);
+  // The chosen drafts, or all that are in view when nothing is chosen.
+  const clearable = found
+    .filter((r) => isDraft(r) && (!picked.length || chosen.has(r.id)))
+    .map((r) => r.id);
   const waiting = found
     .filter((r) => chosen.has(r.id) && r.scheduledAt)
     .map((r) => r.id);
@@ -448,6 +454,24 @@ export default function Contacts({ initial }: { initial: ListData | null }) {
     }
   };
 
+  const removeDrafts = async (ids: string[]) => {
+    try {
+      const res = await fetch("/api/admin/contacts/drafts", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ids }),
+      });
+      if (!res.ok) throw new Error();
+      const { deleted } = await res.json();
+      setNotice({ text: `${count(deleted, "draft")} deleted.` });
+      view("all", "");
+      load();
+    } catch {
+      setNotice({ text: "The drafts were not deleted. Please try again." });
+      setConfirming(false);
+    }
+  };
+
   const undoImport = async (importId: string) => {
     try {
       const res = await fetch(
@@ -496,6 +520,29 @@ export default function Contacts({ initial }: { initial: ListData | null }) {
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
+
+  const confirmDrafts = (
+    <>
+      <span>
+        Delete {count(clearable.length, "draft")}? The contacts stay in the
+        list.
+      </span>
+      <button
+        type="button"
+        className="ct-btn ct-danger"
+        onClick={() => removeDrafts(clearable)}
+      >
+        Yes, delete {count(clearable.length, "draft")}
+      </button>
+      <button
+        type="button"
+        className="ct-btn"
+        onClick={() => setConfirming(false)}
+      >
+        No
+      </button>
+    </>
+  );
 
   return (
     <div className="adm-content ct-page">
@@ -678,10 +725,29 @@ export default function Contacts({ initial }: { initial: ListData | null }) {
         {addError}
       </p>
 
+      {filter === "drafts" && !picked.length && clearable.length > 0 && (
+        <div className="ct-active">
+          {confirming === "drafts" ? (
+            confirmDrafts
+          ) : (
+            <button
+              type="button"
+              className="ct-btn"
+              onClick={() => setConfirming("drafts")}
+            >
+              Clear {clearable.length > 1 ? "all " : ""}
+              {count(clearable.length, "draft")}
+            </button>
+          )}
+        </div>
+      )}
+
       {picked.length > 0 && (
         <div className="ct-chosen">
           <span>{num(picked.length)} selected</span>
-          {confirming ? (
+          {confirming === "drafts" ? (
+            confirmDrafts
+          ) : confirming ? (
             <>
               <span>Delete them and their history for good?</span>
               <button
@@ -689,7 +755,7 @@ export default function Contacts({ initial }: { initial: ListData | null }) {
                 className="ct-btn ct-danger"
                 onClick={removeChosen}
               >
-                Yes, delete {num(picked.length)}
+                Yes, delete {count(picked.length, "contact")}
               </button>
               <button
                 type="button"
@@ -725,19 +791,28 @@ export default function Contacts({ initial }: { initial: ListData | null }) {
                   Stop {num(waiting.length)} scheduled
                 </button>
               )}
+              {clearable.length > 0 && (
+                <button
+                  type="button"
+                  className="ct-btn"
+                  onClick={() => setConfirming("drafts")}
+                >
+                  Delete {count(clearable.length, "draft")}
+                </button>
+              )}
               <button
                 type="button"
                 className="ct-btn"
-                onClick={() => setConfirming(true)}
+                onClick={() => setConfirming("contacts")}
               >
-                Delete
+                Delete {count(picked.length, "contact")}
               </button>
               <button
                 type="button"
                 className="ct-btn"
                 onClick={() => setChosen(new Set())}
               >
-                Clear
+                Unselect
               </button>
             </>
           )}
