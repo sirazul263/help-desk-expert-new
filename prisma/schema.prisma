@@ -313,3 +313,38 @@ model PromoCampaignRecipient {
     @@index([campaignId])
     @@map("promo_campaign_recipients")
 }
+
+// These two tables are created by src/lib/contacts.ts the first time the page is opened.
+model Contact {
+    id            String    @id @default(cuid())
+    website       String    @default("")
+    name          String    @default("")
+    email         String?   @unique // lower case
+    phone         String    @default("")
+    status        String    @default("new") // see CONTACT_STATUSES in src/lib/contactTypes.ts
+    lastContactAt DateTime? @map("last_contact_at")
+    importId      String?   @map("import_id")
+    createdAt     DateTime  @default(now()) @map("created_at")
+    updatedAt     DateTime  @default(now()) @updatedAt @map("updated_at")
+
+    events ContactEvent[]
+
+    @@index([status])
+    @@index([importId])
+    @@map("contacts")
+}
+
+model ContactEvent {
+    id        String   @id @default(cuid())
+    contactId String   @map("contact_id")
+    kind      String // status | note
+    text      String   @db.Text
+    auto      Boolean  @default(false)
+    ref       String?  @unique // what an automatic entry came from, so it is only added once
+    at        DateTime @default(now())
+
+    contact Contact @relation(fields: [contactId], references: [id], onDelete: Cascade)
+
+    @@index([contactId])
+    @@map("contact_events")
+}

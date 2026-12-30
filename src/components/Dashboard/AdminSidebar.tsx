@@ -93,6 +93,22 @@ export default async function AdminSidebar() {
           </svg>
           <span>Consultations</span>
         </Link>
+        <Link href="/admin/contacts" className="adm-nav-item">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <rect x="3" y="4" width="18" height="16" rx="2" />
+            <line x1="3" y1="10" x2="21" y2="10" />
+            <line x1="3" y1="15" x2="21" y2="15" />
+            <line x1="10" y1="4" x2="10" y2="20" />
+          </svg>
+          <span>Contacts</span>
+        </Link>
         <Link href="/admin/google-meet" className="adm-nav-item">
           <svg
             viewBox="0 0 24 24"
