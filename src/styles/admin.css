@@ -2148,3 +2148,60 @@
   font: inherit;
   cursor: pointer;
 }
+/* The list scrolls in its own box, with the names of the rows and columns in view. */
+.ct-sheet {
+  max-height: max(340px, calc(100dvh - 150px));
+  overflow: auto;
+  scrollbar-width: auto;
+  scrollbar-color: #8b8e9c #ecedf3;
+}
+.ct-sheet:focus-visible {
+  outline: 3px solid #ff5c35;
+  outline-offset: 2px;
+}
+.ct-sheet table {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+.ct-sheet thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+.ct-sheet .ct-tick,
+.ct-sheet .ct-site {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+}
+.ct-sheet .ct-tick {
+  min-width: 44px;
+}
+.ct-sheet .ct-site {
+  left: 44px;
+  max-width: 260px;
+}
+.ct-sheet td.ct-tick,
+.ct-sheet td.ct-site {
+  background: #fff;
+}
+.ct-sheet thead .ct-tick,
+.ct-sheet thead .ct-site {
+  z-index: 3;
+}
+.ct-site .ct-open {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@media (max-width: 700px) {
+  .ct-sheet .ct-site {
+    max-width: 150px;
+  }
+}
+@media print {
+  .ct-sheet {
+    max-height: none;
+  }
+}
