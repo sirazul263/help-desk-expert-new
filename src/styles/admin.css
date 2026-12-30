@@ -1906,6 +1906,7 @@
   max-height: none;
   margin: 0 0 0 auto;
   overflow-y: auto;
+  scroll-padding-top: 5rem;
   background: #fff;
   border: 0;
   color: var(--color-text);
@@ -1913,12 +1914,29 @@
 .ct-panel::backdrop {
   background: rgba(28, 27, 36, 0.5);
 }
-.ct-panel-head {
+/* Stays in view while the panel scrolls, so Close is always at hand. */
+.ct-panel-bar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
   display: flex;
   gap: 1rem;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
-  padding: 1.1rem 1.25rem;
+  padding: 0.75rem 1.25rem;
+  background: var(--color-mid);
+  border-bottom: 1px solid #d9dde7;
+}
+.ct-panel-bar .ct-h3 {
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.ct-panel-bar .ct-btn {
+  flex: none;
+}
+.ct-panel-head {
+  padding: 0.6rem 1.25rem 1.1rem;
   background: var(--color-mid);
 }
 .ct-panel-head p {

@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useEffect, useRef, useState } from "react";
+import { FormEvent, MouseEvent, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useQueryClient } from "@tanstack/react-query";
 import {
@@ -76,6 +76,7 @@ export default function ContactPanel({
   onDelete: (id: string) => void;
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const pressedOutside = useRef(false);
   const [contact, setContact] = useState<Detail | null>(null);
   const [note, setNote] = useState("");
   const [edit, setEdit] = useState<
@@ -203,6 +204,10 @@ export default function ContactPanel({
       mail.design !== contact.draftDesign);
 
   /** Keeps what was written when the panel is closed or another one opened. */
+  const isOutside = (e: MouseEvent<HTMLDialogElement>) =>
+    e.target === e.currentTarget &&
+    e.clientX < e.currentTarget.getBoundingClientRect().left;
+
   const keepText = () => {
     if (!unsaved) return;
     fetch(url, {
@@ -331,59 +336,19 @@ export default function ContactPanel({
         keepText();
         onClose();
       }}
+      onPointerDown={(e) => {
+        pressedOutside.current = isOutside(e);
+      }}
+      onClick={(e) => {
+        // A half-written note or edit is not saved, so only Close leaves it.
+        if (!pressedOutside.current || !isOutside(e)) return;
+        if (!note.trim() && !edit) dialogRef.current?.close();
+      }}
     >
-      <div className="ct-panel-head">
-        <div>
-          <h3 id="ct-panel-title" className="ct-h3">
-            {contact ? contact.website || contact.email : "Loading…"}
-          </h3>
-          {contact && !edit && (
-            <>
-              {contact.name && <p>{contact.name}</p>}
-              {contact.email && (
-                <p>
-                  <a href={`mailto:${contact.email}`}>{contact.email}</a>
-                </p>
-              )}
-              {contact.phone && (
-                <p>
-                  <a href={`tel:${contact.phone.replace(/[^\d+]/g, "")}`}>
-                    {contact.phone}
-                  </a>
-                </p>
-              )}
-              {contact.website && (
-                <p>
-                  <a
-                    href={`https://${contact.website}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    Open website
-                  </a>
-                </p>
-              )}
-              <p>
-                <button
-                  type="button"
-                  className="ct-link"
-                  onClick={() => {
-                    setError("");
-                    setEdit({
-                      website: contact.website,
-                      name: contact.name,
-                      email: contact.email ?? "",
-                      phone: contact.phone,
-                      extra: contact.extra,
-                    });
-                  }}
-                >
-                  Edit details
-                </button>
-              </p>
-            </>
-          )}
-        </div>
+      <div className="ct-panel-bar">
+        <h3 id="ct-panel-title" className="ct-h3">
+          {contact ? contact.website || contact.email : "Loading…"}
+        </h3>
         <button
           type="button"
           className="ct-btn"
@@ -392,6 +357,53 @@ export default function ContactPanel({
           Close
         </button>
       </div>
+
+      {contact && !edit && (
+        <div className="ct-panel-head">
+          {contact.name && <p>{contact.name}</p>}
+          {contact.email && (
+            <p>
+              <a href={`mailto:${contact.email}`}>{contact.email}</a>
+            </p>
+          )}
+          {contact.phone && (
+            <p>
+              <a href={`tel:${contact.phone.replace(/[^\d+]/g, "")}`}>
+                {contact.phone}
+              </a>
+            </p>
+          )}
+          {contact.website && (
+            <p>
+              <a
+                href={`https://${contact.website}`}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Open website
+              </a>
+            </p>
+          )}
+          <p>
+            <button
+              type="button"
+              className="ct-link"
+              onClick={() => {
+                setError("");
+                setEdit({
+                  website: contact.website,
+                  name: contact.name,
+                  email: contact.email ?? "",
+                  phone: contact.phone,
+                  extra: contact.extra,
+                });
+              }}
+            >
+              Edit details
+            </button>
+          </p>
+        </div>
+      )}
 
       {contact && edit && (
         <form className="ct-edit" onSubmit={saveEdit} noValidate>
