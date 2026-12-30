@@ -1701,7 +1701,8 @@
   font-size: 0.9rem;
   cursor: pointer;
 }
-.ct-filter[aria-pressed="true"] {
+.ct-filter[aria-pressed="true"],
+.ct-filter[aria-current="true"] {
   background: #1a1b24;
   border-color: #1a1b24;
   color: #fff;
@@ -2509,6 +2510,32 @@ td:hover > .ct-cell .ct-pencil,
 }
 .ct-pick {
   margin-bottom: 0.5rem;
+}
+.wk-range {
+  margin: 1rem 0 0.25rem;
+}
+.wk-choices,
+.wk-dates {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.wk-dates {
+  gap: 0.75rem;
+  align-items: flex-end;
+  margin-top: 0.75rem;
+}
+.wk-choices .ct-filter {
+  display: inline-flex;
+  align-items: center;
+}
+.wk-dates .ct-when-date {
+  width: 230px;
+  margin-top: 0.3rem;
+}
+.wk-dates .ct-when-date .ct-input,
+.wk-dates .ct-btn {
+  margin: 0;
 }
 .wk-now {
   display: grid;
