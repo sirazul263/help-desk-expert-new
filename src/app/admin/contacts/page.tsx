@@ -16,15 +16,39 @@ import {
 import ImportDialog from "./_ImportDialog";
 import ColumnsDialog from "./_ColumnsDialog";
 import ContactPanel from "./_ContactPanel";
+import ColumnMenu, { ColumnFilter, describeFilter } from "./_ColumnMenu";
 
 const PAGE = 100;
 const RECHECK_MS = 2 * 60 * 1000;
+const DAY_MS = 24 * 60 * 60 * 1000;
 const EMPTY = { website: "", name: "", email: "", phone: "" };
 
 interface Mailbox {
   connected: boolean;
   email: string | null;
   checkedAt: string | null;
+}
+
+interface HeadColumn {
+  id: string;
+  label: string;
+  kind: "text" | "status" | "date";
+  value: (r: ContactRow) => string;
+}
+
+function passes(col: HeadColumn, f: ColumnFilter, r: ContactRow, now: number) {
+  const v = col.value(r);
+  if (f.period) {
+    if (f.period === "never") return !v;
+    if (!v) return false;
+    const days = (now - Date.parse(v)) / DAY_MS;
+    return f.period === "older" ? days > 30 : days <= Number(f.period);
+  }
+  if (f.has === "filled" && !v) return false;
+  if (f.has === "empty" && v) return false;
+  if (f.text && !v.toLowerCase().includes(f.text.trim().toLowerCase()))
+    return false;
+  return !f.values?.length || f.values.includes(v);
 }
 
 const num = (n: number) => n.toLocaleString("en-GB");
@@ -54,6 +78,12 @@ export default function ContactsPage() {
   const [state, setState] = useState<"loading" | "ready" | "failed">("loading");
   const [filter, setFilter] = useState<ContactStatus | "all">("all");
   const [search, setSearch] = useState("");
+  const [filters, setFilters] = useState<Record<string, ColumnFilter>>({});
+  const [sort, setSort] = useState<{ id: string; dir: "up" | "down" } | null>(
+    null,
+  );
+  // The time the page was opened, for "last 7 days" and the like.
+  const [now] = useState(() => Date.now());
   const [limit, setLimit] = useState(PAGE);
   const [draft, setDraft] = useState(EMPTY);
   const [addError, setAddError] = useState("");
@@ -129,8 +159,42 @@ export default function ContactsPage() {
   );
   const showLast = !hidden.includes("lastContact");
   const q = search.trim().toLowerCase();
-  const found = rows.filter(
+  const heads: HeadColumn[] = [
+    ...shown.map((f) => ({
+      id: f,
+      label: FIELD_LABELS[f],
+      kind: "text" as const,
+      value: (r: ContactRow) => r[f] ?? "",
+    })),
+    ...columns.map((c) => ({
+      id: c.id,
+      label: c.name,
+      kind: "text" as const,
+      value: (r: ContactRow) => r.extra[c.id] ?? "",
+    })),
+    {
+      id: "status",
+      label: "Status",
+      kind: "status",
+      value: (r) => STATUS_LABELS[r.status],
+    },
+    ...(showLast
+      ? [
+          {
+            id: "lastContact",
+            label: "Last contact",
+            kind: "date" as const,
+            value: (r: ContactRow) => r.lastContactAt ?? "",
+          },
+        ]
+      : []),
+  ];
+  // Only columns that can be seen filter the list.
+  const active = heads.filter((h) => describeFilter(filters[h.id] ?? {}));
+  const sorter = heads.find((h) => h.id === sort?.id);
+  const matching = rows.filter(
     (r) =>
+      active.every((h) => passes(h, filters[h.id], r, now)) &&
       (filter === "all" || r.status === filter) &&
       (!q ||
         [
@@ -144,6 +208,23 @@ export default function ContactsPage() {
           .toLowerCase()
           .includes(q)),
   );
+  const found = sorter
+    ? [...matching].sort((x, y) => {
+        const a = sorter.value(x);
+        const b = sorter.value(y);
+        // Empty cells stay at the bottom in both directions.
+        if (!a || !b) return a ? -1 : b ? 1 : 0;
+        const order =
+          sorter.kind === "status"
+            ? CONTACT_STATUSES.indexOf(x.status) -
+              CONTACT_STATUSES.indexOf(y.status)
+            : sorter.kind === "date"
+              ? Date.parse(a) - Date.parse(b)
+              : a.localeCompare(b, "en", { numeric: true, sensitivity: "base" });
+        return sort?.dir === "down" ? -order : order;
+      })
+    : matching;
+  const picked = found.filter((r) => chosen.has(r.id)).map((r) => r.id);
   const visible = found.slice(0, limit);
   const allChosen = found.length > 0 && found.every((r) => chosen.has(r.id));
 
@@ -154,6 +235,11 @@ export default function ContactsPage() {
     // Rows that are out of sight must never be deleted by accident.
     setChosen(new Set());
     setConfirming(false);
+  };
+
+  const setColumnFilter = (id: string, next: ColumnFilter) => {
+    setFilters((prev) => ({ ...prev, [id]: next }));
+    view(filter);
   };
 
   const add = async (e: FormEvent) => {
@@ -179,6 +265,7 @@ export default function ContactsPage() {
       }
       setRows((prev) => [data, ...prev]);
       setDraft(EMPTY);
+      setFilters({});
       view("all", "");
       siteRef.current?.focus();
     } catch {
@@ -189,7 +276,7 @@ export default function ContactsPage() {
   };
 
   const removeChosen = async () => {
-    const ids = [...chosen];
+    const ids = picked;
     try {
       const res = await fetch("/api/admin/contacts", {
         method: "DELETE",
@@ -198,7 +285,7 @@ export default function ContactsPage() {
       });
       if (!res.ok) throw new Error();
       const { removed } = await res.json();
-      setRows((prev) => prev.filter((r) => !chosen.has(r.id)));
+      setRows((prev) => prev.filter((r) => !ids.includes(r.id)));
       setChosen(new Set());
       setNotice({ text: `${count(removed, "contact")} deleted.` });
     } catch {
@@ -411,9 +498,9 @@ export default function ContactsPage() {
         {addError}
       </p>
 
-      {chosen.size > 0 && (
+      {picked.length > 0 && (
         <div className="ct-chosen">
-          <span>{num(chosen.size)} selected</span>
+          <span>{num(picked.length)} selected</span>
           {confirming ? (
             <>
               <span>Delete them and their history for good?</span>
@@ -422,7 +509,7 @@ export default function ContactsPage() {
                 className="ct-btn ct-danger"
                 onClick={removeChosen}
               >
-                Yes, delete {num(chosen.size)}
+                Yes, delete {num(picked.length)}
               </button>
               <button
                 type="button"
@@ -453,6 +540,36 @@ export default function ContactsPage() {
         </div>
       )}
 
+      {active.length > 0 && (
+        <div className="ct-active" aria-live="polite">
+          <span>
+            {num(found.length)} of {num(rows.length)}
+          </span>
+          {active.map((h) => (
+            <button
+              key={h.id}
+              type="button"
+              className="ct-chip"
+              aria-label={`Remove filter ${h.label}: ${describeFilter(filters[h.id])}`}
+              onClick={() => setColumnFilter(h.id, {})}
+            >
+              <b>{h.label}</b> {describeFilter(filters[h.id])}
+              <span aria-hidden="true">×</span>
+            </button>
+          ))}
+          <button
+            type="button"
+            className="ct-link"
+            onClick={() => {
+              setFilters({});
+              view(filter);
+            }}
+          >
+            Clear all
+          </button>
+        </div>
+      )}
+
       <div className="ct-sheet">
         {state === "loading" ? (
           <p className="ct-empty">Loading…</p>
@@ -474,8 +591,6 @@ export default function ContactsPage() {
           <p className="ct-empty">
             No contacts yet. Add one above, or upload an Excel file.
           </p>
-        ) : !found.length ? (
-          <p className="ct-empty">No contacts match.</p>
         ) : (
           <table>
             <thead>
@@ -493,17 +608,47 @@ export default function ContactsPage() {
                     }}
                   />
                 </th>
-                {shown.map((f) => (
-                  <th key={f}>{FIELD_LABELS[f]}</th>
-                ))}
-                {columns.map((c) => (
-                  <th key={c.id}>{c.name}</th>
-                ))}
-                <th>Status</th>
-                {showLast && <th>Last contact</th>}
+                {heads.map((h) => {
+                  const dir = sort?.id === h.id ? sort.dir : null;
+                  return (
+                    <th
+                      key={h.id}
+                      aria-sort={
+                        dir
+                          ? dir === "up"
+                            ? "ascending"
+                            : "descending"
+                          : undefined
+                      }
+                    >
+                      <ColumnMenu
+                        label={h.label}
+                        kind={h.kind}
+                        cells={() =>
+                          h.kind === "status"
+                            ? CONTACT_STATUSES.map((x) => STATUS_LABELS[x])
+                            : rows.map(h.value)
+                        }
+                        filter={filters[h.id] ?? {}}
+                        sort={dir}
+                        onFilter={(next) => setColumnFilter(h.id, next)}
+                        onSort={(next) =>
+                          setSort(next ? { id: h.id, dir: next } : null)
+                        }
+                      />
+                    </th>
+                  );
+                })}
               </tr>
             </thead>
             <tbody>
+              {!found.length && (
+                <tr>
+                  <td colSpan={heads.length + 1} className="ct-empty">
+                    No contacts match.
+                  </td>
+                </tr>
+              )}
               {visible.map((r) => (
                 <tr key={r.id}>
                   <td className="ct-tick">
@@ -573,6 +718,7 @@ export default function ContactsPage() {
               text: `${count(added, "new contact")} added.`,
               undo: importId,
             });
+            setFilters({});
             view("all", "");
             load();
           }}
