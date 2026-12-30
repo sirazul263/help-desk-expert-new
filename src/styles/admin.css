@@ -2169,6 +2169,10 @@
 .ct-event-email_in {
   background: #e4f5ee;
 }
+.ct-note > .ct-event-email_auto {
+  max-height: 240px;
+  overflow-y: auto;
+}
 .ct-event-email_out {
   background: #e8effb;
 }
@@ -2401,6 +2405,10 @@
   color: #1c3f7d;
   font-size: 0.78rem;
   font-weight: 700;
+}
+.ct-auto-tag {
+  background: #e6e8ee;
+  color: #3f4552;
 }
 .ct-cell {
   display: flex;

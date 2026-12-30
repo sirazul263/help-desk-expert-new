@@ -10,8 +10,8 @@ import { getFollowUp, getTemplates } from "@/lib/templateStore";
 /** Everything the contact list shows. Asked for at once, to keep it quick. */
 export async function loadContactList() {
   const load = async () => {
-    const [contacts, columns, templates, followUp, mailbox] = await Promise.all(
-      [
+    const [contacts, columns, templates, followUp, mailbox, automatic] =
+      await Promise.all([
         prisma.contact.findMany({
           select: CONTACT_SELECT,
           orderBy: [{ createdAt: "asc" }, { id: "asc" }],
@@ -20,9 +20,24 @@ export async function loadContactList() {
         getTemplates(),
         getFollowUp(),
         getMailboxStatus(),
-      ],
-    );
-    return { contacts, ...columns, templates, followUp, mailbox };
+        prisma.contactEvent.findMany({
+          where: { kind: "email_auto" },
+          select: { contactId: true, at: true },
+          orderBy: { at: "asc" },
+        }),
+      ]);
+    // The latest one of each contact stays.
+    const autoReplies = new Map(automatic.map((e) => [e.contactId, e.at]));
+    return {
+      contacts: contacts.map((c) => ({
+        ...c,
+        autoReplyAt: autoReplies.get(c.id) ?? null,
+      })),
+      ...columns,
+      templates,
+      followUp,
+      mailbox,
+    };
   };
   try {
     return await load();
