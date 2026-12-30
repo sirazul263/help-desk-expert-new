@@ -1888,6 +1888,10 @@
   margin-top: 0.6rem;
   font-size: 0.92rem;
 }
+.ct-example mark {
+  background: #ffe8a3;
+  color: inherit;
+}
 .ct-counts {
   margin-top: 1rem;
   padding: 0.75rem 1rem;

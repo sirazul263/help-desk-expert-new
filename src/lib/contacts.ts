@@ -1,5 +1,6 @@
 import { randomUUID } from "crypto";
 import { prisma } from "@/lib/prisma";
+import type { DraftChange } from "@/lib/changeText";
 import {
   cleanContact,
   cleanDraft,
@@ -353,6 +354,31 @@ export async function saveDrafts(drafts: Map<string, Draft>) {
         ),
     );
   }
+}
+
+/**
+ * Changes the words of unsent emails and leaves their schedule alone. One that
+ * was edited or sent in the meantime is skipped.
+ */
+export async function rewriteDrafts(changes: DraftChange[]): Promise<number> {
+  let changed = 0;
+  for (let i = 0; i < changes.length; i += 50) {
+    const done = await prisma.$transaction(
+      changes.slice(i, i + 50).map(({ id, was, now }) =>
+        prisma.contact.updateMany({
+          where: {
+            id,
+            draftAt: { not: null },
+            draftSubject: was.subject,
+            draftText: was.text,
+          },
+          data: { draftSubject: now.subject, draftText: now.text },
+        }),
+      ),
+    );
+    for (const { count } of done) changed += count;
+  }
+  return changed;
 }
 
 export async function logStatus(
