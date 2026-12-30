@@ -1,30 +1,43 @@
 "use client";
 
 import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import {
+  CONTACT_FIELDS,
   CONTACT_STATUSES,
+  ContactColumn,
   ContactRow,
   ContactStatus,
   csvCell,
   FIELD_LABELS,
-  CONTACT_FIELDS,
+  Hideable,
   STATUS_LABELS,
 } from "@/lib/contactTypes";
 import ImportDialog from "./_ImportDialog";
+import ColumnsDialog from "./_ColumnsDialog";
 import ContactPanel from "./_ContactPanel";
 
 const PAGE = 100;
+const RECHECK_MS = 2 * 60 * 1000;
 const EMPTY = { website: "", name: "", email: "", phone: "" };
 
-const bn = (n: number) => n.toLocaleString("bn-BD");
+interface Mailbox {
+  connected: boolean;
+  email: string | null;
+  checkedAt: string | null;
+}
+
+const num = (n: number) => n.toLocaleString("en-GB");
+const count = (n: number, word: string) =>
+  `${num(n)} ${word}${n === 1 ? "" : "s"}`;
 
 const sameDay = (a: Date, b: Date) => a.toDateString() === b.toDateString();
 
 function fmtDay(iso: string) {
   const d = new Date(iso);
   const today = new Date();
-  if (sameDay(d, today)) return "আজ";
-  return d.toLocaleDateString("bn-BD", {
+  if (sameDay(d, today)) return "Today";
+  return d.toLocaleDateString("en-GB", {
     day: "numeric",
     month: "short",
     ...(d.getFullYear() === today.getFullYear() ? {} : { year: "numeric" }),
@@ -33,6 +46,11 @@ function fmtDay(iso: string) {
 
 export default function ContactsPage() {
   const [rows, setRows] = useState<ContactRow[]>([]);
+  const [columns, setColumns] = useState<ContactColumn[]>([]);
+  const [hidden, setHidden] = useState<Hideable[]>([]);
+  const [mailbox, setMailbox] = useState<Mailbox | null>(null);
+  const [checking, setChecking] = useState(false);
+  const [mailError, setMailError] = useState("");
   const [state, setState] = useState<"loading" | "ready" | "failed">("loading");
   const [filter, setFilter] = useState<ContactStatus | "all">("all");
   const [search, setSearch] = useState("");
@@ -41,47 +59,108 @@ export default function ContactsPage() {
   const [addError, setAddError] = useState("");
   const [adding, setAdding] = useState(false);
   const [openId, setOpenId] = useState<string | null>(null);
-  const [importing, setImporting] = useState(false);
+  const [dialog, setDialog] = useState<"import" | "columns" | null>(null);
+  const [chosen, setChosen] = useState<Set<string>>(new Set());
+  const [confirming, setConfirming] = useState(false);
   const [notice, setNotice] = useState<{ text: string; undo?: string } | null>(
     null,
   );
   const siteRef = useRef<HTMLInputElement>(null);
+  const syncing = useRef(false);
 
-  const load = useCallback(
-    () =>
-      fetch("/api/admin/contacts")
-        .then((r) => {
-          if (!r.ok) throw new Error(String(r.status));
-          return r.json();
-        })
-        .then((data) => {
-          setRows(data);
-          setState("ready");
-        })
-        .catch(() => setState("failed")),
-    [],
-  );
+  const load = useCallback(async () => {
+    try {
+      const res = await fetch("/api/admin/contacts");
+      if (!res.ok) throw new Error(String(res.status));
+      const data = await res.json();
+      setRows(data.contacts);
+      setColumns(data.columns);
+      setHidden(data.hidden);
+      setMailbox(data.mailbox);
+      setState("ready");
+      return data.mailbox as Mailbox;
+    } catch {
+      setState("failed");
+      return null;
+    }
+  }, []);
 
-  useEffect(() => {
-    load();
+  const checkMail = useCallback(async () => {
+    if (syncing.current) return;
+    syncing.current = true;
+    setChecking(true);
+    setMailError("");
+    try {
+      // A first check can have a lot to read, so it runs in a few rounds.
+      for (let round = 0; round < 10; round++) {
+        const res = await fetch("/api/admin/mailbox/sync", { method: "POST" });
+        const data = await res.json();
+        if (!res.ok) {
+          setMailError(data.error || "Email could not be checked.");
+          break;
+        }
+        setMailbox(data.mailbox);
+        if (data.added) await load();
+        if (!data.more) break;
+      }
+    } catch {
+      setMailError("Email could not be checked. Please try again.");
+    } finally {
+      syncing.current = false;
+      setChecking(false);
+    }
   }, [load]);
 
+  useEffect(() => {
+    const timer = setTimeout(async () => {
+      const box = await load();
+      if (
+        box?.connected &&
+        (!box.checkedAt || Date.now() - Date.parse(box.checkedAt) > RECHECK_MS)
+      ) {
+        checkMail();
+      }
+    });
+    return () => clearTimeout(timer);
+  }, [load, checkMail]);
+
+  const shown = CONTACT_FIELDS.filter(
+    (f) => !(hidden as string[]).includes(f),
+  );
+  const showLast = !hidden.includes("lastContact");
   const q = search.trim().toLowerCase();
   const found = rows.filter(
     (r) =>
       (filter === "all" || r.status === filter) &&
       (!q ||
-        [r.website, r.name, r.email ?? "", r.phone]
+        [
+          r.website,
+          r.name,
+          r.email ?? "",
+          r.phone,
+          ...columns.map((c) => r.extra[c.id] ?? ""),
+        ]
           .join(" ")
           .toLowerCase()
           .includes(q)),
   );
+  const visible = found.slice(0, limit);
+  const allChosen = found.length > 0 && found.every((r) => chosen.has(r.id));
+
+  const view = (next: ContactStatus | "all", text = search) => {
+    setFilter(next);
+    setSearch(text);
+    setLimit(PAGE);
+    // Rows that are out of sight must never be deleted by accident.
+    setChosen(new Set());
+    setConfirming(false);
+  };
 
   const add = async (e: FormEvent) => {
     e.preventDefault();
     if (adding) return;
     if (!draft.website.trim() && !draft.email.trim()) {
-      setAddError("ওয়েবসাইট বা ইমেইল, অন্তত একটা লিখুন।");
+      setAddError("Enter a website or an email.");
       siteRef.current?.focus();
       return;
     }
@@ -95,18 +174,37 @@ export default function ContactsPage() {
       });
       const data = await res.json();
       if (!res.ok) {
-        setAddError(data.error || "যোগ করা যায়নি। আবার চেষ্টা করুন।");
+        setAddError(data.error || "The contact was not added. Try again.");
         return;
       }
       setRows((prev) => [data, ...prev]);
       setDraft(EMPTY);
-      setFilter("all");
-      setSearch("");
+      view("all", "");
       siteRef.current?.focus();
     } catch {
-      setAddError("সংযোগে সমস্যা হয়েছে। আবার চেষ্টা করুন।");
+      setAddError("Connection problem. Please try again.");
     } finally {
       setAdding(false);
+    }
+  };
+
+  const removeChosen = async () => {
+    const ids = [...chosen];
+    try {
+      const res = await fetch("/api/admin/contacts", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ids }),
+      });
+      if (!res.ok) throw new Error();
+      const { removed } = await res.json();
+      setRows((prev) => prev.filter((r) => !chosen.has(r.id)));
+      setChosen(new Set());
+      setNotice({ text: `${count(removed, "contact")} deleted.` });
+    } catch {
+      setNotice({ text: "The contacts were not deleted. Please try again." });
+    } finally {
+      setConfirming(false);
     }
   };
 
@@ -118,11 +216,11 @@ export default function ContactsPage() {
       );
       if (!res.ok) throw new Error();
       const { removed } = await res.json();
-      setNotice({ text: `${bn(removed)}টা কনটাক্ট তালিকা থেকে সরানো হয়েছে।` });
+      setNotice({ text: `${count(removed, "contact")} removed again.` });
       load();
     } catch {
       setNotice({
-        text: "ফেরত নেওয়া যায়নি। আবার চেষ্টা করুন।",
+        text: "The upload could not be undone. Please try again.",
         undo: importId,
       });
     }
@@ -130,17 +228,23 @@ export default function ContactsPage() {
 
   const download = () => {
     const lines = [
-      [...CONTACT_FIELDS.map((f) => FIELD_LABELS[f]), "অবস্থা", "শেষ যোগাযোগ"],
+      [
+        ...CONTACT_FIELDS.map((f) => FIELD_LABELS[f]),
+        ...columns.map((c) => c.name),
+        "Status",
+        "Last contact",
+      ],
       ...found.map((r) => [
         r.website,
         r.name,
         r.email ?? "",
         r.phone,
+        ...columns.map((c) => r.extra[c.id] ?? ""),
         STATUS_LABELS[r.status],
         r.lastContactAt?.slice(0, 10) ?? "",
       ]),
     ];
-    // The mark at the start makes Excel read Bangla correctly.
+    // The mark at the start makes Excel read accented letters correctly.
     const csv =
       "\uFEFF" + lines.map((l) => l.map(csvCell).join(",")).join("\r\n");
     const url = URL.createObjectURL(
@@ -154,32 +258,79 @@ export default function ContactsPage() {
   };
 
   return (
-    <div className="adm-content ct-page" lang="bn">
+    <div className="adm-content ct-page">
       <div className="ct-top">
         <div>
-          <h2 className="ct-title">কনটাক্ট লিস্ট</h2>
+          <h2 className="ct-title">Contacts</h2>
           <p className="ct-sub">
-            {state === "ready" ? `মোট ${bn(rows.length)}টা কনটাক্ট` : "\u00a0"}
+            {state === "ready" ? count(rows.length, "contact") : "\u00a0"}
           </p>
         </div>
         <div className="ct-actions">
           <button
             type="button"
             className="ct-btn"
+            onClick={() => setDialog("columns")}
+          >
+            Columns
+          </button>
+          <button
+            type="button"
+            className="ct-btn"
             onClick={download}
             disabled={!found.length}
           >
-            Excel-এ নামান
+            Download for Excel
           </button>
           <button
             type="button"
             className="ct-btn ct-main"
-            onClick={() => setImporting(true)}
+            onClick={() => setDialog("import")}
           >
-            ফাইল আপলোড
+            Upload file
           </button>
         </div>
       </div>
+
+      {mailbox && (
+        <p className={`ct-mail ${mailbox.connected ? "ct-mail-on" : ""}`}>
+          {mailbox.connected ? (
+            <>
+              <span>
+                <b>{mailbox.email}</b> is connected.{" "}
+                {checking
+                  ? "Checking for new email…"
+                  : mailError ||
+                    (mailbox.checkedAt
+                      ? `Last checked ${new Date(
+                          mailbox.checkedAt,
+                        ).toLocaleTimeString("en-GB", {
+                          hour: "2-digit",
+                          minute: "2-digit",
+                        })}.`
+                      : "")}
+              </span>
+              <button
+                type="button"
+                className="ct-link"
+                disabled={checking}
+                onClick={checkMail}
+              >
+                Check now
+              </button>
+            </>
+          ) : (
+            <>
+              <span>
+                Connect Private Email to send from here and see replies.
+              </span>
+              <Link className="ct-link" href="/admin/private-email">
+                Connect Private Email
+              </Link>
+            </>
+          )}
+        </p>
+      )}
 
       <div aria-live="polite">
         {notice && (
@@ -191,7 +342,7 @@ export default function ContactsPage() {
                 className="ct-link"
                 onClick={() => undoImport(notice.undo as string)}
               >
-                এই আপলোড ফেরত নিন
+                Undo this upload
               </button>
             )}
             <button
@@ -199,7 +350,7 @@ export default function ContactsPage() {
               className="ct-link"
               onClick={() => setNotice(null)}
             >
-              ঠিক আছে
+              OK
             </button>
           </div>
         )}
@@ -212,14 +363,11 @@ export default function ContactsPage() {
             type="button"
             className="ct-filter"
             aria-pressed={filter === s}
-            onClick={() => {
-              setFilter(s);
-              setLimit(PAGE);
-            }}
+            onClick={() => view(s)}
           >
-            {s === "all" ? "সব" : STATUS_LABELS[s]}{" "}
+            {s === "all" ? "All" : STATUS_LABELS[s]}{" "}
             <b>
-              {bn(
+              {num(
                 s === "all"
                   ? rows.length
                   : rows.filter((r) => r.status === s).length,
@@ -232,13 +380,10 @@ export default function ContactsPage() {
       <input
         type="search"
         className="ct-input ct-search"
-        placeholder="সাইট, নাম, ইমেইল বা ফোন খুঁজুন"
-        aria-label="কনটাক্ট খুঁজুন"
+        placeholder="Search website, name, email or phone"
+        aria-label="Search contacts"
         value={search}
-        onChange={(e) => {
-          setSearch(e.target.value);
-          setLimit(PAGE);
-        }}
+        onChange={(e) => view(filter, e.target.value)}
       />
 
       <form className="ct-add" onSubmit={add} noValidate>
@@ -247,7 +392,7 @@ export default function ContactsPage() {
             key={f}
             ref={f === "website" ? siteRef : undefined}
             className="ct-input"
-            placeholder={f === "website" ? "নতুন ওয়েবসাইট" : FIELD_LABELS[f]}
+            placeholder={f === "website" ? "New website" : FIELD_LABELS[f]}
             aria-label={FIELD_LABELS[f]}
             aria-describedby="ct-add-error"
             autoComplete="off"
@@ -259,19 +404,61 @@ export default function ContactsPage() {
           />
         ))}
         <button type="submit" className="ct-btn ct-dark" disabled={adding}>
-          যোগ করুন
+          Add
         </button>
       </form>
       <p id="ct-add-error" className="ct-error" role="alert">
         {addError}
       </p>
 
+      {chosen.size > 0 && (
+        <div className="ct-chosen">
+          <span>{num(chosen.size)} selected</span>
+          {confirming ? (
+            <>
+              <span>Delete them and their history for good?</span>
+              <button
+                type="button"
+                className="ct-btn ct-danger"
+                onClick={removeChosen}
+              >
+                Yes, delete {num(chosen.size)}
+              </button>
+              <button
+                type="button"
+                className="ct-btn"
+                onClick={() => setConfirming(false)}
+              >
+                No
+              </button>
+            </>
+          ) : (
+            <>
+              <button
+                type="button"
+                className="ct-btn"
+                onClick={() => setConfirming(true)}
+              >
+                Delete
+              </button>
+              <button
+                type="button"
+                className="ct-btn"
+                onClick={() => setChosen(new Set())}
+              >
+                Clear
+              </button>
+            </>
+          )}
+        </div>
+      )}
+
       <div className="ct-sheet">
         {state === "loading" ? (
-          <p className="ct-empty">খুলছে…</p>
+          <p className="ct-empty">Loading…</p>
         ) : state === "failed" ? (
           <p className="ct-empty">
-            তালিকা খোলা যায়নি।{" "}
+            The list could not be opened.{" "}
             <button
               type="button"
               className="ct-link"
@@ -280,49 +467,86 @@ export default function ContactsPage() {
                 load();
               }}
             >
-              আবার চেষ্টা করুন
+              Try again
             </button>
           </p>
         ) : !rows.length ? (
           <p className="ct-empty">
-            এখনো কেউ নেই। উপরে একজন যোগ করুন, বা Excel ফাইল আপলোড করুন।
+            No contacts yet. Add one above, or upload an Excel file.
           </p>
         ) : !found.length ? (
-          <p className="ct-empty">এখানে কেউ মেলেনি।</p>
+          <p className="ct-empty">No contacts match.</p>
         ) : (
           <table>
             <thead>
               <tr>
-                {CONTACT_FIELDS.map((f) => (
+                <th className="ct-tick">
+                  <input
+                    type="checkbox"
+                    aria-label={`Select all ${num(found.length)}`}
+                    checked={allChosen}
+                    onChange={() => {
+                      setConfirming(false);
+                      setChosen(
+                        allChosen ? new Set() : new Set(found.map((r) => r.id)),
+                      );
+                    }}
+                  />
+                </th>
+                {shown.map((f) => (
                   <th key={f}>{FIELD_LABELS[f]}</th>
                 ))}
-                <th>অবস্থা</th>
-                <th>শেষ যোগাযোগ</th>
+                {columns.map((c) => (
+                  <th key={c.id}>{c.name}</th>
+                ))}
+                <th>Status</th>
+                {showLast && <th>Last contact</th>}
               </tr>
             </thead>
             <tbody>
-              {found.slice(0, limit).map((r) => (
+              {visible.map((r) => (
                 <tr key={r.id}>
-                  <td>
-                    <button
-                      type="button"
-                      className="ct-open"
-                      onClick={() => setOpenId(r.id)}
-                    >
-                      {r.website || r.email}
-                    </button>
+                  <td className="ct-tick">
+                    <input
+                      type="checkbox"
+                      aria-label={`Select ${r.website || r.email}`}
+                      checked={chosen.has(r.id)}
+                      onChange={() => {
+                        const next = new Set(chosen);
+                        if (!next.delete(r.id)) next.add(r.id);
+                        setChosen(next);
+                        setConfirming(false);
+                      }}
+                    />
                   </td>
-                  <td>{r.name}</td>
-                  <td>{r.email}</td>
-                  <td className="ct-nowrap">{r.phone}</td>
+                  {shown.map((f) => (
+                    <td key={f} className={f === "phone" ? "ct-nowrap" : ""}>
+                      {f === "website" ? (
+                        <button
+                          type="button"
+                          className="ct-open"
+                          onClick={() => setOpenId(r.id)}
+                        >
+                          {r.website || r.email}
+                        </button>
+                      ) : (
+                        r[f]
+                      )}
+                    </td>
+                  ))}
+                  {columns.map((c) => (
+                    <td key={c.id}>{r.extra[c.id]}</td>
+                  ))}
                   <td>
                     <span className={`ct-status ct-${r.status}`}>
                       {STATUS_LABELS[r.status]}
                     </span>
                   </td>
-                  <td className="ct-nowrap">
-                    {r.lastContactAt ? fmtDay(r.lastContactAt) : ""}
-                  </td>
+                  {showLast && (
+                    <td className="ct-nowrap">
+                      {r.lastContactAt ? fmtDay(r.lastContactAt) : ""}
+                    </td>
+                  )}
                 </tr>
               ))}
             </tbody>
@@ -335,29 +559,42 @@ export default function ContactsPage() {
           className="ct-btn ct-more"
           onClick={() => setLimit(limit + PAGE)}
         >
-          আরও দেখান ({bn(found.length - limit)}টা বাকি)
+          Show more ({num(found.length - limit)} left)
         </button>
       )}
 
-      {importing && (
+      {dialog === "import" && (
         <ImportDialog
-          onClose={() => setImporting(false)}
+          columns={columns}
+          onClose={() => setDialog(null)}
           onDone={(added, importId) => {
-            setImporting(false);
+            setDialog(null);
             setNotice({
-              text: `${bn(added)}টা নতুন কনটাক্ট যোগ হয়েছে।`,
+              text: `${count(added, "new contact")} added.`,
               undo: importId,
             });
-            setFilter("all");
-            setSearch("");
+            view("all", "");
             load();
           }}
+        />
+      )}
+      {dialog === "columns" && (
+        <ColumnsDialog
+          columns={columns}
+          hidden={hidden}
+          onChange={(next) => {
+            setColumns(next.columns);
+            setHidden(next.hidden);
+          }}
+          onClose={() => setDialog(null)}
         />
       )}
       {openId && (
         <ContactPanel
           key={openId}
           id={openId}
+          columns={columns}
+          mailbox={mailbox?.connected ? mailbox.email : null}
           onClose={() => setOpenId(null)}
           onChange={(c) =>
             setRows((prev) =>

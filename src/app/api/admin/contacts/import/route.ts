@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import {
   ensureContactTables,
+  getColumns,
   importContacts,
   planImport,
 } from "@/lib/contacts";
@@ -18,13 +19,13 @@ export async function POST(req: NextRequest) {
   const body = await req.json().catch(() => null);
   if (!Array.isArray(body?.rows) || !body.rows.length) {
     return NextResponse.json(
-      { error: "ফাইলে কোনো কনটাক্ট পাওয়া যায়নি।" },
+      { error: "No contacts found in the file." },
       { status: 422 },
     );
   }
   if (body.rows.length > MAX_IMPORT_ROWS) {
     return NextResponse.json(
-      { error: `একবারে সর্বোচ্চ ${MAX_IMPORT_ROWS}টা সারি তোলা যায়।` },
+      { error: `You can upload up to ${MAX_IMPORT_ROWS} rows at a time.` },
       { status: 422 },
     );
   }
@@ -33,6 +34,7 @@ export async function POST(req: NextRequest) {
   const plan = planImport(
     body.rows,
     await prisma.contact.findMany({ select: { email: true, website: true } }),
+    (await getColumns()).columns.map((c) => c.id),
   );
   const counts = {
     add: plan.add.length,

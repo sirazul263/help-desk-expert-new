@@ -1556,9 +1556,7 @@
 .ct-page,
 .ct-dialog,
 .ct-panel {
-  font-family:
-    var(--font-inter), "Nirmala UI", "Noto Sans Bengali", "Hind Siliguri",
-    sans-serif;
+  font-family: var(--font-inter);
   line-height: 1.5;
 }
 .ct-top {
@@ -1986,4 +1984,85 @@
   .ct-map {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+.ct-mail {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  align-items: center;
+  margin-bottom: 1rem;
+  padding: 0.45rem 1rem;
+  background: #fff1ec;
+  border-radius: 8px;
+  font-size: 0.92rem;
+  overflow-wrap: anywhere;
+}
+.ct-mail-on {
+  background: #e4f5ee;
+  color: #07492f;
+}
+.ct-chosen {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: center;
+  margin-bottom: 0.75rem;
+  padding: 0.5rem 1rem;
+  background: #1a1b24;
+  border-radius: 8px;
+  color: #fff;
+  font-size: 0.92rem;
+}
+.ct-sheet .ct-tick {
+  width: 44px;
+  padding: 0;
+  text-align: center;
+}
+.ct-tick input,
+.ct-check input {
+  width: 18px;
+  height: 18px;
+  accent-color: #1a1b24;
+  cursor: pointer;
+}
+.ct-shows {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+}
+.ct-shows .ct-check {
+  min-height: 36px;
+  margin: 0;
+}
+.ct-column {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 0.5rem;
+  align-items: center;
+  margin-bottom: 0.5rem;
+  font-size: 0.92rem;
+}
+.ct-column-new {
+  grid-template-columns: minmax(0, 1fr) auto;
+  margin-top: 1rem;
+}
+.ct-write .ct-input + .ct-input {
+  margin-top: 0.5rem;
+}
+.ct-sent {
+  display: inline-block;
+  margin-left: 0.75rem;
+  color: #0b6b4a;
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+.ct-event strong {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.ct-event-email_in {
+  background: #e4f5ee;
+}
+.ct-event-email_out {
+  background: #e8effb;
 }

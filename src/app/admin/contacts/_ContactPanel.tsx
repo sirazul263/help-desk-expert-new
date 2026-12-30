@@ -1,9 +1,11 @@
 "use client";
 
 import { FormEvent, useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import {
   CONTACT_FIELDS,
   CONTACT_STATUSES,
+  ContactColumn,
   ContactFields,
   ContactRow,
   FIELD_LABELS,
@@ -14,6 +16,7 @@ interface Detail extends ContactRow {
   events: {
     id: string;
     kind: string;
+    subject: string;
     text: string;
     auto: boolean;
     at: string;
@@ -21,20 +24,31 @@ interface Detail extends ContactRow {
 }
 
 const fmtTime = (iso: string) =>
-  new Date(iso).toLocaleString("bn-BD", {
+  new Date(iso).toLocaleString("en-GB", {
     day: "numeric",
     month: "short",
     hour: "numeric",
     minute: "2-digit",
   });
 
+const EVENT_LABELS: Record<string, string> = {
+  email_out: "You sent",
+  email_in: "They replied",
+  note: "Note",
+  status: "Status",
+};
+
 export default function ContactPanel({
   id,
+  columns,
+  mailbox,
   onClose,
   onChange,
   onDelete,
 }: {
   id: string;
+  columns: ContactColumn[];
+  mailbox: string | null;
   onClose: () => void;
   onChange: (c: ContactRow) => void;
   onDelete: (id: string) => void;
@@ -42,7 +56,12 @@ export default function ContactPanel({
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [contact, setContact] = useState<Detail | null>(null);
   const [note, setNote] = useState("");
-  const [edit, setEdit] = useState<ContactFields | null>(null);
+  const [edit, setEdit] = useState<
+    (ContactFields & { extra: Record<string, string> }) | null
+  >(null);
+  const [mail, setMail] = useState({ subject: "", text: "" });
+  const [sending, setSending] = useState(false);
+  const [sent, setSent] = useState(false);
   const [removing, setRemoving] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -52,9 +71,24 @@ export default function ContactPanel({
     dialogRef.current?.showModal();
     fetch(url)
       .then((r) => (r.ok ? r.json() : Promise.reject()))
-      .then(setContact)
-      .catch(() => setError("তথ্য খোলা যায়নি। বন্ধ করে আবার খুলুন।"));
+      .then((c: Detail) => {
+        setContact(c);
+        // Answer the latest email under its own subject.
+        const last = c.events.find((e) => e.kind === "email_in");
+        if (last) {
+          const subject = last.subject.replace(/^(re:\s*)+/i, "");
+          setMail({ subject: `Re: ${subject}`, text: "" });
+        }
+      })
+      .catch(() => setError("The contact could not be opened. Close it and try again."));
   }, [url]);
+
+  const show = (data: Detail) => {
+    setContact(data);
+    const { id, website, name, email, phone, status, lastContactAt, extra } =
+      data;
+    onChange({ id, website, name, email, phone, status, lastContactAt, extra });
+  };
 
   const save = async (body: object): Promise<boolean> => {
     if (busy) return false;
@@ -68,25 +102,58 @@ export default function ContactPanel({
       });
       const data = await res.json();
       if (!res.ok) {
-        setError(data.error || "সেভ হয়নি। আবার চেষ্টা করুন।");
+        setError(data.error || "That was not saved. Please try again.");
         return false;
       }
-      setContact(data);
-      const { id, website, name, email, phone, status, lastContactAt } = data;
-      onChange({ id, website, name, email, phone, status, lastContactAt });
+      show(data);
       return true;
     } catch {
-      setError("সংযোগে সমস্যা হয়েছে। আবার চেষ্টা করুন।");
+      setError("Connection problem. Please try again.");
       return false;
     } finally {
       setBusy(false);
     }
   };
 
+  const sendMail = async (e: FormEvent) => {
+    e.preventDefault();
+    if (busy) return;
+    if (!mail.subject.trim() || !mail.text.trim()) {
+      setError("Write a subject and a message.");
+      return;
+    }
+    setBusy(true);
+    setSending(true);
+    setSent(false);
+    setError("");
+    try {
+      const res = await fetch(`${url}/email`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(mail),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error || "The email was not sent. Please try again.");
+        return;
+      }
+      show(data);
+      setMail({ subject: "", text: "" });
+      setSent(true);
+    } catch {
+      setError(
+        "Connection problem. Check your Sent folder before sending again.",
+      );
+    } finally {
+      setBusy(false);
+      setSending(false);
+    }
+  };
+
   const saveNote = async (e: FormEvent) => {
     e.preventDefault();
     if (!note.trim()) {
-      setError("আগে কিছু লিখুন।");
+      setError("Write something first.");
       return;
     }
     if (await save({ note })) setNote("");
@@ -105,7 +172,7 @@ export default function ContactPanel({
       if (!res.ok) throw new Error();
       onDelete(id);
     } catch {
-      setError("মোছা যায়নি। আবার চেষ্টা করুন।");
+      setError("The contact was not deleted. Please try again.");
       setBusy(false);
     }
   };
@@ -120,7 +187,7 @@ export default function ContactPanel({
       <div className="ct-panel-head">
         <div>
           <h3 id="ct-panel-title" className="ct-h3">
-            {contact ? contact.website || contact.email : "খুলছে…"}
+            {contact ? contact.website || contact.email : "Loading…"}
           </h3>
           {contact && !edit && (
             <>
@@ -144,7 +211,7 @@ export default function ContactPanel({
                     target="_blank"
                     rel="noopener noreferrer"
                   >
-                    ওয়েবসাইট দেখুন
+                    Open website
                   </a>
                 </p>
               )}
@@ -159,10 +226,11 @@ export default function ContactPanel({
                       name: contact.name,
                       email: contact.email ?? "",
                       phone: contact.phone,
+                      extra: contact.extra,
                     });
                   }}
                 >
-                  তথ্য বদলান
+                  Edit details
                 </button>
               </p>
             </>
@@ -173,7 +241,7 @@ export default function ContactPanel({
           className="ct-btn"
           onClick={() => dialogRef.current?.close()}
         >
-          বন্ধ
+          Close
         </button>
       </div>
 
@@ -190,9 +258,25 @@ export default function ContactPanel({
               />
             </label>
           ))}
+          {columns.map((c) => (
+            <label key={c.id} className="ct-label">
+              {c.name}
+              <input
+                className="ct-input"
+                value={edit.extra[c.id] ?? ""}
+                autoComplete="off"
+                onChange={(e) =>
+                  setEdit({
+                    ...edit,
+                    extra: { ...edit.extra, [c.id]: e.target.value },
+                  })
+                }
+              />
+            </label>
+          ))}
           <div className="ct-actions">
             <button type="submit" className="ct-btn ct-dark" disabled={busy}>
-              সেভ করুন
+              Save
             </button>
             <button
               type="button"
@@ -202,7 +286,7 @@ export default function ContactPanel({
                 setError("");
               }}
             >
-              বাতিল
+              Cancel
             </button>
           </div>
         </form>
@@ -211,7 +295,7 @@ export default function ContactPanel({
       {contact && (
         <>
           <div className="ct-set">
-            <p className="ct-label">অবস্থা বদলান</p>
+            <p className="ct-label">Status</p>
             {CONTACT_STATUSES.map((s) => (
               <button
                 key={s}
@@ -226,15 +310,66 @@ export default function ContactPanel({
             ))}
           </div>
 
+          {contact.email &&
+            (mailbox ? (
+              <form className="ct-note ct-write" onSubmit={sendMail}>
+                <label className="ct-label" htmlFor="ct-subject">
+                  Email to {contact.email}
+                </label>
+                <input
+                  id="ct-subject"
+                  className="ct-input"
+                  placeholder="Subject"
+                  maxLength={200}
+                  autoComplete="off"
+                  value={mail.subject}
+                  onChange={(e) => {
+                    setMail({ ...mail, subject: e.target.value });
+                    setError("");
+                    setSent(false);
+                  }}
+                />
+                <textarea
+                  className="ct-input"
+                  aria-label="Message"
+                  placeholder="Message"
+                  rows={6}
+                  value={mail.text}
+                  onChange={(e) => {
+                    setMail({ ...mail, text: e.target.value });
+                    setError("");
+                    setSent(false);
+                  }}
+                />
+                <button
+                  type="submit"
+                  className="ct-btn ct-main"
+                  disabled={busy}
+                >
+                  {sending ? "Sending…" : `Send from ${mailbox}`}
+                </button>
+                <p className="ct-sent" role="status">
+                  {sent && "Email sent."}
+                </p>
+              </form>
+            ) : (
+              <p className="ct-note">
+                <Link className="ct-link" href="/admin/private-email">
+                  Connect Private Email
+                </Link>{" "}
+                to write to them from here.
+              </p>
+            ))}
+
           <form className="ct-note" onSubmit={saveNote}>
             <label className="ct-label" htmlFor="ct-note">
-              নোট
+              Note
             </label>
             <textarea
               id="ct-note"
               className="ct-input"
               rows={3}
-              placeholder="কী কথা হলো, লিখে রাখুন"
+              placeholder="What did you talk about?"
               value={note}
               onChange={(e) => {
                 setNote(e.target.value);
@@ -242,7 +377,7 @@ export default function ContactPanel({
               }}
             />
             <button type="submit" className="ct-btn ct-dark" disabled={busy}>
-              নোট রাখুন
+              Save note
             </button>
           </form>
         </>
@@ -253,37 +388,38 @@ export default function ContactPanel({
 
       {contact && (
         <div className="ct-history">
-          <p className="ct-label">আগের সব</p>
+          <p className="ct-label">History</p>
           {!contact.events.length && (
-            <p className="ct-sub">এখনো কোনো যোগাযোগ হয়নি।</p>
+            <p className="ct-sub">No contact yet.</p>
           )}
           {contact.events.map((e) => (
             <div key={e.id} className={`ct-event ct-event-${e.kind}`}>
               <small>
-                {fmtTime(e.at)}
-                {e.auto && <b> নিজে থেকে</b>}
+                {EVENT_LABELS[e.kind] ?? "Note"}, {fmtTime(e.at)}
+                {e.auto && e.kind === "status" && <b> Automatic</b>}
               </small>
+              {e.subject && <strong>{e.subject}</strong>}
               <p>{e.text}</p>
             </div>
           ))}
           <div className="ct-remove">
             {removing ? (
               <>
-                <span>এই কনটাক্ট আর নোট একেবারে মুছে যাবে।</span>
+                <span>The contact and its history will be gone for good.</span>
                 <button
                   type="button"
                   className="ct-btn ct-danger"
                   disabled={busy}
                   onClick={remove}
                 >
-                  হ্যাঁ, মুছুন
+                  Yes, delete
                 </button>
                 <button
                   type="button"
                   className="ct-btn"
                   onClick={() => setRemoving(false)}
                 >
-                  না
+                  No
                 </button>
               </>
             ) : (
@@ -292,7 +428,7 @@ export default function ContactPanel({
                 className="ct-link"
                 onClick={() => setRemoving(true)}
               >
-                কনটাক্ট মুছুন
+                Delete contact
               </button>
             )}
           </div>

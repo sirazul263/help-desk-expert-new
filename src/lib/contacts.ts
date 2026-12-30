@@ -2,13 +2,16 @@ import { randomUUID } from "crypto";
 import { prisma } from "@/lib/prisma";
 import {
   cleanContact,
+  cleanExtra,
   ContactFields,
   ContactStatus,
+  HIDEABLE,
+  Hideable,
   isEmail,
   STATUS_LABELS,
 } from "@/lib/contactTypes";
 
-// The live build does not run migrations, so the two tables are added here.
+// The live build does not run migrations, so the tables are added here.
 // Every statement only adds something, and does nothing once it is there.
 const TABLES = [
   `CREATE TABLE IF NOT EXISTS "contacts" (
@@ -18,6 +21,7 @@ const TABLES = [
     "email" TEXT,
     "phone" TEXT NOT NULL DEFAULT '',
     "status" TEXT NOT NULL DEFAULT 'new',
+    "extra" JSONB NOT NULL DEFAULT '{}',
     "last_contact_at" TIMESTAMP(3),
     "import_id" TEXT,
     "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -31,6 +35,7 @@ const TABLES = [
     "id" TEXT NOT NULL,
     "contact_id" TEXT NOT NULL,
     "kind" TEXT NOT NULL,
+    "subject" TEXT NOT NULL DEFAULT '',
     "text" TEXT NOT NULL,
     "auto" BOOLEAN NOT NULL DEFAULT false,
     "ref" TEXT,
@@ -41,6 +46,13 @@ const TABLES = [
   )`,
   `CREATE UNIQUE INDEX IF NOT EXISTS "contact_events_ref_key" ON "contact_events"("ref")`,
   `CREATE INDEX IF NOT EXISTS "contact_events_contact_id_idx" ON "contact_events"("contact_id")`,
+  `CREATE TABLE IF NOT EXISTS "contact_columns" (
+    "id" TEXT NOT NULL,
+    "name" TEXT NOT NULL,
+    "hidden" BOOLEAN NOT NULL DEFAULT false,
+    "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT "contact_columns_pkey" PRIMARY KEY ("id")
+  )`,
 ];
 
 let ready: Promise<void> | null = null;
@@ -59,6 +71,31 @@ export function ensureContactTables(): Promise<void> {
   return ready;
 }
 
+export const CONTACT_SELECT = {
+  id: true,
+  website: true,
+  name: true,
+  email: true,
+  phone: true,
+  status: true,
+  lastContactAt: true,
+  extra: true,
+};
+
+export async function getColumns() {
+  const rows = await prisma.contactColumn.findMany({
+    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+  });
+  return {
+    columns: rows
+      .filter((r) => !(r.id in HIDEABLE))
+      .map(({ id, name }) => ({ id, name })),
+    hidden: rows
+      .filter((r) => r.id in HIDEABLE && r.hidden)
+      .map((r) => r.id as Hideable),
+  };
+}
+
 const RANK: Record<ContactStatus, number> = {
   new: 0,
   emailed: 1,
@@ -73,7 +110,7 @@ const RANK: Record<ContactStatus, number> = {
 /** An automatic change never moves a contact backwards or reopens one marked lost by email. */
 export function nextStatus(
   now: ContactStatus,
-  auto: "emailed" | "booked" | "won",
+  auto: "emailed" | "replied" | "booked" | "won",
 ): ContactStatus {
   if (now === "lost" && auto === "emailed") return now;
   return RANK[auto] > RANK[now] ? auto : now;
@@ -122,21 +159,21 @@ export async function syncContacts(): Promise<void> {
       ref: `mail:${m.id}`,
       email: m.to,
       to: "emailed" as const,
-      text: `ইমেইল পাঠানো হয়েছে: ${m.subject}`,
+      text: `Email sent: ${m.subject}`,
       at: m.sentAt,
     })),
     ...bookings.map((b) => ({
       ref: `booking:${b.id}`,
       email: b.email,
       to: "booked" as const,
-      text: `সাইটে কল বুক করেছেন: ${b.date}`,
+      text: `Booked a call on the website for ${b.date}`,
       at: b.createdAt,
     })),
     ...invoices.map((i) => ({
       ref: `invoice:${i.id}`,
       email: i.client.email,
       to: "won" as const,
-      text: `ইনভয়েস বানানো হয়েছে: ${i.num}`,
+      text: `Invoice created: ${i.num}`,
       at: i.createdAt,
     })),
   ]
@@ -170,8 +207,10 @@ export async function syncContacts(): Promise<void> {
   }
 }
 
+export type ImportRow = ContactFields & { extra: Record<string, string> };
+
 export interface ImportPlan {
-  add: ContactFields[];
+  add: ImportRow[];
   existing: number;
   badEmail: number;
   empty: number;
@@ -181,12 +220,16 @@ export interface ImportPlan {
 export function planImport(
   rows: unknown[],
   current: { email: string | null; website: string }[],
+  columnIds: string[] = [],
 ): ImportPlan {
   const emails = new Set(current.map((c) => c.email).filter(Boolean));
   const sites = new Set(current.map((c) => c.website).filter(Boolean));
   const plan: ImportPlan = { add: [], existing: 0, badEmail: 0, empty: 0 };
   for (const raw of rows) {
-    const c = cleanContact(raw);
+    const c = {
+      ...cleanContact(raw),
+      extra: cleanExtra((raw as { extra?: unknown } | null)?.extra, columnIds),
+    };
     if (c.email && !isEmail(c.email)) {
       plan.badEmail++;
       c.email = "";
@@ -206,7 +249,7 @@ export function planImport(
   return plan;
 }
 
-export async function importContacts(add: ContactFields[]) {
+export async function importContacts(add: ImportRow[]) {
   const importId = randomUUID();
   const { count } = await prisma.contact.createMany({
     data: add.map((c) => ({ ...c, email: c.email || null, importId })),

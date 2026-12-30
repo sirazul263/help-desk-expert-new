@@ -14,14 +14,14 @@ export const CONTACT_STATUSES = [
 export type ContactStatus = (typeof CONTACT_STATUSES)[number];
 
 export const STATUS_LABELS: Record<ContactStatus, string> = {
-  new: "নতুন",
-  emailed: "ইমেইল করেছি",
-  called: "ফোন করেছি",
-  replied: "উত্তর এসেছে",
-  talking: "কথা চলছে",
-  booked: "কল বুক",
-  won: "ডিল ডান",
-  lost: "বাদ",
+  new: "New",
+  emailed: "Emailed",
+  called: "Called",
+  replied: "Replied",
+  talking: "In talks",
+  booked: "Call booked",
+  won: "Deal done",
+  lost: "Not interested",
 };
 
 export function isContactStatus(v: unknown): v is ContactStatus {
@@ -36,7 +36,25 @@ export interface ContactRow {
   phone: string;
   status: ContactStatus;
   lastContactAt: string | null;
+  extra: Record<string, string>;
 }
+
+/** A column you added yourself. */
+export interface ContactColumn {
+  id: string;
+  name: string;
+}
+
+/** Built-in columns that can be hidden. */
+export const HIDEABLE = {
+  name: "Name",
+  phone: "Phone",
+  lastContact: "Last contact",
+} as const;
+
+export type Hideable = keyof typeof HIDEABLE;
+
+export const MAX_COLUMNS = 20;
 
 export interface ContactFields {
   website: string;
@@ -46,10 +64,10 @@ export interface ContactFields {
 }
 
 export const FIELD_LABELS: Record<keyof ContactFields, string> = {
-  website: "ওয়েবসাইট",
-  name: "নাম",
-  email: "ইমেইল",
-  phone: "ফোন",
+  website: "Website",
+  name: "Name",
+  email: "Email",
+  phone: "Phone",
 };
 
 export const CONTACT_FIELDS = Object.keys(
@@ -90,6 +108,20 @@ export function cleanContact(raw: unknown): ContactFields {
       .toLowerCase(),
     phone: text(r.phone, 60),
   };
+}
+
+/** Keeps only values for columns that exist. */
+export function cleanExtra(
+  raw: unknown,
+  columnIds: string[],
+): Record<string, string> {
+  const r = (raw && typeof raw === "object" ? raw : {}) as Record<
+    string,
+    unknown
+  >;
+  return Object.fromEntries(
+    columnIds.map((id) => [id, text(r[id], 500)]).filter(([, v]) => v),
+  );
 }
 
 /** Works out which column holds what, from the headings or else from the values. */

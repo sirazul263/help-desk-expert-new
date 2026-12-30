@@ -314,7 +314,7 @@ model PromoCampaignRecipient {
     @@map("promo_campaign_recipients")
 }
 
-// These two tables are created by src/lib/contacts.ts the first time the page is opened.
+// These three tables are created by src/lib/contacts.ts the first time the page is opened.
 model Contact {
     id            String    @id @default(cuid())
     website       String    @default("")
@@ -322,6 +322,7 @@ model Contact {
     email         String?   @unique // lower case
     phone         String    @default("")
     status        String    @default("new") // see CONTACT_STATUSES in src/lib/contactTypes.ts
+    extra         Json      @default("{}") // values of the added columns, by column id
     lastContactAt DateTime? @map("last_contact_at")
     importId      String?   @map("import_id")
     createdAt     DateTime  @default(now()) @map("created_at")
@@ -337,7 +338,8 @@ model Contact {
 model ContactEvent {
     id        String   @id @default(cuid())
     contactId String   @map("contact_id")
-    kind      String // status | note
+    kind      String // status | note | email_out | email_in
+    subject   String   @default("")
     text      String   @db.Text
     auto      Boolean  @default(false)
     ref       String?  @unique // what an automatic entry came from, so it is only added once
@@ -347,4 +349,13 @@ model ContactEvent {
 
     @@index([contactId])
     @@map("contact_events")
+}
+
+model ContactColumn {
+    id        String   @id @default(cuid()) // or the name of a built-in column that is hidden
+    name      String
+    hidden    Boolean  @default(false)
+    createdAt DateTime @default(now()) @map("created_at")
+
+    @@map("contact_columns")
 }

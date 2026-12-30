@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import {
   CONTACT_FIELDS,
+  ContactColumn,
   ContactFields,
   FIELD_LABELS,
   guessColumns,
@@ -22,7 +23,7 @@ interface Counts {
 }
 
 const ALL = "all";
-const bn = (n: number) => n.toLocaleString("bn-BD");
+const num = (n: number) => n.toLocaleString("en-GB");
 const headOf = (s: Sheet) => JSON.stringify(s.rows[0]);
 
 async function readFile(file: File): Promise<Sheet[]> {
@@ -45,9 +46,11 @@ function combine(sheets: Sheet[]): string[][] {
 }
 
 export default function ImportDialog({
+  columns: added,
   onClose,
   onDone,
 }: {
+  columns: ContactColumn[];
   onClose: () => void;
   onDone: (added: number, importId: string) => void;
 }) {
@@ -59,6 +62,8 @@ export default function ImportDialog({
     number
   > | null>(null);
   const [hasHeader, setHasHeader] = useState(true);
+  // Other columns in the file that should come along, by position.
+  const [extras, setExtras] = useState<Set<number>>(new Set());
   const [pasted, setPasted] = useState("");
   const [counts, setCounts] = useState<Counts | null>(null);
   const [busy, setBusy] = useState(false);
@@ -78,15 +83,27 @@ export default function ImportDialog({
 
   const reset = () => {
     setSheets([]);
+    setExtras(new Set());
     setColumns(null);
     setCounts(null);
     setError("");
   };
 
+  const match = (name: string) =>
+    added.find((c) => c.name.toLowerCase() === name.trim().toLowerCase());
+
+  /** Columns in the file that have the same name as one already added. */
+  const known = (rows: string[][], header: boolean) =>
+    new Set(
+      header
+        ? rows[0].flatMap((name, i) => (match(name) ? [i] : []))
+        : [],
+    );
+
   const start = (found: Sheet[]) => {
     const usable = found.filter((s) => s.rows.length);
     if (!usable.length) {
-      setError("এখানে কোনো তথ্য পাওয়া যায়নি।");
+      setError("Nothing was found here.");
       return;
     }
     const same = usable.every((s) => headOf(s) === headOf(usable[0]));
@@ -96,6 +113,7 @@ export default function ImportDialog({
     setSheets(usable);
     setColumns(guess.columns);
     setHasHeader(guess.hasHeader);
+    setExtras(known(usable[0].rows, guess.hasHeader));
     setCounts(null);
     setError("");
   };
@@ -104,50 +122,86 @@ export default function ImportDialog({
     if (!file) return;
     reset();
     if (!/\.(xlsx|csv|tsv|txt)$/i.test(file.name)) {
-      setError("Excel (.xlsx) বা CSV ফাইল দিন।");
+      setError("Choose an Excel (.xlsx) or CSV file.");
       return;
     }
     setBusy(true);
     try {
       start(await readFile(file));
     } catch {
-      setError("ফাইলটা পড়া যায়নি। Excel থেকে আবার .xlsx হিসেবে সেভ করে দিন।");
+      setError("The file could not be read. Save it again from Excel as .xlsx.");
     } finally {
       setBusy(false);
     }
   };
 
-  const records = () => {
+  const records = (ids: Map<number, string>) => {
     if (!columns) return [];
-    return table.slice(hasHeader ? 1 : 0).map((r) =>
-      Object.fromEntries(CONTACT_FIELDS.map((f) => [f, r[columns[f]] ?? ""])),
-    );
+    return table.slice(hasHeader ? 1 : 0).map((r) => ({
+      ...Object.fromEntries(
+        CONTACT_FIELDS.map((f) => [f, r[columns[f]] ?? ""]),
+      ),
+      extra: Object.fromEntries(
+        [...ids].map(([i, id]) => [id, r[i] ?? ""]),
+      ),
+    }));
+  };
+
+  /** Finds or creates the added column for each chosen file column. */
+  const columnIds = async () => {
+    const ids = new Map<number, string>();
+    for (const i of others.filter((x) => extras.has(x))) {
+      const name = columnName(i);
+      let id = match(name)?.id;
+      if (!id) {
+        const res = await fetch("/api/admin/contacts/columns", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(`${name}: ${data.error}`);
+        id = data.id as string;
+      }
+      ids.set(i, id);
+    }
+    return ids;
   };
 
   const send = async (check: boolean) => {
     if (!columns || busy) return;
     if (columns.email < 0 && columns.website < 0) {
-      setError("ওয়েবসাইট বা ইমেইল কোন কলামে আছে, সেটা বেছে দিন।");
+      setError("Choose the column that holds the website or the email.");
       return;
     }
     setBusy(true);
     setError("");
+    let ids = new Map<number, string>();
+    if (!check) {
+      try {
+        ids = await columnIds();
+      } catch (e) {
+        setError((e as Error).message);
+        setBusy(false);
+        return;
+      }
+    }
     try {
       const res = await fetch("/api/admin/contacts/import", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ rows: records(), check }),
+        body: JSON.stringify({ rows: records(ids), check }),
       });
       const data = await res.json();
       if (!res.ok) {
-        setError(data.error || "আপলোড করা যায়নি। আবার চেষ্টা করুন।");
+        setError(data.error || "The upload did not work. Please try again.");
         return;
       }
       if (check || !data.importId) setCounts(data);
       else onDone(data.add, data.importId);
     } catch {
       setError(
-        "সংযোগে সমস্যা হয়েছে। তালিকাটা দেখে নিয়ে আবার চেষ্টা করুন।",
+        "Connection problem. Check the list before trying again.",
       );
     } finally {
       setBusy(false);
@@ -156,7 +210,10 @@ export default function ImportDialog({
 
   const width = Math.max(0, ...table.slice(0, 50).map((r) => r.length));
   const columnName = (i: number) =>
-    (hasHeader && table[0]?.[i]?.trim()) || `কলাম ${bn(i + 1)}`;
+    (hasHeader && table[0]?.[i]?.trim().slice(0, 40)) || `Column ${i + 1}`;
+  const others = Array.from({ length: width }, (_, i) => i).filter(
+    (i) => columns && !Object.values(columns).includes(i),
+  );
 
   return (
     <dialog
@@ -167,7 +224,7 @@ export default function ImportDialog({
       onClose={onClose}
     >
       <h3 id="ct-import-title" className="ct-h3">
-        কনটাক্ট আপলোড
+        Upload contacts
       </h3>
 
       {!sheets.length ? (
@@ -182,11 +239,11 @@ export default function ImportDialog({
                 e.target.value = "";
               }}
             />
-            <strong>{busy ? "পড়া হচ্ছে…" : "Excel বা CSV ফাইল বেছে নিন"}</strong>
-            <span>ওয়েবসাইট, নাম, ইমেইল আর ফোন যেকোনো ক্রমে থাকতে পারে</span>
+            <strong>{busy ? "Reading…" : "Choose an Excel or CSV file"}</strong>
+            <span>The columns can be in any order</span>
           </label>
           <label className="ct-label" htmlFor="ct-paste">
-            অথবা Excel থেকে কপি করে এখানে পেস্ট করুন
+            Or copy cells from Excel and paste them here
           </label>
           <textarea
             id="ct-paste"
@@ -205,7 +262,7 @@ export default function ImportDialog({
             {sheets.length > 1 && (
               <>
                 <label className="ct-label" htmlFor="ct-sheet">
-                  কোন শিট?
+                  Which sheet?
                 </label>
                 <select
                   id="ct-sheet"
@@ -220,12 +277,18 @@ export default function ImportDialog({
                     setPick(next);
                     setColumns(guess.columns);
                     setHasHeader(guess.hasHeader);
+                    setExtras(
+                      known(
+                        sheets[next === ALL ? 0 : Number(next)].rows,
+                        guess.hasHeader,
+                      ),
+                    );
                     setCounts(null);
                   }}
                 >
                   {together && hasHeader && (
                     <option value={ALL}>
-                      সব শিট একসঙ্গে ({bn(sheets.length)}টা)
+                      All {num(sheets.length)} sheets together
                     </option>
                   )}
                   {sheets.map((s, i) => (
@@ -236,7 +299,7 @@ export default function ImportDialog({
                 </select>
               </>
             )}
-            <p className="ct-label">কোন কলামে কী আছে, মিলিয়ে নিন</p>
+            <p className="ct-label">Check which column holds what</p>
             <div className="ct-map">
               {CONTACT_FIELDS.map((f) => (
                 <label key={f}>
@@ -251,7 +314,7 @@ export default function ImportDialog({
                       setError("");
                     }}
                   >
-                    <option value={-1}>নেই</option>
+                    <option value={-1}>Not in this file</option>
                     {Array.from({ length: width }, (_, i) => (
                       <option key={i} value={i}>
                         {columnName(i)}
@@ -264,6 +327,31 @@ export default function ImportDialog({
                 </label>
               ))}
             </div>
+            {others.length > 0 && (
+              <>
+                <p className="ct-label">
+                  Other columns in the file. Tick the ones to keep
+                </p>
+                <div className="ct-shows">
+                  {others.map((i) => (
+                    <label key={i} className="ct-check">
+                      <input
+                        type="checkbox"
+                        checked={extras.has(i)}
+                        disabled={busy}
+                        onChange={() => {
+                          const next = new Set(extras);
+                          if (!next.delete(i)) next.add(i);
+                          setExtras(next);
+                          setError("");
+                        }}
+                      />
+                      {columnName(i)}
+                    </label>
+                  ))}
+                </div>
+              </>
+            )}
             <label className="ct-check">
               <input
                 type="checkbox"
@@ -274,7 +362,7 @@ export default function ImportDialog({
                   setCounts(null);
                 }}
               />
-              প্রথম সারিতে কলামের নাম আছে
+              The first row holds the column names
             </label>
           </>
         )
@@ -284,19 +372,19 @@ export default function ImportDialog({
         {counts && (
           <ul className="ct-counts">
             <li>
-              <b>{bn(counts.add)}</b> নতুন, যোগ হবে
+              <b>{num(counts.add)}</b> new, will be added
             </li>
             <li>
-              <b>{bn(counts.existing)}</b> আগেই আছে, বাদ যাবে
+              <b>{num(counts.existing)}</b> already on the list, will be skipped
             </li>
             {counts.badEmail > 0 && (
               <li>
-                <b>{bn(counts.badEmail)}</b> ইমেইল ভুল, ইমেইল ছাড়া যোগ হবে
+                <b>{num(counts.badEmail)}</b> with a wrong email, added without it
               </li>
             )}
             {counts.empty > 0 && (
               <li>
-                <b>{bn(counts.empty)}</b> সাইট বা ইমেইল নেই, বাদ যাবে
+                <b>{num(counts.empty)}</b> without a website or email, will be skipped
               </li>
             )}
           </ul>
@@ -315,7 +403,7 @@ export default function ImportDialog({
             sheets.length ? reset() : dialogRef.current?.close()
           }
         >
-          {sheets.length ? "অন্য ফাইল" : "বন্ধ"}
+          {sheets.length ? "Use another file" : "Close"}
         </button>
         {!sheets.length ? (
           <button
@@ -324,7 +412,7 @@ export default function ImportDialog({
             disabled={busy || !pasted.trim()}
             onClick={() => start([{ name: "paste", rows: parseTable(pasted) }])}
           >
-            এগিয়ে যান
+            Continue
           </button>
         ) : counts ? (
           <button
@@ -333,7 +421,7 @@ export default function ImportDialog({
             disabled={busy || !counts.add}
             onClick={() => send(false)}
           >
-            {busy ? "তোলা হচ্ছে…" : `${bn(counts.add)}টা যোগ করুন`}
+            {busy ? "Adding…" : `Add ${num(counts.add)}`}
           </button>
         ) : (
           <button
@@ -342,7 +430,7 @@ export default function ImportDialog({
             disabled={busy}
             onClick={() => send(true)}
           >
-            {busy ? "গোনা হচ্ছে…" : "হিসাব দেখুন"}
+            {busy ? "Counting…" : "Check the file"}
           </button>
         )}
       </div>

@@ -141,6 +141,20 @@ export default async function AdminSidebar() {
           </svg>
           <span>Sent Emails</span>
         </Link>
+        <Link href="/admin/private-email" className="adm-nav-item">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <rect x="4" y="11" width="16" height="10" rx="2" />
+            <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+          </svg>
+          <span>Private Email</span>
+        </Link>
         <Link href="/admin/emails/promotional" className="adm-nav-item">
           <svg
             viewBox="0 0 24 24"

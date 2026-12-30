@@ -1,8 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
-import { logStatus } from "@/lib/contacts";
-import { cleanContact, isContactStatus, isEmail } from "@/lib/contactTypes";
+import { getColumns, logStatus } from "@/lib/contacts";
+import {
+  cleanContact,
+  cleanExtra,
+  isContactStatus,
+  isEmail,
+} from "@/lib/contactTypes";
 
 type Context = { params: Promise<{ id: string }> };
 
@@ -26,7 +31,7 @@ export async function GET(_req: NextRequest, { params }: Context) {
   const contact = await load((await params).id);
   return contact
     ? NextResponse.json(contact)
-    : NextResponse.json({ error: "কনটাক্টটা পাওয়া যায়নি।" }, { status: 404 });
+    : NextResponse.json({ error: "Contact not found." }, { status: 404 });
 }
 
 export async function PATCH(req: NextRequest, { params }: Context) {
@@ -36,7 +41,7 @@ export async function PATCH(req: NextRequest, { params }: Context) {
 
   if (!(await prisma.contact.findUnique({ where: { id } }))) {
     return NextResponse.json(
-      { error: "কনটাক্টটা পাওয়া যায়নি।" },
+      { error: "Contact not found." },
       { status: 404 },
     );
   }
@@ -55,13 +60,13 @@ export async function PATCH(req: NextRequest, { params }: Context) {
     const details = cleanContact(body.details);
     if (!details.email && !details.website) {
       return NextResponse.json(
-        { error: "ওয়েবসাইট বা ইমেইল, অন্তত একটা লিখুন।" },
+        { error: "Enter a website or an email." },
         { status: 422 },
       );
     }
     if (details.email && !isEmail(details.email)) {
       return NextResponse.json(
-        { error: "ইমেইল ঠিকানাটা ঠিক নেই।" },
+        { error: "That email address doesn't look right." },
         { status: 422 },
       );
     }
@@ -72,13 +77,21 @@ export async function PATCH(req: NextRequest, { params }: Context) {
       }));
     if (taken) {
       return NextResponse.json(
-        { error: "এই ইমেইল আরেকটা কনটাক্টে আছে।" },
+        { error: "Another contact has this email." },
         { status: 409 },
       );
     }
+    const { columns } = await getColumns();
     await prisma.contact.update({
       where: { id },
-      data: { ...details, email: details.email || null },
+      data: {
+        ...details,
+        email: details.email || null,
+        extra: cleanExtra(
+          body.details.extra,
+          columns.map((c) => c.id),
+        ),
+      },
     });
   } else {
     return NextResponse.json({ error: "Nothing to change" }, { status: 422 });
