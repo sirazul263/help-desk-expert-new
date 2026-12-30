@@ -41,10 +41,19 @@ interface Mailbox {
 }
 
 type View =
-  ContactStatus | "all" | "unread" | "drafts" | "scheduled" | "undelivered";
+  | ContactStatus
+  | "all"
+  | "unread"
+  | "automatic"
+  | "drafts"
+  | "scheduled"
+  | "undelivered";
 
 const hasFailed = (r: ContactRow) =>
   Boolean(r.scheduleNote && r.scheduleNote !== REPLIED_FIRST);
+/** Only their system has answered so far, not a person. */
+const isAutomatic = (r: ContactRow) =>
+  Boolean(r.autoReplyAt && r.status === "emailed" && !r.undeliveredAt);
 const isDraft = (r: ContactRow) => Boolean(r.draftAt && !r.scheduledAt);
 
 interface HeadColumn {
@@ -265,9 +274,11 @@ export default function Contacts({ initial }: { initial: ListData | null }) {
               ? r.scheduledAt
               : filter === "undelivered"
                 ? r.undeliveredAt
-                : r.status === filter &&
-                  // An email that came back is not waiting for a reply.
-                  !(filter === "emailed" && r.undeliveredAt))) &&
+                : filter === "automatic"
+                  ? isAutomatic(r)
+                  : r.status === filter &&
+                    // An email that came back is not waiting for a reply.
+                    !(filter === "emailed" && r.undeliveredAt))) &&
       (!q ||
         [
           r.website,
@@ -708,6 +719,7 @@ export default function Contacts({ initial }: { initial: ListData | null }) {
           [
             "all",
             "unread",
+            "automatic",
             "drafts",
             "scheduled",
             "undelivered",
@@ -727,32 +739,36 @@ export default function Contacts({ initial }: { initial: ListData | null }) {
               ? "All"
               : s === "unread"
                 ? "New replies"
-                : s === "drafts"
-                  ? "Drafts ready"
-                  : s === "scheduled"
-                    ? "Scheduled"
-                    : s === "undelivered"
-                      ? "Undelivered"
-                      : s === "emailed"
-                        ? "Emailed, no reply"
-                        : STATUS_LABELS[s]}{" "}
+                : s === "automatic"
+                  ? "Automatic replies"
+                  : s === "drafts"
+                    ? "Drafts ready"
+                    : s === "scheduled"
+                      ? "Scheduled"
+                      : s === "undelivered"
+                        ? "Undelivered"
+                        : s === "emailed"
+                          ? "Emailed, no reply"
+                          : STATUS_LABELS[s]}{" "}
             <b>
               {num(
                 s === "all"
                   ? rows.length
                   : s === "unread"
                     ? unread
-                    : s === "drafts"
-                      ? drafts.length
-                      : s === "scheduled"
-                        ? rows.filter((r) => r.scheduledAt).length
-                        : s === "undelivered"
-                          ? rows.filter((r) => r.undeliveredAt).length
-                          : s === "emailed"
-                            ? rows.filter(
-                                (r) => r.status === s && !r.undeliveredAt,
-                              ).length
-                            : rows.filter((r) => r.status === s).length,
+                    : s === "automatic"
+                      ? rows.filter(isAutomatic).length
+                      : s === "drafts"
+                        ? drafts.length
+                        : s === "scheduled"
+                          ? rows.filter((r) => r.scheduledAt).length
+                          : s === "undelivered"
+                            ? rows.filter((r) => r.undeliveredAt).length
+                            : s === "emailed"
+                              ? rows.filter(
+                                  (r) => r.status === s && !r.undeliveredAt,
+                                ).length
+                              : rows.filter((r) => r.status === s).length,
               )}
             </b>
           </button>
@@ -1093,6 +1109,14 @@ export default function Contacts({ initial }: { initial: ListData | null }) {
                                 : r.followUpAt === r.draftAt
                                   ? "Follow-up ready"
                                   : "Draft ready"}
+                            </span>
+                          )}
+                          {isAutomatic(r) && (
+                            <span
+                              className="ct-draft-tag ct-auto-tag"
+                              title="Sent by their system, not by a person"
+                            >
+                              Automatic reply
                             </span>
                           )}
                           {r.scheduledAt && (

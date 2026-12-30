@@ -53,6 +53,10 @@ interface Steps {
   from: "back" | "next" | null;
 }
 
+/** Emails made from a web page are often full of empty lines. */
+const tidy = (text: string) =>
+  text.replace(/\n[^\S\n]*(?:\n[^\S\n]*){2,}/g, "\n\n").trim();
+
 const EMPTY_MAIL: Draft = { subject: "", text: "", design: false };
 
 const EVENT_LABELS: Record<string, string> = {
@@ -165,6 +169,7 @@ export default function ContactPanel({
   // Shown first, as long as it has not been answered.
   const lastMail = contact?.events.find((e) => e.kind.startsWith("email_"));
   const waiting = lastMail?.kind === "email_in" ? lastMail : null;
+  const automatic = lastMail?.kind === "email_auto" ? lastMail : null;
 
   const show = (data: Detail) => {
     setContact(data);
@@ -557,7 +562,26 @@ export default function ContactPanel({
               <div className="ct-event ct-event-email_in">
                 <small>{fmtTime(waiting.at)}</small>
                 {waiting.subject && <strong>{waiting.subject}</strong>}
-                <p>{waiting.text}</p>
+                <p>{tidy(waiting.text)}</p>
+              </div>
+            </section>
+          )}
+
+          {automatic && (
+            <section className="ct-note">
+              <p className="ct-label">Automatic reply</p>
+              <p className="ct-sub">
+                Their system sent this by itself. You do not have to answer it.
+              </p>
+              <div
+                className="ct-event ct-event-email_auto"
+                tabIndex={0}
+                role="group"
+                aria-label="Automatic reply"
+              >
+                <small>{fmtTime(automatic.at)}</small>
+                {automatic.subject && <strong>{automatic.subject}</strong>}
+                <p>{tidy(automatic.text)}</p>
               </div>
             </section>
           )}
@@ -785,7 +809,7 @@ export default function ContactPanel({
                 {e.auto && e.kind === "status" && <b> Automatic</b>}
               </small>
               {e.subject && <strong>{e.subject}</strong>}
-              <p>{e.text}</p>
+              <p>{tidy(e.text)}</p>
             </div>
           ))}
           <div className="ct-remove">

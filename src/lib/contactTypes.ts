@@ -38,6 +38,8 @@ export interface ContactRow {
   lastContactAt: string | null;
   /** When their latest email came, until it is opened or answered. */
   newReplyAt: string | null;
+  /** When their system last answered by itself. Only the list knows this. */
+  autoReplyAt?: string | null;
   /** When an email was written for them that has not been sent yet. */
   draftAt: string | null;
   /** When an email to this address came back, and why. */
