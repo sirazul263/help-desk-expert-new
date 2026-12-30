@@ -2,6 +2,8 @@
 
 import { FormEvent, useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { useQueryClient } from "@tanstack/react-query";
+import { MAIL_EVENT } from "@/components/Dashboard/useAdminAlerts";
 import {
   CONTACT_FIELDS,
   CONTACT_STATUSES,
@@ -65,29 +67,71 @@ export default function ContactPanel({
   const [removing, setRemoving] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const queryClient = useQueryClient();
+  const changed = useRef(onChange);
   const url = `/api/admin/contacts/${id}`;
 
   useEffect(() => {
+    changed.current = onChange;
+  });
+
+  useEffect(() => {
     dialogRef.current?.showModal();
-    fetch(url)
-      .then((r) => (r.ok ? r.json() : Promise.reject()))
-      .then((c: Detail) => {
+    const open = async (first: boolean) => {
+      try {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error();
+        const c: Detail = await res.json();
         setContact(c);
         // Answer the latest email under its own subject.
         const last = c.events.find((e) => e.kind === "email_in");
-        if (last) {
+        if (first && last) {
           const subject = last.subject.replace(/^(re:\s*)+/i, "");
           setMail({ subject: `Re: ${subject}`, text: "" });
         }
-      })
-      .catch(() => setError("The contact could not be opened. Close it and try again."));
-  }, [url]);
+        if (!c.newReplyAt) return;
+        const seen = await fetch(url, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ read: c.newReplyAt }),
+        });
+        if (!seen.ok) return;
+        const { events, ...row }: Detail = await seen.json();
+        void events;
+        changed.current(row);
+        queryClient.invalidateQueries({ queryKey: ["notifications"] });
+      } catch {
+        if (first)
+          setError("The contact could not be opened. Close it and try again.");
+      }
+    };
+    open(true);
+    const arrived = (e: Event) => {
+      if ((e as CustomEvent).detail.added) open(false);
+    };
+    window.addEventListener(MAIL_EVENT, arrived);
+    return () => window.removeEventListener(MAIL_EVENT, arrived);
+  }, [url, queryClient]);
+
+  // Shown first, as long as it has not been answered.
+  const lastMail = contact?.events.find((e) => e.kind.startsWith("email_"));
+  const waiting = lastMail?.kind === "email_in" ? lastMail : null;
 
   const show = (data: Detail) => {
     setContact(data);
     const { id, website, name, email, phone, status, lastContactAt, extra } =
       data;
-    onChange({ id, website, name, email, phone, status, lastContactAt, extra });
+    onChange({
+      id,
+      website,
+      name,
+      email,
+      phone,
+      status,
+      lastContactAt,
+      newReplyAt: data.newReplyAt,
+      extra,
+    });
   };
 
   const save = async (body: object): Promise<boolean> => {
@@ -138,6 +182,7 @@ export default function ContactPanel({
         return;
       }
       show(data);
+      queryClient.invalidateQueries({ queryKey: ["notifications"] });
       setMail({ subject: "", text: "" });
       setSent(true);
     } catch {
@@ -310,6 +355,17 @@ export default function ContactPanel({
             ))}
           </div>
 
+          {waiting && (
+            <section className="ct-note">
+              <p className="ct-label">Their latest email</p>
+              <div className="ct-event ct-event-email_in">
+                <small>{fmtTime(waiting.at)}</small>
+                {waiting.subject && <strong>{waiting.subject}</strong>}
+                <p>{waiting.text}</p>
+              </div>
+            </section>
+          )}
+
           {contact.email &&
             (mailbox ? (
               <form className="ct-note ct-write" onSubmit={sendMail}>
@@ -389,9 +445,7 @@ export default function ContactPanel({
       {contact && (
         <div className="ct-history">
           <p className="ct-label">History</p>
-          {!contact.events.length && (
-            <p className="ct-sub">No contact yet.</p>
-          )}
+          {!contact.events.length && <p className="ct-sub">No contact yet.</p>}
           {contact.events.map((e) => (
             <div key={e.id} className={`ct-event ct-event-${e.kind}`}>
               <small>

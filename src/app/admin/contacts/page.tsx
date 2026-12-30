@@ -1,7 +1,17 @@
 "use client";
 
-import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
+import {
+  FormEvent,
+  useCallback,
+  Suspense,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import Link from "next/link";
+import { useQueryClient } from "@tanstack/react-query";
+import { useRouter, useSearchParams } from "next/navigation";
+import { MAIL_EVENT } from "@/components/Dashboard/useAdminAlerts";
 import {
   CONTACT_FIELDS,
   CONTACT_STATUSES,
@@ -19,7 +29,6 @@ import ContactPanel from "./_ContactPanel";
 import ColumnMenu, { ColumnFilter, describeFilter } from "./_ColumnMenu";
 
 const PAGE = 100;
-const RECHECK_MS = 2 * 60 * 1000;
 const DAY_MS = 24 * 60 * 60 * 1000;
 const EMPTY = { website: "", name: "", email: "", phone: "" };
 
@@ -28,6 +37,8 @@ interface Mailbox {
   email: string | null;
   checkedAt: string | null;
 }
+
+type View = ContactStatus | "all" | "unread";
 
 interface HeadColumn {
   id: string;
@@ -68,7 +79,7 @@ function fmtDay(iso: string) {
   });
 }
 
-export default function ContactsPage() {
+function Contacts() {
   const [rows, setRows] = useState<ContactRow[]>([]);
   const [columns, setColumns] = useState<ContactColumn[]>([]);
   const [hidden, setHidden] = useState<Hideable[]>([]);
@@ -76,7 +87,7 @@ export default function ContactsPage() {
   const [checking, setChecking] = useState(false);
   const [mailError, setMailError] = useState("");
   const [state, setState] = useState<"loading" | "ready" | "failed">("loading");
-  const [filter, setFilter] = useState<ContactStatus | "all">("all");
+  const [filter, setFilter] = useState<View>("all");
   const [search, setSearch] = useState("");
   const [filters, setFilters] = useState<Record<string, ColumnFilter>>({});
   const [sort, setSort] = useState<{ id: string; dir: "up" | "down" } | null>(
@@ -88,7 +99,15 @@ export default function ContactsPage() {
   const [draft, setDraft] = useState(EMPTY);
   const [addError, setAddError] = useState("");
   const [adding, setAdding] = useState(false);
-  const [openId, setOpenId] = useState<string | null>(null);
+  const [chosenId, setOpenId] = useState<string | null>(null);
+  // A new reply in the bell opens the page with its contact.
+  const router = useRouter();
+  const linkedId = useSearchParams().get("open");
+  const openId = chosenId ?? linkedId;
+  const closePanel = () => {
+    setOpenId(null);
+    if (linkedId) router.replace("/admin/contacts", { scroll: false });
+  };
   const [dialog, setDialog] = useState<"import" | "columns" | null>(null);
   const [chosen, setChosen] = useState<Set<string>>(new Set());
   const [confirming, setConfirming] = useState(false);
@@ -96,6 +115,7 @@ export default function ContactsPage() {
     null,
   );
   const siteRef = useRef<HTMLInputElement>(null);
+  const queryClient = useQueryClient();
   const sheetRef = useRef<HTMLDivElement>(null);
   const syncing = useRef(false);
 
@@ -131,7 +151,10 @@ export default function ContactsPage() {
           break;
         }
         setMailbox(data.mailbox);
-        if (data.added) await load();
+        if (data.added) {
+          await load();
+          queryClient.invalidateQueries({ queryKey: ["notifications"] });
+        }
         if (!data.more) break;
       }
     } catch {
@@ -140,24 +163,25 @@ export default function ContactsPage() {
       syncing.current = false;
       setChecking(false);
     }
-  }, [load]);
+  }, [load, queryClient]);
 
   useEffect(() => {
-    const timer = setTimeout(async () => {
-      const box = await load();
-      if (
-        box?.connected &&
-        (!box.checkedAt || Date.now() - Date.parse(box.checkedAt) > RECHECK_MS)
-      ) {
-        checkMail();
-      }
-    });
-    return () => clearTimeout(timer);
-  }, [load, checkMail]);
+    const timer = setTimeout(load);
+    // The bar at the top checks for email on every admin page.
+    const arrived = (e: Event) => {
+      const { added, mailbox } = (e as CustomEvent).detail;
+      setMailbox(mailbox);
+      setMailError("");
+      if (added) load();
+    };
+    window.addEventListener(MAIL_EVENT, arrived);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener(MAIL_EVENT, arrived);
+    };
+  }, [load]);
 
-  const shown = CONTACT_FIELDS.filter(
-    (f) => !(hidden as string[]).includes(f),
-  );
+  const shown = CONTACT_FIELDS.filter((f) => !(hidden as string[]).includes(f));
   const showLast = !hidden.includes("lastContact");
   const q = search.trim().toLowerCase();
   const heads: HeadColumn[] = [
@@ -196,7 +220,8 @@ export default function ContactsPage() {
   const matching = rows.filter(
     (r) =>
       active.every((h) => passes(h, filters[h.id], r, now)) &&
-      (filter === "all" || r.status === filter) &&
+      (filter === "all" ||
+        (filter === "unread" ? r.newReplyAt : r.status === filter)) &&
       (!q ||
         [
           r.website,
@@ -221,15 +246,26 @@ export default function ContactsPage() {
               CONTACT_STATUSES.indexOf(y.status)
             : sorter.kind === "date"
               ? Date.parse(a) - Date.parse(b)
-              : a.localeCompare(b, "en", { numeric: true, sensitivity: "base" });
+              : a.localeCompare(b, "en", {
+                  numeric: true,
+                  sensitivity: "base",
+                });
         return sort?.dir === "down" ? -order : order;
       })
-    : matching;
+    : [
+        ...matching
+          .filter((r) => r.newReplyAt)
+          .sort((x, y) =>
+            (y.newReplyAt ?? "").localeCompare(x.newReplyAt ?? ""),
+          ),
+        ...matching.filter((r) => !r.newReplyAt),
+      ];
   const picked = found.filter((r) => chosen.has(r.id)).map((r) => r.id);
+  const unread = rows.filter((r) => r.newReplyAt).length;
   const visible = found.slice(0, limit);
   const allChosen = found.length > 0 && found.every((r) => chosen.has(r.id));
 
-  const view = (next: ContactStatus | "all", text = search) => {
+  const view = (next: View, text = search) => {
     setFilter(next);
     setSearch(text);
     setLimit(PAGE);
@@ -446,20 +482,28 @@ export default function ContactsPage() {
       </div>
 
       <div className="ct-filters">
-        {(["all", ...CONTACT_STATUSES] as const).map((s) => (
+        {(["all", "unread", ...CONTACT_STATUSES] as const).map((s) => (
           <button
             key={s}
             type="button"
-            className="ct-filter"
+            className={`ct-filter ${
+              s === "unread" && unread ? "ct-filter-new" : ""
+            }`}
             aria-pressed={filter === s}
             onClick={() => view(s)}
           >
-            {s === "all" ? "All" : STATUS_LABELS[s]}{" "}
+            {s === "all"
+              ? "All"
+              : s === "unread"
+                ? "New replies"
+                : STATUS_LABELS[s]}{" "}
             <b>
               {num(
                 s === "all"
                   ? rows.length
-                  : rows.filter((r) => r.status === s).length,
+                  : s === "unread"
+                    ? unread
+                    : rows.filter((r) => r.status === s).length,
               )}
             </b>
           </button>
@@ -669,7 +713,7 @@ export default function ContactsPage() {
                 </tr>
               )}
               {visible.map((r) => (
-                <tr key={r.id}>
+                <tr key={r.id} className={r.newReplyAt ? "ct-unread" : ""}>
                   <td className="ct-tick">
                     <input
                       type="checkbox"
@@ -684,22 +728,30 @@ export default function ContactsPage() {
                     />
                   </td>
                   {shown.map((f) => (
-                    <td key={f} className={
+                    <td
+                      key={f}
+                      className={
                         f === "website"
                           ? "ct-site"
                           : f === "phone"
                             ? "ct-nowrap"
                             : ""
-                      }>
+                      }
+                    >
                       {f === "website" ? (
-                        <button
-                          type="button"
-                          className="ct-open"
-                          title={r.website || r.email || undefined}
-                          onClick={() => setOpenId(r.id)}
-                        >
-                          {r.website || r.email}
-                        </button>
+                        <>
+                          <button
+                            type="button"
+                            className="ct-open"
+                            title={r.website || r.email || undefined}
+                            onClick={() => setOpenId(r.id)}
+                          >
+                            {r.website || r.email}
+                          </button>
+                          {r.newReplyAt && (
+                            <span className="ct-reply-tag">New reply</span>
+                          )}
+                        </>
                       ) : (
                         r[f]
                       )}
@@ -767,7 +819,7 @@ export default function ContactsPage() {
           id={openId}
           columns={columns}
           mailbox={mailbox?.connected ? mailbox.email : null}
-          onClose={() => setOpenId(null)}
+          onClose={closePanel}
           onChange={(c) =>
             setRows((prev) =>
               prev.map((r) => (r.id === c.id ? { ...r, ...c } : r)),
@@ -775,10 +827,19 @@ export default function ContactsPage() {
           }
           onDelete={(id) => {
             setRows((prev) => prev.filter((r) => r.id !== id));
-            setOpenId(null);
+            closePanel();
           }}
         />
       )}
     </div>
+  );
+}
+
+// The build needs this around anything that reads the page address.
+export default function ContactsPage() {
+  return (
+    <Suspense>
+      <Contacts />
+    </Suspense>
   );
 }

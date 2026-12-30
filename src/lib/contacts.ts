@@ -53,12 +53,19 @@ const TABLES = [
     "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT "contact_columns_pkey" PRIMARY KEY ("id")
   )`,
+  // Keep the newest change last: finding it means everything above is there.
+  `ALTER TABLE "contacts" ADD COLUMN IF NOT EXISTS "new_reply_at" TIMESTAMP(3)`,
 ];
+const UP_TO_DATE = `SELECT 1 FROM information_schema.columns
+  WHERE table_schema = current_schema()
+    AND table_name = 'contacts' AND column_name = 'new_reply_at'`;
 
 let ready: Promise<void> | null = null;
 
 export function ensureContactTables(): Promise<void> {
   ready ??= (async () => {
+    const there = await prisma.$queryRawUnsafe<unknown[]>(UP_TO_DATE);
+    if (there.length) return;
     const run = async () => {
       for (const sql of TABLES) await prisma.$executeRawUnsafe(sql);
     };
@@ -79,6 +86,7 @@ export const CONTACT_SELECT = {
   phone: true,
   status: true,
   lastContactAt: true,
+  newReplyAt: true,
   extra: true,
 };
 

@@ -324,6 +324,7 @@ model Contact {
     status        String    @default("new") // see CONTACT_STATUSES in src/lib/contactTypes.ts
     extra         Json      @default("{}") // values of the added columns, by column id
     lastContactAt DateTime? @map("last_contact_at")
+    newReplyAt    DateTime? @map("new_reply_at") // their latest email, until it is opened or answered
     importId      String?   @map("import_id")
     createdAt     DateTime  @default(now()) @map("created_at")
     updatedAt     DateTime  @default(now()) @updatedAt @map("updated_at")

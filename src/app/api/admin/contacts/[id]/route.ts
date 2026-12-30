@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
-import { getColumns, logStatus } from "@/lib/contacts";
+import { ensureContactTables, getColumns, logStatus } from "@/lib/contacts";
 import {
   cleanContact,
   cleanExtra,
@@ -28,6 +28,7 @@ const load = (id: string) =>
 
 export async function GET(_req: NextRequest, { params }: Context) {
   if (!(await isAdmin())) return forbidden();
+  await ensureContactTables();
   const contact = await load((await params).id);
   return contact
     ? NextResponse.json(contact)
@@ -38,6 +39,7 @@ export async function PATCH(req: NextRequest, { params }: Context) {
   if (!(await isAdmin())) return forbidden();
   const { id } = await params;
   const body = await req.json().catch(() => null);
+  await ensureContactTables();
 
   if (!(await prisma.contact.findUnique({ where: { id } }))) {
     return NextResponse.json(
@@ -46,7 +48,14 @@ export async function PATCH(req: NextRequest, { params }: Context) {
     );
   }
 
-  if (isContactStatus(body?.status)) {
+  const read = typeof body?.read === "string" ? new Date(body.read) : null;
+  if (read && !isNaN(read.getTime())) {
+    // A reply that came in after the page was opened stays new.
+    await prisma.contact.updateMany({
+      where: { id, newReplyAt: { lte: read } },
+      data: { newReplyAt: null },
+    });
+  } else if (isContactStatus(body?.status)) {
     await logStatus(id, body.status);
   } else if (typeof body?.note === "string" && body.note.trim()) {
     await prisma.contactEvent.create({

@@ -1,6 +1,7 @@
 import { auth } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import Link from "next/link";
+import ReplyCount from "./ReplyCount";
 
 export default async function AdminSidebar() {
   const session = await auth();
@@ -108,6 +109,7 @@ export default async function AdminSidebar() {
             <line x1="10" y1="4" x2="10" y2="20" />
           </svg>
           <span>Contacts</span>
+          <ReplyCount />
         </Link>
         <Link href="/admin/google-meet" className="adm-nav-item">
           <svg

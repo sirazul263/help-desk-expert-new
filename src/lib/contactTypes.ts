@@ -36,6 +36,8 @@ export interface ContactRow {
   phone: string;
   status: ContactStatus;
   lastContactAt: string | null;
+  /** When their latest email came, until it is opened or answered. */
+  newReplyAt: string | null;
   extra: Record<string, string>;
 }
 
