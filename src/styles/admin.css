@@ -2105,6 +2105,44 @@
 .ct-write .ct-input + .ct-input {
   margin-top: 0.5rem;
 }
+.ct-when-field {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.ct-when-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.3rem 0 0.4rem;
+}
+.ct-when-row .ct-input,
+.ct-when-row .ct-btn {
+  margin: 0;
+}
+.ct-when-date {
+  position: relative;
+  display: flex;
+  flex: 1 1 200px;
+  gap: 0.4rem;
+}
+/* Only there to open the browser's calendar under the button. */
+.ct-when-picker {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 1px;
+  height: 1px;
+  border: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+.ct-when-row .ct-when-time,
+.ct-when-row .ct-when-half {
+  flex: 0 0 84px;
+  width: 84px;
+}
 .ct-sent {
   display: inline-block;
   margin-left: 0.75rem;

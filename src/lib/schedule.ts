@@ -34,28 +34,80 @@ const PLACES = [
 export function clientClocks(at: Date): string {
   return PLACES.map(
     ([place, timeZone]) =>
-      `${place} ${at.toLocaleString("en-GB", {
+      `${place} ${at.toLocaleDateString("en-GB", {
         timeZone,
         weekday: "short",
-        hour: "2-digit",
-        minute: "2-digit",
-      })}`,
+      })} ${fmtClock(at, timeZone)}`,
   ).join(", ");
 }
 
-export const fmtSchedule = (at: Date | string) =>
-  new Date(at).toLocaleString("en-GB", {
-    weekday: "short",
-    day: "numeric",
-    month: "short",
-    hour: "2-digit",
+/** Like "9:00 PM". */
+export const fmtClock = (at: Date | string, timeZone?: string) =>
+  new Date(at).toLocaleTimeString("en-US", {
+    timeZone,
+    hour: "numeric",
     minute: "2-digit",
   });
+
+/** Like "05/01/2027", with the day first. */
+export const fmtDate = (at: Date | string) =>
+  new Date(at).toLocaleDateString("en-GB", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+  });
+
+/** Like "Tue 05/01/2027". */
+export const fmtDay = (at: Date | string) =>
+  `${new Date(at).toLocaleDateString("en-GB", { weekday: "short" })} ${fmtDate(at)}`;
+
+export const fmtSchedule = (at: Date | string) =>
+  `${fmtDay(at)}, ${fmtClock(at)}`;
 
 /** The value a date and time box expects. */
 export function toInput(at: Date): string {
   const local = new Date(at.getTime() - at.getTimezoneOffset() * 60_000);
   return local.toISOString().slice(0, 16);
+}
+
+export interface WhenParts {
+  /** As typed, DD/MM/YYYY. */
+  date: string;
+  /** As typed, like 9:00. */
+  time: string;
+  half: "AM" | "PM";
+}
+
+/** "2027-01-05T21:00" as the parts that are shown. */
+export function splitWhen(value: string): WhenParts {
+  const m = /^(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d)/.exec(value);
+  if (!m) return { date: "", time: "", half: "PM" };
+  const hour = Number(m[4]);
+  return {
+    date: `${m[3]}/${m[2]}/${m[1]}`,
+    time: `${hour % 12 || 12}:${m[5]}`,
+    half: hour < 12 ? "AM" : "PM",
+  };
+}
+
+/** The other way round, or "" if there is no such date or time. */
+export function joinWhen({ date, time, half }: WhenParts): string {
+  const d = /^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})$/.exec(date.trim());
+  const t = /^(\d{1,2})(?:[:.](\d\d))?$/.exec(time.trim());
+  if (!d || !t) return "";
+  const [day, month, year] = [Number(d[1]), Number(d[2]), Number(d[3])];
+  const [hour, minute] = [Number(t[1]), Number(t[2] ?? 0)];
+  if (hour < 1 || hour > 12 || minute > 59) return "";
+  const at = new Date(
+    year,
+    month - 1,
+    day,
+    (hour % 12) + (half === "PM" ? 12 : 0),
+    minute,
+  );
+  // 31/02 would become a day in March.
+  if (at.getDate() !== day || at.getMonth() !== month - 1) return "";
+  return toInput(at);
 }
 
 /** Tomorrow at 16:00, or Monday if tomorrow is in the weekend. */
