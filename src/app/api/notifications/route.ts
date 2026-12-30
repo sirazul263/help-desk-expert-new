@@ -1,6 +1,37 @@
 import { prisma } from "@/lib/prisma";
+import { auth } from "@/lib/auth";
+import { ensureContactTables } from "@/lib/contacts";
+
+/** Emails from contacts that nobody has opened yet, newest first. */
+async function newReplies() {
+  await ensureContactTables();
+  const rows = await prisma.contact.findMany({
+    where: { newReplyAt: { not: null } },
+    orderBy: { newReplyAt: "desc" },
+    take: 50,
+    select: {
+      id: true,
+      name: true,
+      website: true,
+      email: true,
+      newReplyAt: true,
+    },
+  });
+  return rows.map((r) => ({
+    id: `reply-${r.id}-${r.newReplyAt?.getTime()}`,
+    type: "reply",
+    text: `New reply from ${r.name || r.website || r.email}`,
+    url: `/admin/contacts?open=${r.id}`,
+    createdAt: r.newReplyAt,
+  }));
+}
 
 export async function GET() {
+  const session = await auth();
+  if (session?.user?.role !== "ADMIN") {
+    return Response.json({ error: "Forbidden" }, { status: 403 });
+  }
+
   try {
     const latestUsers = await prisma.user.findMany({
       where: {},
@@ -13,6 +44,12 @@ export async function GET() {
       orderBy: { createdAt: "desc" },
       take: 5,
       select: { id: true, num: true, status: true, createdAt: true },
+    });
+
+    // The rest of the list is still worth showing if this step fails.
+    const replies = await newReplies().catch((e) => {
+      console.error("New replies could not be loaded:", e);
+      return [];
     });
 
     const notifications = [
@@ -32,10 +69,10 @@ export async function GET() {
       })),
     ].slice(0, 8);
 
-    return new Response(JSON.stringify({ notifications }), {
+    return new Response(JSON.stringify({ notifications, replies }), {
       headers: { "Content-Type": "application/json" },
     });
-  } catch (err) {
+  } catch {
     return new Response(
       JSON.stringify({ error: "Failed to load notifications" }),
       { status: 500 },

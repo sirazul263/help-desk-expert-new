@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
+import { ensureContactTables } from "@/lib/contacts";
 import { MailboxError, sendToContact } from "@/lib/mailbox";
 
 export const maxDuration = 60;
@@ -29,6 +30,7 @@ export async function POST(
     );
   }
 
+  await ensureContactTables();
   const contact = await prisma.contact.findUnique({ where: { id } });
   if (!contact?.email) {
     return NextResponse.json(

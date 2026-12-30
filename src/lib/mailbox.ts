@@ -16,6 +16,8 @@ const SMTP = { host: "mail.privateemail.com", port: 465, secure: true };
 const LABEL = "private-email";
 const DAY = 24 * 60 * 60 * 1000;
 const FIRST_SYNC_DAYS = 60;
+// Older mail that turns up with a newly added contact is not news.
+const NEW_REPLY_DAYS = 7;
 const MAX_LISTED = 1000;
 const MAX_READ = 40;
 
@@ -209,6 +211,7 @@ export async function sendToContact(
         data: {
           status: nextStatus(contact.status as ContactStatus, "emailed"),
           lastContactAt: at,
+          newReplyAt: null,
         },
       }),
     ]);
@@ -273,6 +276,7 @@ export async function syncMailbox(): Promise<{ added: number; more: boolean }> {
       email: true,
       status: true,
       lastContactAt: true,
+      newReplyAt: true,
       createdAt: true,
     },
   });
@@ -383,7 +387,21 @@ export async function syncMailbox(): Promise<{ added: number; more: boolean }> {
             );
       const lastContactAt =
         c.lastContactAt && c.lastContactAt > n.at ? c.lastContactAt : n.at;
-      await prisma.$transaction([
+      let newReplyAt = c.newReplyAt;
+      if (!n.incoming) {
+        if (newReplyAt && newReplyAt <= n.at) newReplyAt = null;
+      } else if (
+        !automatic &&
+        n.at.getTime() > startedAt - NEW_REPLY_DAYS * DAY
+      ) {
+        const answer = await prisma.contactEvent.findFirst({
+          where: { contactId: c.id, kind: "email_out" },
+          orderBy: { at: "desc" },
+          select: { at: true },
+        });
+        if (!answer || answer.at < n.at) newReplyAt = n.at;
+      }
+      const saving = prisma.$transaction([
         prisma.contactEvent.create({
           data: {
             contactId: c.id,
@@ -397,9 +415,17 @@ export async function syncMailbox(): Promise<{ added: number; more: boolean }> {
         }),
         prisma.contact.update({
           where: { id: c.id },
-          data: { status, lastContactAt },
+          data: { status, lastContactAt, newReplyAt },
         }),
       ]);
+      try {
+        await saving;
+      } catch (e) {
+        // Another check, running at the same time, has just saved this email.
+        if ((e as { code?: string }).code === "P2002") continue;
+        throw e;
+      }
+      c.newReplyAt = newReplyAt;
       c.status = status;
       c.lastContactAt = lastContactAt;
       added++;
