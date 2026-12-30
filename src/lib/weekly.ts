@@ -4,6 +4,7 @@ import { STATUS_LABELS } from "@/lib/contactTypes";
 export interface Week {
   start: Date;
   emails: number;
+  undelivered: number;
   replies: number;
   calls: number;
   deals: number;
@@ -26,6 +27,7 @@ export async function getWeeks(count = 8): Promise<Week[]> {
   const weeks = Array.from({ length: count }, (_, i) => ({
     start: new Date(first - i * 7 * DAY),
     emails: 0,
+    undelivered: 0,
     replied: new Set<string>(),
     calls: 0,
     won: new Set<string>(),
@@ -50,6 +52,7 @@ export async function getWeeks(count = 8): Promise<Week[]> {
     const week = weekOf(e.at);
     if (!week) continue;
     if (e.kind === "email_out") week.emails++;
+    if (e.kind === "bounce") week.undelivered++;
     if (e.kind === "email_in") week.replied.add(e.contactId);
     if (
       e.kind === "status" &&
@@ -65,6 +68,7 @@ export async function getWeeks(count = 8): Promise<Week[]> {
   return weeks.map((w) => ({
     start: w.start,
     emails: w.emails,
+    undelivered: w.undelivered,
     replies: w.replied.size,
     calls: w.calls,
     deals: w.won.size,

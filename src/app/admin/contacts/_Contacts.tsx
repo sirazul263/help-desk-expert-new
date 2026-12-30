@@ -38,7 +38,8 @@ interface Mailbox {
   checkedAt: string | null;
 }
 
-type View = ContactStatus | "all" | "unread" | "drafts" | "scheduled";
+type View =
+  ContactStatus | "all" | "unread" | "drafts" | "scheduled" | "undelivered";
 
 const hasFailed = (r: ContactRow) =>
   Boolean(r.scheduleNote && r.scheduleNote !== REPLIED_FIRST);
@@ -258,7 +259,11 @@ export default function Contacts({ initial }: { initial: ListData | null }) {
             ? isDraft(r)
             : filter === "scheduled"
               ? r.scheduledAt
-              : r.status === filter)) &&
+              : filter === "undelivered"
+                ? r.undeliveredAt
+                : r.status === filter &&
+                  // An email that came back is not waiting for a reply.
+                  !(filter === "emailed" && r.undeliveredAt))) &&
       (!q ||
         [
           r.website,
@@ -338,6 +343,8 @@ export default function Contacts({ initial }: { initial: ListData | null }) {
                 email: data.email,
                 phone: data.phone,
                 extra: data.extra,
+                undeliveredAt: data.undeliveredAt,
+                undeliveredNote: data.undeliveredNote,
               }
             : x,
         ),
@@ -354,6 +361,7 @@ export default function Contacts({ initial }: { initial: ListData | null }) {
         r.email &&
         isDraft(r) &&
         !r.newReplyAt &&
+        !r.undeliveredAt &&
         r.scheduleNote !== REPLIED_FIRST,
     )
     .map((r) => r.id);
@@ -652,7 +660,14 @@ export default function Contacts({ initial }: { initial: ListData | null }) {
 
       <div className="ct-filters">
         {(
-          ["all", "unread", "drafts", "scheduled", ...CONTACT_STATUSES] as const
+          [
+            "all",
+            "unread",
+            "drafts",
+            "scheduled",
+            "undelivered",
+            ...CONTACT_STATUSES,
+          ] as const
         ).map((s) => (
           <button
             key={s}
@@ -671,9 +686,11 @@ export default function Contacts({ initial }: { initial: ListData | null }) {
                   ? "Drafts ready"
                   : s === "scheduled"
                     ? "Scheduled"
-                    : s === "emailed"
-                      ? "Emailed, no reply"
-                      : STATUS_LABELS[s]}{" "}
+                    : s === "undelivered"
+                      ? "Undelivered"
+                      : s === "emailed"
+                        ? "Emailed, no reply"
+                        : STATUS_LABELS[s]}{" "}
             <b>
               {num(
                 s === "all"
@@ -684,7 +701,13 @@ export default function Contacts({ initial }: { initial: ListData | null }) {
                       ? drafts.length
                       : s === "scheduled"
                         ? rows.filter((r) => r.scheduledAt).length
-                        : rows.filter((r) => r.status === s).length,
+                        : s === "undelivered"
+                          ? rows.filter((r) => r.undeliveredAt).length
+                          : s === "emailed"
+                            ? rows.filter(
+                                (r) => r.status === s && !r.undeliveredAt,
+                              ).length
+                            : rows.filter((r) => r.status === s).length,
               )}
             </b>
           </button>
@@ -983,6 +1006,14 @@ export default function Contacts({ initial }: { initial: ListData | null }) {
                           </button>
                           {r.newReplyAt && (
                             <span className="ct-reply-tag">New reply</span>
+                          )}
+                          {r.undeliveredAt && (
+                            <span
+                              className="ct-draft-tag ct-failed-tag"
+                              title={r.undeliveredNote}
+                            >
+                              Undelivered
+                            </span>
                           )}
                           {isDraft(r) && (
                             <span

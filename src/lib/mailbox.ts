@@ -4,6 +4,7 @@ import nodemailer from "nodemailer";
 import MailComposer from "nodemailer/lib/mail-composer";
 import { randomUUID } from "crypto";
 import { prisma } from "@/lib/prisma";
+import { readBounce } from "@/lib/bounce";
 import { seal, unseal } from "@/lib/secretBox";
 import { draftData, nextStatus } from "@/lib/contacts";
 import { type ContactStatus, REPLIED_FIRST } from "@/lib/contactTypes";
@@ -20,6 +21,7 @@ const FIRST_SYNC_DAYS = 60;
 const NEW_REPLY_DAYS = 7;
 const MAX_LISTED = 1000;
 const MAX_READ = 40;
+const MAX_BOUNCES = 30;
 
 // One row in the existing accounts table: access_token holds the encrypted
 // login, session_state the address, and expires_at when we last checked.
@@ -219,6 +221,9 @@ export async function sendToContact(
           status: nextStatus(contact.status as ContactStatus, "emailed"),
           lastContactAt: at,
           newReplyAt: null,
+          // Sent again. If it comes back again, it is marked again.
+          undeliveredAt: null,
+          undeliveredNote: "",
           ...draftData({ subject: "", text: "" }),
         },
       }),
@@ -236,6 +241,50 @@ export async function sendToContact(
   } catch (e) {
     client.close();
     console.error("Copy to Sent failed:", (e as Error).message);
+  }
+}
+
+/** Marks a contact whose email came back. False if that was already known. */
+async function saveBounce(
+  contactId: string,
+  report: { at: Date; ref: string },
+  reason: string,
+): Promise<boolean> {
+  const ref = `${report.ref}:${contactId}`;
+  if (await prisma.contactEvent.findFirst({ where: { ref } })) return false;
+  // Only believe a report about an email that was really sent.
+  const sent = await prisma.contactEvent.findFirst({
+    where: { contactId, kind: "email_out", at: { lte: report.at } },
+    orderBy: { at: "desc" },
+    select: { subject: true },
+  });
+  if (!sent) return false;
+  try {
+    await prisma.$transaction([
+      prisma.contactEvent.create({
+        data: {
+          contactId,
+          kind: "bounce",
+          subject: sent.subject,
+          text: reason,
+          auto: true,
+          ref,
+          at: report.at,
+        },
+      }),
+      prisma.contact.update({
+        where: { id: contactId },
+        data: {
+          undeliveredAt: report.at,
+          undeliveredNote: reason,
+          scheduledAt: null,
+        },
+      }),
+    ]);
+    return true;
+  } catch (e) {
+    if ((e as { code?: string }).code === "P2002") return false;
+    throw e;
   }
 }
 
@@ -307,6 +356,7 @@ export async function syncMailbox(): Promise<{ added: number; more: boolean }> {
     await client.connect();
     const sent = await sentFolder(client);
     const found: Found[] = [];
+    const reports: { uid: number; at: Date; ref: string }[] = [];
     for (const box of ["INBOX", ...(sent ? [sent] : [])]) {
       const incoming = box === "INBOX";
       const lock = await client.getMailboxLock(box, { readOnly: true });
@@ -316,7 +366,7 @@ export async function syncMailbox(): Promise<{ added: number; more: boolean }> {
         if (!recent.length) continue;
         for await (const m of client.fetch(
           recent,
-          { uid: true, envelope: true },
+          { uid: true, envelope: true, internalDate: true },
           { uid: true },
         )) {
           const env = m.envelope;
@@ -324,6 +374,21 @@ export async function syncMailbox(): Promise<{ added: number; more: boolean }> {
           const people = incoming
             ? (env.from ?? [])
             : [...(env.to ?? []), ...(env.cc ?? [])];
+          // Mail servers report an email that could not be delivered.
+          const arrived = new Date(m.internalDate ?? env.date ?? startedAt);
+          if (
+            incoming &&
+            /^(mailer-daemon|postmaster)@/i.test(
+              env.from?.[0]?.address ?? "",
+            ) &&
+            (fresh || arrived.getTime() > lastCheck - DAY / 24)
+          ) {
+            reports.push({
+              uid: m.uid,
+              at: arrived,
+              ref: `bounce:${env.messageId || m.uid}`,
+            });
+          }
           const ids = new Set(
             people.flatMap((p) => {
               const c = byEmail.get((p.address ?? "").toLowerCase());
@@ -436,6 +501,8 @@ export async function syncMailbox(): Promise<{ added: number; more: boolean }> {
             status,
             lastContactAt,
             newReplyAt,
+            // An answer proves that the address works.
+            ...(n.incoming ? { undeliveredAt: null, undeliveredNote: "" } : {}),
             ...(stop ? { scheduledAt: null, scheduleNote: REPLIED_FIRST } : {}),
           },
         }),
@@ -452,6 +519,24 @@ export async function syncMailbox(): Promise<{ added: number; more: boolean }> {
       c.status = status;
       c.lastContactAt = lastContactAt;
       added++;
+    }
+    for (const r of reports.slice(-MAX_BOUNCES)) {
+      const lock = await client.getMailboxLock("INBOX", { readOnly: true });
+      let source = "";
+      try {
+        const m = await client.fetchOne(
+          String(r.uid),
+          { source: { maxLength: 200_000 } },
+          { uid: true },
+        );
+        if (m && m.source) source = m.source.toString("utf8");
+      } finally {
+        lock.release();
+      }
+      for (const { emails, reason } of readBounce(source)) {
+        const c = emails.map((e) => byEmail.get(e)).find(Boolean);
+        if (c && (await saveBounce(c.id, r, reason))) added++;
+      }
     }
     await client.logout();
   } catch (e) {
