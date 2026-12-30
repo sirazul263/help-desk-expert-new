@@ -2152,6 +2152,7 @@
 .ct-sheet {
   max-height: max(340px, calc(100dvh - 150px));
   overflow: auto;
+  overflow-x: scroll;
   scrollbar-width: auto;
   scrollbar-color: #8b8e9c #ecedf3;
 }
