@@ -14,13 +14,13 @@ export default function IntroVideo() {
           controls
           autoPlay
           playsInline
-          poster="/video/helpdeskxpert-intro.webp"
+          poster="/video/helpdeskxpert-cinematic.webp"
           aria-label="What HelpDeskXpert does and how we work"
         >
-          <source src="/video/helpdeskxpert-intro.mp4" type="video/mp4" />
+          <source src="/video/helpdeskxpert-cinematic.mp4" type="video/mp4" />
           <track
             kind="captions"
-            src="/video/helpdeskxpert-intro.vtt"
+            src="/video/helpdeskxpert-cinematic.vtt"
             srcLang="en"
             label="English"
           />
@@ -33,7 +33,7 @@ export default function IntroVideo() {
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="/video/helpdeskxpert-intro.webp"
+            src="/video/helpdeskxpert-cinematic.webp"
             alt=""
             width={1600}
             height={900}

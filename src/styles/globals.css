@@ -594,6 +594,7 @@ footer {
   margin-bottom: 1.75rem;
 }
 .intro-video {
+  background: #0b090d;
   max-width: 960px;
   margin: 0 auto;
   aspect-ratio: 16 / 9;
@@ -620,23 +621,23 @@ footer {
 }
 .intro-video-play {
   position: absolute;
-  left: 6.25%;
+  left: 9%;
   bottom: 11%;
   display: inline-flex;
   align-items: center;
   gap: 0.6rem;
   padding: 0.85rem 1.5rem;
   border-radius: 999px;
-  background: var(--color-text);
+  background: var(--color-brand);
   color: #fff;
   font-size: 1rem;
   font-weight: 600;
   white-space: nowrap;
-  box-shadow: 0 10px 30px rgba(26, 27, 36, 0.3);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
   transition: background 0.2s;
 }
 .intro-video button:hover .intro-video-play {
-  background: var(--color-brand);
+  background: #e8431c;
 }
 .intro-video-play svg {
   width: 1.1rem;
