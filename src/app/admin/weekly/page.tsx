@@ -5,14 +5,16 @@ import {
   addDays,
   daysIn,
   mondayOf,
-  Range,
+  named,
   rangeError,
   readyRanges,
+  same,
+  span,
   split,
   todayIn,
 } from "@/lib/ranges";
 import { getResults } from "@/lib/weekly";
-import RangeForm from "./_RangeForm";
+import RangeForm from "@/components/Dashboard/RangeForm";
 
 const COUNTS = [
   ["emails", "Emails sent"],
@@ -23,18 +25,6 @@ const COUNTS = [
 ] as const;
 
 const WEEKS = 8;
-
-const day = (date: string) => date.split("-").reverse().join("/");
-const named = (date: string, how: Intl.DateTimeFormatOptions) =>
-  new Date(`${date}T00:00:00Z`).toLocaleDateString("en-GB", {
-    ...how,
-    timeZone: "UTC",
-  });
-const span = (r: Range) =>
-  r.from === r.to
-    ? `${named(r.from, { weekday: "short" })} ${day(r.from)}`
-    : `${day(r.from)} to ${day(r.to)}`;
-const same = (a: Range, b: Range) => a.from === b.from && a.to === b.to;
 
 export default async function WeeklyPage({
   searchParams,
@@ -90,7 +80,12 @@ export default async function WeeklyPage({
   return (
     <div className="adm-content ct-page">
       <h2 className="ct-title">Weekly results</h2>
-      <RangeForm key={span(range)} range={range} choices={choices} />
+      <RangeForm
+        key={span(range)}
+        page="/admin/weekly"
+        range={range}
+        choices={choices}
+      />
       <p className="ct-sub">
         {chosen ? "" : "This week, "}
         {span(range)}

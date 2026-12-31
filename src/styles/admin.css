@@ -2595,6 +2595,101 @@ td:hover > .ct-cell .ct-pencil,
 .wk-table td {
   font-variant-numeric: tabular-nums;
 }
+.vv-map {
+  margin: 0 0 1.25rem;
+  padding: 1rem 1.25rem 1.1rem;
+  background: #fff;
+  border: 1px solid #d9dde7;
+  border-radius: 10px;
+}
+.vv-map-title {
+  font-size: 1rem;
+  font-weight: 700;
+}
+.vv-map-box {
+  position: relative;
+  max-width: 1040px;
+  margin: 0.5rem auto 0.75rem;
+}
+.vv-map-box svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.vv-map-box path,
+.vv-map-box circle {
+  stroke: #fff;
+  stroke-width: 0.8;
+}
+.vv-map-box [class*="vv-shade"]:hover {
+  stroke: #1a1b24;
+  stroke-width: 1.4;
+}
+.vv-land {
+  fill: #e1e4ec;
+  background: #e1e4ec;
+}
+.vv-shade-1 {
+  fill: #ffc4b0;
+  background: #ffc4b0;
+}
+.vv-shade-2 {
+  fill: #ff9672;
+  background: #ff9672;
+}
+.vv-shade-3 {
+  fill: #f2643b;
+  background: #f2643b;
+}
+.vv-shade-4 {
+  fill: #c03c15;
+  background: #c03c15;
+}
+.vv-shade-5 {
+  fill: #7d220a;
+  background: #7d220a;
+}
+.vv-tip {
+  position: absolute;
+  display: grid;
+  width: max-content;
+  padding: 0.5rem 0.75rem;
+  border-radius: 8px;
+  background: #1a1b24;
+  color: #fff;
+  font-size: 0.88rem;
+  line-height: 1.45;
+  pointer-events: none;
+  transform: translate(-50%, calc(-100% - 12px));
+}
+.vv-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.1rem;
+  justify-content: center;
+  list-style: none;
+  font-size: 0.9rem;
+}
+.vv-key li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+.vv-key i {
+  width: 1.1rem;
+  height: 1.1rem;
+  border-radius: 4px;
+}
+.vv-groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+  gap: 1rem;
+  align-items: start;
+  margin-bottom: 1.25rem;
+}
+.vv-groups table {
+  min-width: 0;
+}
 .wk-note {
   max-width: 70ch;
   margin-top: 1rem;
