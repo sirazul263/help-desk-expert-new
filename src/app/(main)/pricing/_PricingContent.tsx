@@ -307,7 +307,7 @@ export default function PricingContent() {
           Comparing quotes? Read{" "}
           <Link
             href="/guides/outsourced-customer-support-cost"
-            className="text-[#b8360f] underline underline-offset-2"
+            className="!text-[#b8360f] !underline underline-offset-2"
           >
             how much outsourced customer support costs
           </Link>
