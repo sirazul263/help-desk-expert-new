@@ -46,7 +46,7 @@ const services = [
     icon: PhoneCall,
   },
   {
-    href: "/services#returns",
+    href: "/returns-refunds-support",
     label: "Returns & Refunds",
     desc: "Followed up until settled",
     icon: Undo2,
@@ -77,6 +77,7 @@ const servicePages = [
   "/services",
   "/shopify-customer-support",
   "/payment-dispute-help",
+  "/returns-refunds-support",
 ];
 
 type NavUser = {

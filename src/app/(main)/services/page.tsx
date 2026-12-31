@@ -57,7 +57,7 @@ const servicesSchema = {
     {
       "@type": "ListItem",
       position: 5,
-      url: "https://www.helpdeskxpert.com/services#returns",
+      url: "https://www.helpdeskxpert.com/returns-refunds-support",
       name: "Returns & Refunds",
       description:
         "Help with returns, exchanges and refund follow-up.",
