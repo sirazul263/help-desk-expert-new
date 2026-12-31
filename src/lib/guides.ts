@@ -11,6 +11,16 @@ export interface Guide {
 
 export const GUIDES: Guide[] = [
   {
+    slug: "outsourced-customer-support-cost",
+    title: "How Much Does Outsourced Customer Support Cost?",
+    description:
+      "Outsourced help desk pricing for online stores: rates per hour, per agent and per ticket, the extra fees to ask about, and what hiring costs instead.",
+    topic: "Costs and planning",
+    minutes: 6,
+    published: "2026-12-31",
+    updated: "2026-12-31",
+  },
+  {
     slug: "paypal-item-not-received-dispute",
     title: "PayPal Item Not Received Dispute: What to Reply",
     description:
