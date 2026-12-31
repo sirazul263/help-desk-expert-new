@@ -28,7 +28,10 @@
 }
 .adm-sidebar-logo .adm-brand {
   display: flex;
-  align-items: baseline;
+  align-items: center;
+}
+.adm-sidebar-logo .brand-icon {
+  flex-shrink: 0;
 }
 .adm-sidebar-logo .adm-brand-main {
   font-weight: 800;
@@ -445,7 +448,17 @@
   .adm-sidebar-logo small {
     display: none;
   }
-  .adm-sidebar-logo .adm-brand-main {
+  .adm-sidebar-logo {
+    padding-inline: 0;
+  }
+  .adm-sidebar-logo .adm-brand {
+    justify-content: center;
+  }
+  .adm-sidebar-logo .brand-icon {
+    margin-right: 0;
+  }
+  .adm-sidebar-logo .adm-brand-main,
+  .adm-sidebar-logo .adm-brand-accent {
     display: none;
   }
   .adm-topbar .adm-search-wrap {

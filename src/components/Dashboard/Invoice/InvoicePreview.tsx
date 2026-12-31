@@ -7,6 +7,7 @@ import {
   clientName,
   type Invoice,
 } from "@/types/admin";
+import BrandIcon from "@/components/BrandIcon";
 
 interface Props {
   invoice: Invoice;
@@ -43,6 +44,7 @@ export default function InvoicePreview({ invoice, onClose }: Props) {
         <div className="inv-doc-hdr">
           <div>
             <div className="inv-brand">
+              <BrandIcon />
               HelpDesk<span>Xpert</span>
             </div>
             <small className="inv-contact-info">

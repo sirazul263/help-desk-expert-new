@@ -69,9 +69,18 @@ nav {
   font-weight: 800;
   font-size: 1.25rem;
   color: var(--color-text);
+  white-space: nowrap;
 }
 .logo span {
   color: var(--color-brand);
+}
+.brand-icon {
+  display: inline-block;
+  width: 1.6em;
+  height: 1.6em;
+  margin-right: 0.45em;
+  vertical-align: -0.44em;
+  border-radius: 0.36em;
 }
 .nav-links {
   display: flex;
@@ -495,6 +504,19 @@ footer {
     grid-template-columns: 1fr;
   }
   .nav-ctas .btn-ghost {
+    display: none;
+  }
+  nav .logo {
+    font-size: 1.1rem;
+  }
+  nav .brand-icon {
+    margin-right: 0.35em;
+  }
+  .nav-user {
+    min-width: 0;
+    padding-right: 0.25rem;
+  }
+  .nav-user-name {
     display: none;
   }
 }
