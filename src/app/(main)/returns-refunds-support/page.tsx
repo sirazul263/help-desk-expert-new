@@ -47,7 +47,7 @@ const questions = [
   {
     asks: "You sent me the wrong item.",
     we: "Say sorry, ask for a photo, and arrange the option you have chosen, so the customer doesn't have to explain it twice.",
-    you: "If they keep it, send it back or get a refund",
+    you: "Whether they keep it, return it or get a refund",
   },
   {
     asks: "I missed the return date.",
