@@ -340,9 +340,9 @@ export default function SupportCostGuide() {
           <p>
             We sell this service, so here are our own numbers to compare. Our
             Starter plan is <b>$799 a month</b> for one agent, 40 hours a week,
-            answering email and live chat. Growth is <b>$1,899 a month</b> for
-            up to three agents, with phone, weekends and holidays. There is no
-            setup fee, and you can cancel with 30 days&apos; notice.
+            answering email and live chat. Growth covers up to three agents for{" "}
+            <b>$1,899 a month</b>, with phone, weekends and holidays. There is
+            no setup fee, and you can cancel with 30 days&apos; notice.
           </p>
           <p>
             See <Link href="/pricing">everything in each plan</Link>.
