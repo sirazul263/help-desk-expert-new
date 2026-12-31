@@ -448,7 +448,7 @@ export default function HomeContent({
         </div>
         <div className="text-center mt-10">
           <Link href="/how-it-works" className="btn-lg btn-primary-lg">
-            Learn More →
+            See how it works →
           </Link>
         </div>
       </section>
