@@ -2595,6 +2595,16 @@ td:hover > .ct-cell .ct-pencil,
 .wk-table td {
   font-variant-numeric: tabular-nums;
 }
+.vv-groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+  gap: 1rem;
+  align-items: start;
+  margin-bottom: 1.25rem;
+}
+.vv-groups table {
+  min-width: 0;
+}
 .wk-note {
   max-width: 70ch;
   margin-top: 1rem;

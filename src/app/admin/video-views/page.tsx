@@ -12,7 +12,13 @@ import {
   split,
   todayIn,
 } from "@/lib/ranges";
-import { ensureVideoTable, getViews, ViewCounts } from "@/lib/videoViews";
+import {
+  ensureVideoTable,
+  getGroups,
+  getViews,
+  Group,
+  ViewCounts,
+} from "@/lib/videoViews";
 
 const PAGE = "/admin/video-views";
 const COUNTS = [
@@ -25,6 +31,36 @@ const COUNTS = [
 
 const share = (n: number, of: number) =>
   of ? `${Math.round((n / of) * 100)}% of plays` : "No plays yet";
+
+function Groups({ title, rows }: { title: string; rows: Group[] }) {
+  return (
+    <div className="ct-sheet wk-table">
+      <table>
+        <thead>
+          <tr>
+            <th>{title}</th>
+            <th>Plays</th>
+            <th>Went to Contact</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr key={r.name}>
+              <td>{r.name}</td>
+              <td>{r.plays}</td>
+              <td>{r.contact}</td>
+            </tr>
+          ))}
+          {!rows.length && (
+            <tr>
+              <td colSpan={3}>No plays yet</td>
+            </tr>
+          )}
+        </tbody>
+      </table>
+    </div>
+  );
+}
 
 export default async function VideoViewsPage({
   searchParams,
@@ -45,7 +81,10 @@ export default async function VideoViewsPage({
     from: addDays(range.from, -length),
     to: addDays(range.from, -1),
   };
-  const [now, before, ...rows] = await getViews([range, earlier, ...parts]);
+  const [[now, before, ...rows], { countries, sources }] = await Promise.all([
+    getViews([range, earlier, ...parts]),
+    getGroups(range),
+  ]);
 
   const choices = [
     ["Last 7 days", last7] as const,
@@ -82,6 +121,10 @@ export default async function VideoViewsPage({
           </div>
         ))}
       </dl>
+      <div className="vv-groups">
+        <Groups title="Country" rows={countries} />
+        <Groups title="Came from" rows={sources} />
+      </div>
       <div className="ct-sheet wk-table">
         <table>
           <thead>
@@ -112,7 +155,9 @@ export default async function VideoViewsPage({
         A play is counted when someone presses Play video on the website. Only
         what was really played counts as watched, not skipping ahead. The same
         person playing it on another visit is a new play. Your own plays are not
-        counted while you are logged in as admin.
+        counted while you are logged in as admin. The country is a good guess
+        from the internet connection. Many email and phone apps do not say where
+        someone came from, so those are under Direct.
       </p>
     </div>
   );

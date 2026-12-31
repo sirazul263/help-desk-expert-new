@@ -8,6 +8,8 @@ const TABLE = [
     "percent" INTEGER NOT NULL DEFAULT 0,
     "mobile" BOOLEAN NOT NULL DEFAULT false,
     "contact" BOOLEAN NOT NULL DEFAULT false,
+    "country" TEXT NOT NULL DEFAULT '',
+    "source" TEXT NOT NULL DEFAULT '',
     CONSTRAINT "video_views_pkey" PRIMARY KEY ("id")
   )`,
   `CREATE INDEX IF NOT EXISTS "video_views_at_idx" ON "video_views"("at")`,
@@ -38,10 +40,19 @@ export interface Watched {
   percent: number;
   mobile: boolean;
   contact: boolean;
+  country: string;
+  source: string;
 }
 
 /** Saves a play, or how far the same play has come. It never goes back. */
-export async function saveView({ id, percent, mobile, contact }: Watched) {
+export async function saveView({
+  id,
+  percent,
+  mobile,
+  contact,
+  country,
+  source,
+}: Watched) {
   await ensureVideoTable();
   const now = Date.now();
   const where = { id, at: { gte: new Date(now - DAY) } };
@@ -52,7 +63,7 @@ export async function saveView({ id, percent, mobile, contact }: Watched) {
     });
     if (recent >= MOST_PER_MINUTE) return;
     await prisma.videoView.createMany({
-      data: [{ id, mobile, at: new Date(now) }],
+      data: [{ id, mobile, country, source, at: new Date(now) }],
       skipDuplicates: true,
     });
   }
@@ -99,4 +110,41 @@ export async function getViews(ranges: Range[]): Promise<ViewCounts[]> {
       mobile: here.filter((v) => v.mobile).length,
     };
   });
+}
+
+export interface Group {
+  name: string;
+  plays: number;
+  contact: number;
+}
+
+const countryNames = new Intl.DisplayNames("en", { type: "region" });
+const countryName = (code: string) =>
+  (code && countryNames.of(code)) || "Not known";
+
+/** The plays in this period by country and by the site they came from. */
+export async function getGroups(range: Range) {
+  const { start, end } = bounds(range);
+  const views: { country: string; source: string; contact: boolean }[] =
+    await prisma.videoView.findMany({
+      where: { at: { gte: start, lt: end } },
+      select: { country: true, source: true, contact: true },
+    });
+  const group = (nameOf: (v: (typeof views)[number]) => string) => {
+    const groups = new Map<string, Group>();
+    for (const v of views) {
+      const name = nameOf(v);
+      const g = groups.get(name) ?? { name, plays: 0, contact: 0 };
+      g.plays++;
+      if (v.contact) g.contact++;
+      groups.set(name, g);
+    }
+    return [...groups.values()].sort(
+      (a, b) => b.plays - a.plays || a.name.localeCompare(b.name),
+    );
+  };
+  return {
+    countries: group((v) => countryName(v.country)),
+    sources: group((v) => v.source || "Direct, email or not known"),
+  };
 }

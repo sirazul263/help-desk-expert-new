@@ -396,6 +396,8 @@ model VideoView {
     percent Int      @default(0) // how much was watched: 0, 25, 50, 75 or 100
     mobile  Boolean  @default(false)
     contact Boolean  @default(false) // opened the Contact page afterwards
+    country String   @default("") // two letters, "" if not known
+    source  String   @default("") // the site they came from, "" if none
 
     @@index([at])
     @@map("video_views")

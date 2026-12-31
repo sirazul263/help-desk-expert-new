@@ -1,5 +1,10 @@
 // The play on this page load. It is only in memory: no cookie, nothing about the visitor.
-let play: { id: string; percent: number; mobile: boolean } | null = null;
+let play: {
+  id: string;
+  percent: number;
+  mobile: boolean;
+  from: string;
+} | null = null;
 let told = false;
 let last: Promise<unknown> = Promise.resolve();
 
@@ -17,11 +22,23 @@ function send(contact: boolean) {
   );
 }
 
+/** The site with the link that brought them here, or the name given in the link. */
+function cameFrom() {
+  const named = new URLSearchParams(window.location.search).get("utm_source");
+  if (named) return named.slice(0, 200);
+  try {
+    return new URL(document.referrer).hostname;
+  } catch {
+    return "";
+  }
+}
+
 export function startPlay() {
   play = {
     id: crypto.randomUUID(),
     percent: 0,
     mobile: window.matchMedia("(max-width: 767px)").matches,
+    from: cameFrom(),
   };
   told = false;
   send(false);
