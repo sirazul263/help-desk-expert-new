@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import SectionHeader from "@/components/SectionHeader";
 import CtaBand from "@/components/CtaBand";
+import IntroVideo from "@/components/IntroVideo";
 
 type Review = {
   id: string;
@@ -342,6 +343,12 @@ export default function HomeContent({
           </div>
         </section>
       </motion.div>
+
+      {/* Intro video */}
+      <section className="intro-video-section">
+        <h2 className="section-title">What we do, in one minute</h2>
+        <IntroVideo />
+      </section>
 
       {/* Logo Strip */}
       <div className="logos-strip">
