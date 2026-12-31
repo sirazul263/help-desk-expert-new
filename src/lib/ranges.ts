@@ -83,3 +83,17 @@ export function split(r: Range): {
   }
   return { unit, parts: parts.reverse() };
 }
+
+const day = (date: string) => date.split("-").reverse().join("/");
+export const named = (date: string, how: Intl.DateTimeFormatOptions) =>
+  new Date(`${date}T00:00:00Z`).toLocaleDateString("en-GB", {
+    ...how,
+    timeZone: "UTC",
+  });
+
+/** The days as they are shown, like "Mon 28/12/2026". */
+export const span = (r: Range) =>
+  r.from === r.to
+    ? `${named(r.from, { weekday: "short" })} ${day(r.from)}`
+    : `${day(r.from)} to ${day(r.to)}`;
+export const same = (a: Range, b: Range) => a.from === b.from && a.to === b.to;

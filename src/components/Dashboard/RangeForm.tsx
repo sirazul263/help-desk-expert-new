@@ -11,9 +11,11 @@ const shown = (date: string) => date.split("-").reverse().join("/");
 
 /** Chooses the days that are counted. They are kept in the address. */
 export default function RangeForm({
+  page,
   range,
   choices,
 }: {
+  page: string;
   range: Range;
   choices: { label: string; href: string; current: boolean }[];
 }) {
@@ -29,9 +31,7 @@ export default function RangeForm({
     const wrong = rangeError(next);
     setError(wrong);
     if (wrong) return;
-    startLoading(() =>
-      router.push(`/admin/weekly?from=${next.from}&to=${next.to}`),
-    );
+    startLoading(() => router.push(`${page}?from=${next.from}&to=${next.to}`));
   };
 
   return (

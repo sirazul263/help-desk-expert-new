@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import VideoToContact from "@/components/VideoToContact";
 import JsonLd from "@/components/JsonLd";
 import ContactContent from "./_ContactContent";
 
@@ -38,6 +39,7 @@ export default function ContactPage() {
     <>
       <JsonLd data={contactSchema} />
       <JsonLd data={breadcrumbSchema} />
+      <VideoToContact />
       <ContactContent />
     </>
   );
