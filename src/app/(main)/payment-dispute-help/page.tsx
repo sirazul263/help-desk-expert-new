@@ -291,6 +291,16 @@ export default function PaymentDisputeHelpPage() {
           ))}
         </div>
         <p className="!mt-8 text-[0.95rem] text-muted">
+          Writing the reply yourself? Read our guide:{" "}
+          <Link
+            href="/guides/paypal-item-not-received-dispute"
+            className="!text-brand !underline"
+          >
+            what to reply to a PayPal item not received dispute
+          </Link>
+          .
+        </p>
+        <p className="!mt-3 text-[0.95rem] text-muted">
           Need help with everyday emails too? See{" "}
           <Link
             href="/shopify-customer-support"

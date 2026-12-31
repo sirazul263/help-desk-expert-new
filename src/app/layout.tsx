@@ -10,6 +10,7 @@ import "../styles/faq.css";
 import "../styles/contact.css";
 import "../styles/about.css";
 import "../styles/legal.css";
+import "../styles/guides.css";
 import "../styles/admin.css";
 import "../styles/chat.css";
 import "../styles/invoice.css";

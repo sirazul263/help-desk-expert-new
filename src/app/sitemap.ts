@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { GUIDES } from "@/lib/guides";
 
 const BASE_URL = "https://www.helpdeskxpert.com";
 
@@ -80,5 +81,19 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
   ];
 
-  return staticRoutes;
+  return [
+    ...staticRoutes,
+    {
+      url: `${BASE_URL}/guides`,
+      lastModified: GUIDES[0].updated,
+      changeFrequency: "weekly",
+      priority: 0.8,
+    },
+    ...GUIDES.map((g) => ({
+      url: `${BASE_URL}/guides/${g.slug}`,
+      lastModified: g.updated,
+      changeFrequency: "monthly" as const,
+      priority: 0.8,
+    })),
+  ];
 }
