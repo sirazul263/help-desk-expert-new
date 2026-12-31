@@ -1,5 +1,6 @@
 ﻿import Link from "next/link";
 import { MessageCircle } from "lucide-react";
+import BrandIcon from "@/components/BrandIcon";
 
 const serviceLinks = [
   { href: "/shopify-customer-support", label: "Shopify Customer Support" },
@@ -30,6 +31,7 @@ export default function Footer() {
       <div className="footer-grid">
         <div className="footer-brand">
           <Link href="/" className="logo">
+            <BrandIcon />
             HelpDesk<span>Xpert</span>
           </Link>
           <p>

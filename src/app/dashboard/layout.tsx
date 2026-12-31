@@ -2,6 +2,7 @@ import { auth } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import UserNavLinks from "@/components/Dashboard/UserNavLinks";
+import BrandIcon from "@/components/BrandIcon";
 
 export default async function DashboardLayout({
   children,
@@ -28,6 +29,7 @@ export default async function DashboardLayout({
         {/* ── Brand ── */}
         <div className="dash-sidebar-brand">
           <Link href="/" className="dash-logo">
+            <BrandIcon />
             HelpDesk<span>Xpert</span>
           </Link>
           <span className="dash-plan-badge">Client Portal</span>

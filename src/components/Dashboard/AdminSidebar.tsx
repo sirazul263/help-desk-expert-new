@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import Link from "next/link";
 import { LogOut } from "lucide-react";
 import AdminNav from "./AdminNav";
+import BrandIcon from "@/components/BrandIcon";
 
 export default async function AdminSidebar() {
   const session = await auth();
@@ -13,6 +14,7 @@ export default async function AdminSidebar() {
       <div className="adm-sidebar-logo">
         <Link href="/">
           <div className="adm-brand">
+            <BrandIcon />
             <span className="adm-brand-main">HelpDesk</span>
             <span className="adm-brand-accent">Xpert</span>
           </div>

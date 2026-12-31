@@ -16,6 +16,7 @@ import LoginForm from "@/components/Login/LoginForm";
 import RegisterForm from "@/components/Login/RegisterForm";
 import ForgotPassword from "@/components/Login/ForgotPassword";
 import Link from "next/link";
+import BrandIcon from "@/components/BrandIcon";
 
 /* ── Schemas ─────────────────────────────────────────── */
 const loginSchema = z.object({
@@ -199,6 +200,7 @@ export default function LoginPage() {
         <div className="brand-side">
           <div className="brand-logo">
             <Link href="/" className="brand-logo">
+              <BrandIcon />
               HelpDesk<span>Xpert</span>
             </Link>
           </div>
@@ -261,6 +263,7 @@ export default function LoginPage() {
         <div className="auth-box">
           <div className="auth-logo">
             <Link href="/" className="brand-logo">
+              <BrandIcon />
               HelpDesk<span>Xpert</span>
             </Link>
           </div>

@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Menu, X } from "lucide-react";
+import BrandIcon from "@/components/BrandIcon";
 
 const navItems = [
   { href: "/services", label: "Services" },
@@ -39,6 +40,7 @@ export default function Navbar({ user }: { user?: NavUser | null }) {
   return (
     <nav>
       <Link href="/" className="logo">
+        <BrandIcon />
         HelpDesk<span className="text-brand">Xpert</span>
       </Link>
 
@@ -63,7 +65,8 @@ export default function Navbar({ user }: { user?: NavUser | null }) {
         {user ? (
           <Link
             href={dashboardHref}
-            className="flex min-w-35 items-center gap-2 pl-1 pr-4 py-1 border border-border rounded-full bg-white/[0.04] hover:bg-white/[0.08] transition-colors cursor-pointer"
+            aria-label={`${user.name ?? "Your"} account`}
+            className="nav-user flex min-w-35 items-center gap-2 pl-1 pr-4 py-1 border border-border rounded-full bg-white/[0.04] hover:bg-white/[0.08] transition-colors cursor-pointer"
           >
             {user.image ? (
               <Image
@@ -78,7 +81,7 @@ export default function Navbar({ user }: { user?: NavUser | null }) {
                 {initials}
               </span>
             )}
-            <span className="text-[0.85rem] font-medium text-text whitespace-nowrap">
+            <span className="nav-user-name text-[0.85rem] font-medium text-text whitespace-nowrap">
               {user.name}
             </span>
           </Link>
