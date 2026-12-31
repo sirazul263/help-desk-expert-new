@@ -31,6 +31,7 @@
   align-items: center;
 }
 .adm-sidebar-logo .brand-icon {
+  display: inline-block;
   flex-shrink: 0;
 }
 .adm-sidebar-logo .adm-brand-main {

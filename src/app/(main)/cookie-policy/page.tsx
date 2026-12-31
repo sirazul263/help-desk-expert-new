@@ -448,7 +448,7 @@ export default function CookiePolicyPage() {
             <div className="consent-manager">
               <div className="cm-header">
                 <div>
-                  <h4>Cookie Preferences</h4>
+                  <h3>Cookie Preferences</h3>
                   <p>Manage which cookies you allow HelpDeskXpert to use.</p>
                 </div>
                 <div className="cm-actions">
@@ -597,7 +597,7 @@ export default function CookiePolicyPage() {
               please contact us:
             </p>
             <div className="legal-contact-card">
-              <h4>HelpDeskXpert — Privacy Team</h4>
+              <h3>HelpDeskXpert — Privacy Team</h3>
               <div className="contact-row">
                 <svg viewBox="0 0 24 24">
                   <rect x="2" y="4" width="20" height="16" rx="2" />

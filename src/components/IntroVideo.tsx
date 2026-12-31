@@ -51,7 +51,7 @@ export default function IntroVideo() {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/video/helpdeskxpert-cinematic.webp"
-            alt=""
+            alt="HelpDeskXpert video: customer messages from an online store, all answered"
             width={1600}
             height={900}
             loading="lazy"

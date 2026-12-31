@@ -229,9 +229,9 @@ export default function HowItWorksContent() {
         <div className="!mt-10">
           {faqs.map((faq) => (
             <div key={faq.q} className="border-b border-border !py-5">
-              <h4 className="!text-[0.975rem] font-semibold !mb-[0.4rem]">
+              <h3 className="!text-[0.975rem] font-semibold !mb-[0.4rem]">
                 {faq.q}
-              </h4>
+              </h3>
               <p className="!text-[0.875rem] !text-muted !leading-[1.7]">
                 {faq.a}
               </p>
