@@ -18,6 +18,7 @@ import CtaBand from "@/components/CtaBand";
 const coreServices = [
   {
     icon: MessageSquare,
+    id: "live-chat",
     title: "Live Chat Support",
     desc: "We answer shoppers in your store's chat, using your policies and your tone of voice.",
     features: [
@@ -28,6 +29,7 @@ const coreServices = [
   },
   {
     icon: Mail,
+    id: "email",
     title: "Email & Ticket Management",
     desc: "We read, sort and answer customer emails and tickets, and pass on anything that needs your decision.",
     features: [
@@ -38,6 +40,7 @@ const coreServices = [
   },
   {
     icon: ShieldCheck,
+    id: "disputes",
     title: "Disputes & Chargebacks",
     desc: "We help you respond to payment disputes, with the order details and evidence gathered in one place.",
     features: [
@@ -48,6 +51,7 @@ const coreServices = [
   },
   {
     icon: Clock,
+    id: "weekends",
     title: "Weekend & Holiday Cover",
     desc: "Your customers still hear back when your own team is off.",
     features: [
@@ -58,6 +62,7 @@ const coreServices = [
   },
   {
     icon: Users,
+    id: "returns",
     title: "Returns & Refunds",
     desc: "We guide customers through returns and exchanges and follow up until the refund is settled.",
     features: [
@@ -68,6 +73,7 @@ const coreServices = [
   },
   {
     icon: Activity,
+    id: "reporting",
     title: "Reporting",
     desc: "We tell you what customers are asking about and what needs your attention.",
     features: [
@@ -78,6 +84,7 @@ const coreServices = [
   },
   {
     icon: PhoneCall,
+    id: "calls",
     title: "Calling Support",
     desc: "Phone help for customers who would rather talk it through.",
     features: [
@@ -234,12 +241,13 @@ export default function ServicesContent() {
           {coreServices.map((svc, i) => (
             <motion.div
               key={svc.title}
+              id={svc.id}
               custom={i}
               initial="hidden"
               whileInView="visible"
               viewport={{ once: true }}
               variants={fadeUp}
-              className="service-big"
+              className="service-big scroll-mt-32"
             >
               <div className="card-icon">
                 <svc.icon
