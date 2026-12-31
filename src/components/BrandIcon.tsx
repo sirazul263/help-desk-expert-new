@@ -1,13 +1,5 @@
-// The orange "H" mark that sits before the HelpDeskXpert name.
+// The orange "H" mark that sits before the HelpDeskXpert name. The name is
+// written next to it, so it is only decoration.
 export default function BrandIcon() {
-  return (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img
-      src="/img/icon-192.png"
-      alt=""
-      width={192}
-      height={192}
-      className="brand-icon"
-    />
-  );
+  return <span aria-hidden="true" className="brand-icon" />;
 }

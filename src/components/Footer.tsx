@@ -41,7 +41,7 @@ export default function Footer() {
           </p>
         </div>
         <div className="footer-col">
-          <h4 className="font-bold">Services</h4>
+          <h3 className="font-bold">Services</h3>
           <ul>
             {serviceLinks.map((link) => (
               <li key={link.href}>
@@ -51,7 +51,7 @@ export default function Footer() {
           </ul>
         </div>
         <div className="footer-col">
-          <h4 className="font-bold">Company</h4>
+          <h3 className="font-bold">Company</h3>
           <ul>
             {companyLinks.map((link) => (
               <li key={link.href}>
@@ -61,7 +61,7 @@ export default function Footer() {
           </ul>
         </div>
         <div className="footer-col">
-          <h4 className="font-bold">Legal</h4>
+          <h3 className="font-bold">Legal</h3>
           <ul>
             {legalLinks.map((link) => (
               <li key={link.href}>

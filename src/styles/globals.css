@@ -81,6 +81,7 @@ nav {
   margin-right: 0.45em;
   vertical-align: -0.44em;
   border-radius: 0.36em;
+  background: url("/img/icon-192.png") center / cover no-repeat;
 }
 .site-nav {
   --nav-bg: #ffffff;
@@ -596,7 +597,7 @@ footer {
   margin-top: 0.75rem;
   max-width: 240px;
 }
-.footer-col h4 {
+.footer-col h3 {
   font-size: 0.75rem;
   text-transform: uppercase;
   letter-spacing: 0.1em;

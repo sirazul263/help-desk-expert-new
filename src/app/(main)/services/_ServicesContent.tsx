@@ -314,7 +314,7 @@ export default function ServicesContent() {
         <div className="industries-grid">
           {industries.map((ind) => (
             <div key={ind.title} className="industry-card">
-              <h4>{ind.title}</h4>
+              <h3>{ind.title}</h3>
               <p>{ind.desc}</p>
             </div>
           ))}

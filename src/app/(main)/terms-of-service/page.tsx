@@ -601,7 +601,7 @@ export default function TermsOfServicePage() {
               For questions about these Terms, please contact our legal team:
             </p>
             <div className="legal-contact-card">
-              <h4>HelpDeskXpert — Legal Team</h4>
+              <h3>HelpDeskXpert — Legal Team</h3>
               <div className="contact-row">
                 <svg viewBox="0 0 24 24">
                   <rect x="2" y="4" width="20" height="16" rx="2" />

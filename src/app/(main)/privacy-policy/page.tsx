@@ -570,7 +570,7 @@ export default function PrivacyPolicyPage() {
               Privacy Policy or your personal data, please reach out to us:
             </p>
             <div className="legal-contact-card">
-              <h4>HelpDeskXpert — Privacy Team</h4>
+              <h3>HelpDeskXpert — Privacy Team</h3>
               <div className="contact-row">
                 <svg viewBox="0 0 24 24">
                   <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />

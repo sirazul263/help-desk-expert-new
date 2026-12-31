@@ -175,6 +175,7 @@ export default function PricingContent() {
         </div>
 
         {/* Cards */}
+        <h2 className="sr-only">Plans</h2>
         <div className="pricing-grid">
           {plans.map((plan, i) => {
             const priceKey = plan.name.toLowerCase() as keyof typeof prices;
@@ -267,7 +268,7 @@ export default function PricingContent() {
           {addons.map((addon) => (
             <div key={addon.title} className="addon">
               <div className="addon-info">
-                <h4>{addon.title}</h4>
+                <h3>{addon.title}</h3>
                 <p>{addon.desc}</p>
               </div>
               <div className="addon-price">
@@ -312,7 +313,7 @@ export default function PricingContent() {
               key={faq.q}
               className="bg-card border border-border rounded-[14px] !p-6"
             >
-              <h4 className="text-[0.975rem] font-semibold mb-2">{faq.q}</h4>
+              <h3 className="text-[0.975rem] font-semibold mb-2">{faq.q}</h3>
               <p className="text-[0.875rem] text-muted leading-[1.7]">
                 {faq.a}
               </p>
