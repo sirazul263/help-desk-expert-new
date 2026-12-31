@@ -113,6 +113,8 @@ export async function getViews(ranges: Range[]): Promise<ViewCounts[]> {
 }
 
 export interface Group {
+  /** Two letters for a country, otherwise the name. */
+  code: string;
   name: string;
   plays: number;
   contact: number;
@@ -130,21 +132,32 @@ export async function getGroups(range: Range) {
       where: { at: { gte: start, lt: end } },
       select: { country: true, source: true, contact: true },
     });
-  const group = (nameOf: (v: (typeof views)[number]) => string) => {
+  const group = (
+    codeOf: (v: (typeof views)[number]) => string,
+    nameOf: (code: string) => string,
+  ) => {
     const groups = new Map<string, Group>();
     for (const v of views) {
-      const name = nameOf(v);
-      const g = groups.get(name) ?? { name, plays: 0, contact: 0 };
+      const code = codeOf(v);
+      const g = groups.get(code) ?? {
+        code,
+        name: nameOf(code),
+        plays: 0,
+        contact: 0,
+      };
       g.plays++;
       if (v.contact) g.contact++;
-      groups.set(name, g);
+      groups.set(code, g);
     }
     return [...groups.values()].sort(
       (a, b) => b.plays - a.plays || a.name.localeCompare(b.name),
     );
   };
   return {
-    countries: group((v) => countryName(v.country)),
-    sources: group((v) => v.source || "Direct, email or not known"),
+    countries: group((v) => v.country, countryName),
+    sources: group(
+      (v) => v.source,
+      (site) => site || "Direct, email or not known",
+    ),
   };
 }

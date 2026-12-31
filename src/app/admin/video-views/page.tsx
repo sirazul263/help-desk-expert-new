@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import RangeForm from "@/components/Dashboard/RangeForm";
+import WorldMap from "@/components/Dashboard/WorldMap";
 import { auth } from "@/lib/auth";
 import {
   addDays,
@@ -45,7 +46,7 @@ function Groups({ title, rows }: { title: string; rows: Group[] }) {
         </thead>
         <tbody>
           {rows.map((r) => (
-            <tr key={r.name}>
+            <tr key={r.code}>
               <td>{r.name}</td>
               <td>{r.plays}</td>
               <td>{r.contact}</td>
@@ -121,6 +122,7 @@ export default async function VideoViewsPage({
           </div>
         ))}
       </dl>
+      <WorldMap places={countries} />
       <div className="vv-groups">
         <Groups title="Country" rows={countries} />
         <Groups title="Came from" rows={sources} />
