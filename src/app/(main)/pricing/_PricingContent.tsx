@@ -303,6 +303,16 @@ export default function PricingContent() {
             </div>
           ))}
         </div>
+        <p className="text-center text-muted !mt-8">
+          Comparing quotes? Read{" "}
+          <Link
+            href="/guides/outsourced-customer-support-cost"
+            className="!text-[#b8360f] !underline underline-offset-2"
+          >
+            how much outsourced customer support costs
+          </Link>
+          .
+        </p>
       </section>
 
       <section className="section section-alt">

@@ -25,6 +25,7 @@ const servicesSchema = {
     {
       "@type": "ListItem",
       position: 1,
+      url: "https://www.helpdeskxpert.com/services#live-chat",
       name: "Live Chat Support",
       description:
         "Answers for shoppers while they are on your store.",
@@ -32,6 +33,7 @@ const servicesSchema = {
     {
       "@type": "ListItem",
       position: 2,
+      url: "https://www.helpdeskxpert.com/services#email",
       name: "Email & Ticket Management",
       description:
         "Replies to customer emails about orders, shipping and more.",
@@ -39,6 +41,7 @@ const servicesSchema = {
     {
       "@type": "ListItem",
       position: 3,
+      url: "https://www.helpdeskxpert.com/services#disputes",
       name: "Disputes & Chargebacks",
       description:
         "Help responding to PayPal, Klarna, Airwallex and other payment disputes.",
@@ -46,6 +49,7 @@ const servicesSchema = {
     {
       "@type": "ListItem",
       position: 4,
+      url: "https://www.helpdeskxpert.com/services#weekends",
       name: "Weekend & Holiday Cover",
       description:
         "Customers still hear back when your own team is off.",
@@ -53,6 +57,7 @@ const servicesSchema = {
     {
       "@type": "ListItem",
       position: 5,
+      url: "https://www.helpdeskxpert.com/services#returns",
       name: "Returns & Refunds",
       description:
         "Help with returns, exchanges and refund follow-up.",
@@ -60,6 +65,7 @@ const servicesSchema = {
     {
       "@type": "ListItem",
       position: 6,
+      url: "https://www.helpdeskxpert.com/services#reporting",
       name: "Reporting",
       description:
         "Regular updates on what customers are asking.",
