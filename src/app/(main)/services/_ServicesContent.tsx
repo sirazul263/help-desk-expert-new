@@ -286,6 +286,13 @@ export default function ServicesContent() {
           <Link href="/payment-dispute-help" className="!text-brand !underline">
             how we help with disputes
           </Link>
+          . Refund emails piling up? See{" "}
+          <Link
+            href="/returns-refunds-support"
+            className="!text-brand !underline"
+          >
+            how we handle returns
+          </Link>
           .
         </p>
       </section>

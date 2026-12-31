@@ -8,7 +8,7 @@ const serviceLinks = [
   { href: "/services#email", label: "Email & Tickets" },
   { href: "/payment-dispute-help", label: "Disputes & Chargebacks" },
   { href: "/services#weekends", label: "Weekend & Holiday Cover" },
-  { href: "/services#returns", label: "Returns & Refunds" },
+  { href: "/returns-refunds-support", label: "Returns & Refunds" },
 ];
 
 const companyLinks = [
